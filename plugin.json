@@ -1,0 +1,9 @@
+{
+  "id": "dankNotes",
+  "name": "DankNotes",
+  "description": "Боковая панель заметок по горячей клавише",
+  "version": "1.0.0",
+  "author": "fm",
+  "type": "daemon",
+  "component": "./Widget.qml"
+}
