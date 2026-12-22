@@ -1,7 +1,7 @@
 {
   "id": "dankNotes",
   "name": "DankNotes",
-  "description": "Боковая панель заметок по горячей клавише",
+  "description": "Minimalist Obsidian & Neorg-style notes sidebar and window plugin for Wayland",
   "version": "1.0.0",
   "author": "fm",
   "type": "daemon",

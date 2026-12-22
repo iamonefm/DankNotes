@@ -3,12 +3,6 @@ import Quickshell
 import Quickshell.Io
 
 Item {
-    // function syncNiriRules() {
-    //     var pyNiri = ["import os, re, sys", "cfg = os.path.expanduser('~/.config/niri/config.kdl')", "if not os.path.isfile(cfg): sys.exit(0)", "w = int(sys.argv[1])", "h = int(sys.argv[2])", "block = f'''// BEGIN DankNotes", "window-rule {{", "    match title=\"^DankNotes-Left$\"", "    open-floating true", "    default-floating-position x=16 y=16 relative-to=\"top-left\"", "    default-column-width {{ fixed {w}; }}", "    default-window-height {{ fixed {h}; }}", "    geometry-corner-radius 12", "    clip-to-geometry true", "}}", "window-rule {{", "    match title=\"^DankNotes-Right$\"", "    open-floating true", "    default-floating-position x=16 y=16 relative-to=\"top-right\"", "    default-column-width {{ fixed {w}; }}", "    default-window-height {{ fixed {h}; }}", "    geometry-corner-radius 12", "    clip-to-geometry true", "}}", "// END DankNotes'''", "with open(cfg, 'r', encoding='utf-8') as f: txt = f.read()", "pat = re.compile(r'// BEGIN DankNotes.*?// END DankNotes', re.S)", "if pat.search(txt):", "    new_txt = pat.sub(block, txt, count=1)", "else:", "    new_txt = txt.rstrip() + '\\n\\n' + block + '\\n'", "if new_txt != txt:", "    with open(cfg, 'w', encoding='utf-8') as f: f.write(new_txt)"].join("\n");
-    //     niriSyncProc.command = ["python3", "-c", pyNiri, String(panelWidth), String(panelHeight)];
-    //     niriSyncProc.running = true;
-    // }
-
     id: backend
 
     required property var pluginRoot
@@ -18,13 +12,19 @@ Item {
     readonly property string vaultPath: getSetting("vaultPath", "~/Notes")
     readonly property string panelSide: getSetting("openOnLeft", false) === true ? "left" : "right"
     readonly property bool windowMode: getSetting("windowMode", false) === true
+    readonly property bool shiftFocusedWindow: getSetting("shiftFocusedWindow", true) === true
     readonly property bool saveOnClose: getSetting("saveOnClose", true) === true
+    readonly property bool closeOnFocusLost: getSetting("closeOnFocusLost", false) === true
     readonly property bool enableNorg: getSetting("enableNorg", false) === true
     readonly property bool startInPreview: getSetting("startInPreview", false) === true
     readonly property bool savedLastPreviewMode: getSetting("lastPreviewMode", false) === true
     readonly property int panelWidth: {
         var v = parseInt(getSetting("panelWidth", 760));
         return (!isNaN(v) && v >= 460 && v <= 1600) ? v : 760;
+    }
+    readonly property int panelHeight: {
+        var v = parseInt(getSetting("panelHeight", 720));
+        return (!isNaN(v) && v >= 380 && v <= 1600) ? v : 720;
     }
     readonly property int sidebarWidth: {
         var v = parseInt(getSetting("sidebarWidth", 165));
@@ -143,22 +143,11 @@ Item {
         }
         return false;
     }
-    readonly property int panelHeight: {
-        var v = parseInt(getSetting("panelHeight", 720));
-        return (!isNaN(v) && v >= 380 && v <= 1600) ? v : 720;
-    }
 
     signal noteLoaded(string relPath)
     signal noteCreated(string relPath)
     signal treeSynced(int index)
     signal renameRequested(string initialText, int selectStart)
-
-    function syncNiriRules(customW, customH) {
-        var w = customW || panelWidth;
-        var h = customH || panelHeight;
-        var pyNiri = ["import os, re, sys", "cfg = os.path.expanduser('~/.config/niri/config.kdl')", "if not os.path.isfile(cfg): sys.exit(0)", "w = int(sys.argv[1])", "h = int(sys.argv[2])", "block = f'''// BEGIN DankNotes", "window-rule {{", "    match title=\"^DankNotes-Left$\"", "    open-floating true", "    default-floating-position x=16 y=16 relative-to=\"top-left\"", "    default-column-width {{ fixed {w}; }}", "    default-window-height {{ fixed {h}; }}", "    geometry-corner-radius 12", "    clip-to-geometry true", "}}", "window-rule {{", "    match title=\"^DankNotes-Right$\"", "    open-floating true", "    default-floating-position x=16 y=16 relative-to=\"top-right\"", "    default-column-width {{ fixed {w}; }}", "    default-window-height {{ fixed {h}; }}", "    geometry-corner-radius 12", "    clip-to-geometry true", "}}", "// END DankNotes'''", "with open(cfg, 'r', encoding='utf-8') as f: txt = f.read()", "pat = re.compile(r'// BEGIN DankNotes.*?// END DankNotes', re.S)", "if pat.search(txt):", "    new_txt = pat.sub(block, txt, count=1)", "else:", "    new_txt = txt.rstrip() + '\\n\\n' + block + '\\n'", "if new_txt != txt:", "    with open(cfg, 'w', encoding='utf-8') as f: f.write(new_txt)"].join("\n");
-        Quickshell.execDetached(["python3", "-c", pyNiri, String(w), String(h)]);
-    }
 
     function getSetting(key, fallback) {
         if (localOverrides.hasOwnProperty(key))
@@ -178,15 +167,12 @@ Item {
         }
         next[key] = val;
         localOverrides = next;
-        if (pluginRoot && pluginRoot.pluginService && typeof pluginRoot.pluginService.savePluginData === "function")
-            pluginRoot.pluginService.savePluginData("dankNotes", key, val);
+        try {
+            if (pluginRoot && pluginRoot.pluginService && typeof pluginRoot.pluginService.savePluginData === "function")
+                pluginRoot.pluginService.savePluginData("dankNotes", key, val);
 
-        if (key === "windowMode" || key === "panelWidth" || key === "openOnLeft")
-            syncNiriRules();
-
-        if (key === "windowMode" || key === "panelWidth" || key === "panelHeight" || key === "openOnLeft")
-            syncNiriRules();
-
+        } catch (e) {
+        }
     }
 
     function flushOnClose() {
@@ -722,10 +708,6 @@ Item {
         id: customProc
 
         onExited: backend.refreshTree()
-    }
-
-    Process {
-        id: niriSyncProc
     }
 
     Timer {

@@ -20,6 +20,7 @@ PluginComponent {
     property bool commandsMenuOpen: false
     property bool previewMode: false
     property bool initialPreviewApplied: false
+    property bool activeWindowMode: false
     readonly property int activePanelWidth: {
         var scrW = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].width : 1920;
         return expandedWidthMode ? Math.max(root.backend.panelWidth, Math.floor(scrW * 0.8)) : root.backend.panelWidth;
@@ -81,13 +82,13 @@ PluginComponent {
         root.backend.createQuickNote();
     }
 
-    //Component.onCompleted: root.backend.refreshTree()
     Component.onCompleted: {
-        root.backend.syncNiriRules();
+        activeWindowMode = root.backend.windowMode;
         root.backend.refreshTree();
     }
     onPanelVisibleChanged: {
         if (panelVisible) {
+            root.activeWindowMode = root.backend.windowMode;
             root.commandsMenuOpen = false;
             root.backend.moveVisible = false;
             root.backend.renameVisible = false;
@@ -103,6 +104,33 @@ PluginComponent {
     }
     pillClickAction: () => {
         root.togglePanel();
+    }
+
+    Connections {
+        function onWindowModeChanged() {
+            if (root.activeWindowMode === root.backend.windowMode)
+                return ;
+
+            if (root.panelVisible) {
+                root.panelVisible = false;
+                modeSwitchTimer.restart();
+            } else {
+                root.activeWindowMode = root.backend.windowMode;
+            }
+        }
+
+        target: root.backend
+    }
+
+    Timer {
+        id: modeSwitchTimer
+
+        interval: 80
+        repeat: false
+        onTriggered: {
+            root.activeWindowMode = root.backend.windowMode;
+            root.panelVisible = true;
+        }
     }
 
     IpcHandler {
@@ -176,10 +204,10 @@ PluginComponent {
         id: panelLoader
 
         active: root.panelVisible
-        sourceComponent: root.backend.windowMode ? windowModeComponent : drawerModeComponent
+        sourceComponent: root.activeWindowMode ? windowModeComponent : drawerModeComponent
     }
 
-    // Режим 1: Выезжающая боковая панель (LayerShell)
+    // Режим 1: Выезжающая боковая панель (wlr-layer-shell)
     Component {
         id: drawerModeComponent
 
@@ -189,14 +217,14 @@ PluginComponent {
             property alias cardItem: drawerCardLoader.item
 
             visible: true
-            screen: Quickshell.screens[0]
+            screen: (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null
             width: root.activePanelWidth
             implicitWidth: root.activePanelWidth
             color: "transparent"
             WlrLayershell.namespace: "dank-notes-drawer"
             WlrLayershell.layer: WlrLayer.Top
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
-            exclusionMode: ExclusionMode.Ignore
+            exclusionMode: root.backend.shiftFocusedWindow ? ExclusionMode.Auto : ExclusionMode.Ignore
             Component.onCompleted: {
                 width = root.activePanelWidth;
                 drawerWin.requestActivate();
@@ -231,7 +259,7 @@ PluginComponent {
 
     }
 
-    // Режим 2: Отдельное плавающее окно (нативное XDG-окно, поддерживающее ресайз в Niri)
+    // Режим 2: Отдельное окно композитора (стандартный XDG FloatingWindow)
     Component {
         id: windowModeComponent
 
@@ -250,22 +278,16 @@ PluginComponent {
 
                 var w = lastValidW;
                 var h = lastValidH;
-                var changed = false;
-                if (w >= 460 && w <= 1600 && w !== root.backend.panelWidth) {
+                if (w >= 460 && w <= 1600 && w !== root.backend.panelWidth)
                     root.backend.updateSetting("panelWidth", w);
-                    changed = true;
-                }
-                if (h >= 380 && h <= 1600 && h !== root.backend.panelHeight) {
+
+                if (h >= 380 && h <= 1600 && h !== root.backend.panelHeight)
                     root.backend.updateSetting("panelHeight", h);
-                    changed = true;
-                }
-                if (changed)
-                    root.backend.syncNiriRules(w, h);
 
             }
 
             visible: true
-            title: root.backend.panelSide === "left" ? "DankNotes-Left" : "DankNotes-Right"
+            title: "DankNotes"
             implicitWidth: root.activePanelWidth
             implicitHeight: targetH
             minimumSize: Qt.size(460, 380)
@@ -329,6 +351,9 @@ PluginComponent {
         Rectangle {
             id: card
 
+            property bool wasWindowActive: false
+            readonly property bool isWindowActive: Window.active
+
             function focusEditor(moveToEnd) {
                 if (editorAreaItem)
                     editorAreaItem.focusActiveArea(moveToEnd);
@@ -366,12 +391,20 @@ PluginComponent {
             }
 
             anchors.fill: parent
-            anchors.margins: root.backend.windowMode ? 0 : Theme.spacingM
+            anchors.margins: root.activeWindowMode ? 0 : Theme.spacingM
             radius: Theme.cornerRadius * 1.25
             color: Theme.surfaceContainer
             border.color: Theme.outlineVariant
             border.width: 1
             focus: true
+            onIsWindowActiveChanged: {
+                if (isWindowActive) {
+                    wasWindowActive = true;
+                    focusLostTimer.stop();
+                } else if (wasWindowActive && !root.activeWindowMode && root.backend.closeOnFocusLost) {
+                    focusLostTimer.restart();
+                }
+            }
             Component.onCompleted: {
                 Qt.callLater(function() {
                     if (!root.settingsOpen && root.sidebarVisible)
@@ -403,6 +436,18 @@ PluginComponent {
                     root.backend.executeConfirmedDelete();
                     Qt.callLater(card.focusTree);
                     event.accepted = true;
+                }
+            }
+
+            Timer {
+                id: focusLostTimer
+
+                interval: 150
+                repeat: false
+                onTriggered: {
+                    if (!card.isWindowActive && !root.activeWindowMode && root.backend.closeOnFocusLost)
+                        root.closePanel();
+
                 }
             }
 
@@ -914,7 +959,7 @@ PluginComponent {
 
                 }
 
-                // 2.5 ИНЛАЙН-ПАНЕЛЬ ПЕРЕМЕЩЕНИЯ В ПАПКУ (появляется ТОЛЬКО при moveVisible === true)
+                // 2.5 ИНЛАЙН-ПАНЕЛЬ ПЕРЕМЕЩЕНИЯ В ПАПКУ
                 Rectangle {
                     visible: root.backend.moveVisible === true && !root.settingsOpen
                     Layout.fillWidth: true
@@ -1414,7 +1459,6 @@ PluginComponent {
             }
             // Всплывающее меню пользовательских команд (поверх контента, вне ColumnLayout)
 
-            // Всплывающее меню пользовательских команд (поверх контента, вне ColumnLayout)
             Rectangle {
                 id: commandsPopup
 

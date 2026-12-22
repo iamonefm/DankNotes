@@ -271,7 +271,7 @@ Flickable {
                 spacing: 2
 
                 StyledText {
-                    text: "Открывать как отдельное окно"
+                    text: "Сдвигать активное окно (в режиме панели)"
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
                     color: Theme.surfaceText
@@ -279,7 +279,59 @@ Flickable {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: "Включено — плавающее окно по центру, выключено — выезжающая боковая панель"
+                    text: "Включено — сдвигает окна влево/вправо (ExclusionMode.Auto), выключено — открывается поверх окон"
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
+                }
+
+            }
+
+            Rectangle {
+                width: 46
+                height: 26
+                radius: 13
+                color: settingsRoot.backend.shiftFocusedWindow ? Theme.primary : Theme.surfaceContainerHighest
+                border.color: Theme.outlineVariant
+                border.width: 1
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: settingsRoot.backend.shiftFocusedWindow ? parent.width - width - 3 : 3
+                    color: settingsRoot.backend.shiftFocusedWindow ? Theme.onPrimary : Theme.surfaceText
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: settingsRoot.backend.updateSetting("shiftFocusedWindow", !settingsRoot.backend.shiftFocusedWindow)
+                }
+
+            }
+
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                StyledText {
+                    text: "Открывать как отдельное окно композитора"
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: "Включено — стандартное XDG-окно (title: DankNotes), выключено — боковая панель LayerShell"
                     font.pixelSize: Theme.fontSizeSmall - 1
                     color: Theme.surfaceVariantText
                     wrapMode: Text.WordWrap
@@ -360,6 +412,59 @@ Flickable {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
                     onClicked: settingsRoot.backend.updateSetting("saveOnClose", !settingsRoot.backend.saveOnClose)
+                }
+
+            }
+
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+            opacity: settingsRoot.backend.windowMode ? 0.5 : 1
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                StyledText {
+                    text: "Закрывать при потере фокуса (в режиме панели)"
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: "Автоматически скрывать боковую панель при переключении на другое окно (не действует в режиме отдельного окна)"
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
+                }
+
+            }
+
+            Rectangle {
+                width: 46
+                height: 26
+                radius: 13
+                color: settingsRoot.backend.closeOnFocusLost ? Theme.primary : Theme.surfaceContainerHighest
+                border.color: Theme.outlineVariant
+                border.width: 1
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: settingsRoot.backend.closeOnFocusLost ? parent.width - width - 3 : 3
+                    color: settingsRoot.backend.closeOnFocusLost ? Theme.onPrimary : Theme.surfaceText
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: settingsRoot.backend.updateSetting("closeOnFocusLost", !settingsRoot.backend.closeOnFocusLost)
                 }
 
             }
@@ -704,8 +809,8 @@ Flickable {
             color: Theme.outlineVariant
             opacity: 0.4
         }
-
         // Заголовок мини-справки по горячим клавишам
+
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.spacingXS
@@ -724,8 +829,8 @@ Flickable {
             }
 
         }
-
         // Карточка со списком всех хоткеев по категориям
+
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: helpCol.implicitHeight + Theme.spacingM * 2
