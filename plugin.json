@@ -1,9 +1,12 @@
-{
-  "id": "dankNotes",
-  "name": "DankNotes",
-  "description": "Minimalist Obsidian & Neorg-style notes sidebar and window plugin for Wayland",
-  "version": "1.0.0",
-  "author": "fm",
-  "type": "daemon",
-  "component": "./Widget.qml"
-}
+  {
+    "id": "dankNotes",
+    "name": "DankNotes",
+    "description": "Minimalist Obsidian & Neorg-style notes sidebar and window plugin for Wayland",
+    "version": "1.1.0",
+    "author": "fm",
+    "icon": "edit_note",
+    "components": {
+      "daemon": "./Widget.qml",
+      "widget": "./BarWidget.qml"
+    }
+  }

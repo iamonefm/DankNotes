@@ -22,13 +22,25 @@ Item {
         var v = parseInt(getSetting("panelWidth", 760));
         return (!isNaN(v) && v >= 460 && v <= 1600) ? v : 760;
     }
-    readonly property int panelHeight: {
-        var v = parseInt(getSetting("panelHeight", 720));
+    readonly property int windowWidth: {
+        var v = parseInt(getSetting("windowWidth", panelWidth));
+        return (!isNaN(v) && v >= 460 && v <= 1600) ? v : panelWidth;
+    }
+    readonly property int windowHeight: {
+        var v = parseInt(getSetting("windowHeight", 720));
         return (!isNaN(v) && v >= 380 && v <= 1600) ? v : 720;
     }
     readonly property int sidebarWidth: {
         var v = parseInt(getSetting("sidebarWidth", 165));
         return (!isNaN(v) && v >= 60 && v <= 450) ? v : 165;
+    }
+    readonly property int editorFontSize: {
+        var v = parseInt(getSetting("editorFontSize", 14));
+        return (!isNaN(v) && v >= 10 && v <= 32) ? v : 14;
+    }
+    readonly property int previewZoom: {
+        var v = parseInt(getSetting("previewZoom", 100));
+        return (!isNaN(v) && v >= 50 && v <= 250) ? v : 100;
     }
     readonly property string noteNameTemplate: getSetting("noteNameTemplate", "Заметка_%Y-%m-%d_%H-%M-%S")
     readonly property string savedLastNote: getSetting("lastNote", "")

@@ -23,7 +23,8 @@ PluginComponent {
     property bool activeWindowMode: false
     readonly property int activePanelWidth: {
         var scrW = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].width : 1920;
-        return expandedWidthMode ? Math.max(root.backend.panelWidth, Math.floor(scrW * 0.8)) : root.backend.panelWidth;
+        var baseW = root.activeWindowMode ? root.backend.windowWidth : root.backend.panelWidth;
+        return expandedWidthMode ? Math.max(baseW, Math.floor(scrW * 0.8)) : baseW;
     }
 
     function applyPreferredPreviewMode() {
@@ -35,6 +36,10 @@ PluginComponent {
 
     function toggleExpandedWidth() {
         expandedWidthMode = !expandedWidthMode;
+    }
+
+    function toggleWindowMode() {
+        root.backend.updateSetting("windowMode", !root.activeWindowMode);
     }
 
     function togglePreview() {
@@ -259,52 +264,52 @@ PluginComponent {
 
     }
 
-    // Режим 2: Отдельное окно композитора (стандартный XDG FloatingWindow)
+    // Режим 2: Отдельное окно композитора (штатный DFloatingWindow из DMS)
     Component {
         id: windowModeComponent
 
-        FloatingWindow {
+        DFloatingWindow {
             id: normalWin
 
             property alias cardItem: normalCardLoader.item
-            property int lastValidW: root.backend.panelWidth
-            property int lastValidH: root.backend.panelHeight
-            readonly property int scrH: (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].height : 1080
-            readonly property int targetH: root.expandedWidthMode ? Math.floor(scrH * 0.86) : root.backend.panelHeight
+            property int lastValidW: root.backend.windowWidth
+            property int lastValidH: root.backend.windowHeight
 
             function persistWindowSize() {
-                if (root.expandedWidthMode)
+                if (root.expandedWidthMode || normalWin.maximized)
                     return ;
 
                 var w = lastValidW;
                 var h = lastValidH;
-                if (w >= 460 && w <= 1600 && w !== root.backend.panelWidth)
-                    root.backend.updateSetting("panelWidth", w);
+                if (w >= 460 && w <= 1600 && w !== root.backend.windowWidth)
+                    root.backend.updateSetting("windowWidth", w);
 
-                if (h >= 380 && h <= 1600 && h !== root.backend.panelHeight)
-                    root.backend.updateSetting("panelHeight", h);
+                if (h >= 380 && h <= 1600 && h !== root.backend.windowHeight)
+                    root.backend.updateSetting("windowHeight", h);
 
             }
 
             visible: true
             title: "DankNotes"
-            implicitWidth: root.activePanelWidth
-            implicitHeight: targetH
-            minimumSize: Qt.size(460, 380)
-            color: "transparent"
+            surfaceColor: Theme.surfaceContainer
+            minimumSize: fittedMinimumSize(460, 380)
+            implicitWidth: fittedWidth(root.backend.windowWidth)
+            implicitHeight: fittedHeight(root.backend.windowHeight)
             onWidthChanged: {
-                if (!root.expandedWidthMode && width >= 460 && width <= 1600) {
+                if (!root.expandedWidthMode && !normalWin.maximized && width >= 460 && width <= 1600) {
                     lastValidW = Math.round(width);
                     saveGeomTimer.restart();
                 }
             }
             onHeightChanged: {
-                if (!root.expandedWidthMode && height >= 380 && height <= 1600) {
+                if (!root.expandedWidthMode && !normalWin.maximized && height >= 380 && height <= 1600) {
                     lastValidH = Math.round(height);
                     saveGeomTimer.restart();
                 }
             }
+            onClosed: root.closePanel()
             Component.onCompleted: {
+                normalWin.maximized = root.expandedWidthMode;
                 normalWin.requestActivate();
                 root.backend.refreshTree();
             }
@@ -323,14 +328,17 @@ PluginComponent {
             }
 
             Connections {
-                function onActivePanelWidthChanged() {
-                    if (root.expandedWidthMode) {
-                        normalWin.implicitWidth = root.activePanelWidth;
-                        normalWin.implicitHeight = normalWin.targetH;
-                    }
+                function onExpandedWidthModeChanged() {
+                    normalWin.maximized = root.expandedWidthMode;
                 }
 
                 target: root
+            }
+
+            FloatingWindowControls {
+                id: windowControls
+
+                targetWindow: normalWin
             }
 
             Loader {
@@ -353,6 +361,25 @@ PluginComponent {
 
             property bool wasWindowActive: false
             readonly property bool isWindowActive: Window.active
+            property bool findInNoteOpen: false
+            property bool pathCopiedHint: false
+
+            signal openFindRequested()
+            signal closeFindRequested()
+
+            function copyFullNotePath() {
+                var base = root.backend.vaultPath || "";
+                if (base.endsWith("/"))
+                    base = base.slice(0, -1);
+
+                var fullPath = root.backend.currentRelPath !== "" ? (base + "/" + root.backend.currentRelPath) : base;
+                if (fullPath === "")
+                    return ;
+
+                Quickshell.clipboardText = fullPath;
+                card.pathCopiedHint = true;
+                copiedHintTimer.restart();
+            }
 
             function focusEditor(moveToEnd) {
                 if (editorAreaItem)
@@ -416,6 +443,8 @@ PluginComponent {
                 if (event.key === Qt.Key_Escape) {
                     if (root.commandsMenuOpen) {
                         root.commandsMenuOpen = false;
+                    } else if (card.findInNoteOpen) {
+                        card.closeFindRequested();
                     } else if (root.backend.moveVisible) {
                         root.backend.moveVisible = false;
                         Qt.callLater(card.focusTree);
@@ -440,6 +469,14 @@ PluginComponent {
             }
 
             Timer {
+                id: copiedHintTimer
+
+                interval: 1500
+                repeat: false
+                onTriggered: card.pathCopiedHint = false
+            }
+
+            Timer {
                 id: focusLostTimer
 
                 interval: 150
@@ -447,6 +484,16 @@ PluginComponent {
                 onTriggered: {
                     if (!card.isWindowActive && !root.activeWindowMode && root.backend.closeOnFocusLost)
                         root.closePanel();
+
+                }
+            }
+
+            Shortcut {
+                sequence: "Ctrl+F"
+                context: Qt.WindowShortcut
+                onActivated: {
+                    if (!root.settingsOpen && root.backend.currentRelPath !== "")
+                        card.openFindRequested();
 
                 }
             }
@@ -697,7 +744,7 @@ PluginComponent {
 
                     }
 
-                    // Переименовать (F2) — слева перед названием заметки
+                    // Переименовать (F2)
                     Rectangle {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         width: 28
@@ -783,7 +830,7 @@ PluginComponent {
 
                     }
 
-                    // Заголовок текущей заметки или экрана настроек
+                    // Заголовок текущей заметки или экрана настроек (двойной клик копирует полный путь)
                     StyledText {
                         Layout.fillWidth: true
                         Layout.leftMargin: Theme.spacingXS
@@ -792,6 +839,45 @@ PluginComponent {
                         font.weight: Font.DemiBold
                         color: Theme.surfaceText
                         elide: Text.ElideRight
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !root.settingsOpen && root.backend.currentRelPath !== ""
+                            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                            onDoubleClicked: card.copyFullNotePath()
+                        }
+
+                    }
+
+                    // Кнопка Поиск внутри заметки (Ctrl+F)
+                    Rectangle {
+                        visible: !root.settingsOpen && root.backend.currentRelPath !== ""
+                        width: 28
+                        height: 28
+                        radius: Theme.cornerRadius * 0.75
+                        color: card.findInNoteOpen ? Theme.primary : (findInNoteMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
+
+                        DIcon {
+                            anchors.centerIn: parent
+                            name: "find_in_page"
+                            size: 15
+                            color: card.findInNoteOpen ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        MouseArea {
+                            id: findInNoteMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (card.findInNoteOpen)
+                                    card.closeFindRequested();
+                                else
+                                    card.openFindRequested();
+                            }
+                        }
+
                     }
 
                     // Кнопка Предпросмотр (Ctrl+E / Insert)
@@ -816,6 +902,32 @@ PluginComponent {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: root.togglePreview()
+                        }
+
+                    }
+
+                    // Кнопка Открыть как окно / Вернуть в панель
+                    Rectangle {
+                        visible: !root.settingsOpen
+                        width: 28
+                        height: 28
+                        radius: Theme.cornerRadius * 0.75
+                        color: popoutBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+
+                        DIcon {
+                            anchors.centerIn: parent
+                            name: root.activeWindowMode ? "dock_to_right" : "open_in_new"
+                            size: 15
+                            color: Theme.surfaceText
+                        }
+
+                        MouseArea {
+                            id: popoutBtnMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.toggleWindowMode()
                         }
 
                     }
@@ -1236,6 +1348,7 @@ PluginComponent {
                                 anchors.fill: parent
                                 backend: root.backend
                                 previewMode: root.previewMode
+                                onFindBarVisibleChanged: card.findInNoteOpen = findBarVisible
                                 onPreviewToggleRequested: root.togglePreview()
                                 onEditModeRequested: {
                                     root.previewMode = false;
@@ -1250,6 +1363,19 @@ PluginComponent {
                                     root.sidebarVisible = true;
                                     Qt.callLater(card.focusTree);
                                 }
+
+                                Connections {
+                                    function onOpenFindRequested() {
+                                        editorAreaItem.openFindBar();
+                                    }
+
+                                    function onCloseFindRequested() {
+                                        editorAreaItem.closeFindBar();
+                                    }
+
+                                    target: card
+                                }
+
                             }
 
                             ColumnLayout {
@@ -1361,12 +1487,11 @@ PluginComponent {
 
                     }
 
-                    // Нижняя строка: Кнопка настроек + Статус + Раскрывающееся меню команд
+                    // Нижняя строка: Кнопка настроек + Статус (двойной клик копирует полный путь) + Раскрывающееся меню команд
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theme.spacingS
 
-                        // Настройки (перенесены вниз)
                         Rectangle {
                             width: 24
                             height: 24
@@ -1398,6 +1523,9 @@ PluginComponent {
                             Layout.fillWidth: true
                             textFormat: Text.RichText
                             text: {
+                                if (card.pathCopiedHint)
+                                    return "✓ Полный путь скопирован в буфер обмена";
+
                                 if (root.backend.currentRelPath === "")
                                     return root.backend.vaultPath;
 
@@ -1408,6 +1536,13 @@ PluginComponent {
                             font.pixelSize: Theme.fontSizeSmall - 2
                             color: Theme.surfaceVariantText
                             elide: Text.ElideMiddle
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onDoubleClicked: card.copyFullNotePath()
+                            }
+
                         }
                         // Кнопка раскрывающегося меню пользовательских команд
 

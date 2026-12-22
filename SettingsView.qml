@@ -265,6 +265,7 @@ Flickable {
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.spacingM
+            opacity: settingsRoot.backend.windowMode ? 0.5 : 1
 
             ColumnLayout {
                 Layout.fillWidth: true
@@ -662,7 +663,7 @@ Flickable {
                             }
                             onEditingFinished: {
                                 var sw = parseInt(text);
-                                if (isNaN(sw) || sw < 120)
+                                if (isNaN(sw) || sw < 60)
                                     sw = 60;
 
                                 if (sw > 450)
@@ -696,6 +697,244 @@ Flickable {
                                     var next = Math.min(450, settingsRoot.backend.sidebarWidth + 10);
                                     settingsRoot.backend.updateSetting("sidebarWidth", next);
                                     sidebarWidthInput.text = String(next);
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                StyledText {
+                    text: "Шрифт редактора (px)"
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 34
+                    radius: Theme.cornerRadius
+                    color: Theme.surfaceContainerHigh
+                    border.color: Theme.outlineVariant
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 6
+                        spacing: 4
+
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 6
+                            color: fontMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: "−"
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                id: fontMinusMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var next = Math.max(10, settingsRoot.backend.editorFontSize - 1);
+                                    settingsRoot.backend.updateSetting("editorFontSize", next);
+                                    editorFontInput.text = String(next);
+                                }
+                            }
+
+                        }
+
+                        TextInput {
+                            id: editorFontInput
+
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: String(settingsRoot.backend.editorFontSize)
+                            color: Theme.surfaceText
+                            font.pixelSize: Theme.fontSizeSmall
+                            clip: true
+                            onTextEdited: {
+                                var fs = parseInt(text);
+                                if (!isNaN(fs) && fs >= 10 && fs <= 32)
+                                    settingsRoot.backend.updateSetting("editorFontSize", fs);
+
+                            }
+                            onEditingFinished: {
+                                var fs = parseInt(text);
+                                if (isNaN(fs) || fs < 10)
+                                    fs = 10;
+
+                                if (fs > 32)
+                                    fs = 32;
+
+                                settingsRoot.backend.updateSetting("editorFontSize", fs);
+                                text = String(fs);
+                            }
+                        }
+
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 6
+                            color: fontPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: "+"
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                id: fontPlusMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var next = Math.min(32, settingsRoot.backend.editorFontSize + 1);
+                                    settingsRoot.backend.updateSetting("editorFontSize", next);
+                                    editorFontInput.text = String(next);
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 4
+
+                StyledText {
+                    text: "Масштаб предпросмотра (%)"
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    height: 34
+                    radius: Theme.cornerRadius
+                    color: Theme.surfaceContainerHigh
+                    border.color: Theme.outlineVariant
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 6
+                        spacing: 4
+
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 6
+                            color: zoomMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: "−"
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                id: zoomMinusMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var next = Math.max(50, settingsRoot.backend.previewZoom - 10);
+                                    settingsRoot.backend.updateSetting("previewZoom", next);
+                                    previewZoomInput.text = String(next);
+                                }
+                            }
+
+                        }
+
+                        TextInput {
+                            id: previewZoomInput
+
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: String(settingsRoot.backend.previewZoom)
+                            color: Theme.surfaceText
+                            font.pixelSize: Theme.fontSizeSmall
+                            clip: true
+                            onTextEdited: {
+                                var zm = parseInt(text);
+                                if (!isNaN(zm) && zm >= 50 && zm <= 250)
+                                    settingsRoot.backend.updateSetting("previewZoom", zm);
+
+                            }
+                            onEditingFinished: {
+                                var zm = parseInt(text);
+                                if (isNaN(zm) || zm < 50)
+                                    zm = 50;
+
+                                if (zm > 250)
+                                    zm = 250;
+
+                                settingsRoot.backend.updateSetting("previewZoom", zm);
+                                text = String(zm);
+                            }
+                        }
+
+                        Rectangle {
+                            width: 24
+                            height: 24
+                            radius: 6
+                            color: zoomPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: "+"
+                                font.pixelSize: Theme.fontSizeMedium
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                id: zoomPlusMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var next = Math.min(250, settingsRoot.backend.previewZoom + 10);
+                                    settingsRoot.backend.updateSetting("previewZoom", next);
+                                    previewZoomInput.text = String(next);
                                 }
                             }
 
@@ -792,187 +1031,236 @@ Flickable {
                         settingsRoot.backend.updateSetting("panelWidth", w);
 
                     var sw = parseInt(sidebarWidthInput.text);
-                    if (!isNaN(sw) && sw >= 50 && sw <= 450)
+                    if (!isNaN(sw) && sw >= 60 && sw <= 450)
                         settingsRoot.backend.updateSetting("sidebarWidth", sw);
+
+                    var fs = parseInt(editorFontInput.text);
+                    if (!isNaN(fs) && fs >= 10 && fs <= 32)
+                        settingsRoot.backend.updateSetting("editorFontSize", fs);
+
+                    var zm = parseInt(previewZoomInput.text);
+                    if (!isNaN(zm) && zm >= 50 && zm <= 250)
+                        settingsRoot.backend.updateSetting("previewZoom", zm);
 
                     settingsRoot.closeRequested();
                 }
             }
 
         }
-        // Разделитель перед шпаргалкой
+        // Сворачиваемая памятка «Сочетания клавиш» в стиле штатного Notepad
 
         Rectangle {
+            id: shortcutsAccordion
+
+            property bool expanded: false
+
             Layout.fillWidth: true
             Layout.topMargin: Theme.spacingS
-            height: 1
-            color: Theme.outlineVariant
-            opacity: 0.4
-        }
-        // Заголовок мини-справки по горячим клавишам
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingXS
-
-            DIcon {
-                name: "keyboard"
-                size: 16
-                color: Theme.primary
-            }
-
-            StyledText {
-                text: "Шпаргалка по горячим клавишам"
-                font.pixelSize: Theme.fontSizeMedium
-                font.weight: Font.DemiBold
-                color: Theme.surfaceText
-            }
-
-        }
-        // Карточка со списком всех хоткеев по категориям
-
-        Rectangle {
-            Layout.fillWidth: true
-            implicitHeight: helpCol.implicitHeight + Theme.spacingM * 2
+            implicitHeight: accordionCol.implicitHeight + Theme.spacingM * 2
             radius: Theme.cornerRadius
             color: Theme.surfaceContainerHigh
             border.color: Theme.outlineVariant
             border.width: 1
 
             ColumnLayout {
-                id: helpCol
+                id: accordionCol
 
                 anchors.fill: parent
                 anchors.margins: Theme.spacingM
                 spacing: Theme.spacingS
 
-                Repeater {
-                    model: [{
-                        "cat": "Навигация и фокус",
-                        "keys": "Ctrl + → / Ctrl + ←",
-                        "desc": "Фокус в текст (просмотр/правка) или обратно в дерево"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + Tab / Alt + B",
-                        "desc": "Скрыть или показать боковую панель дерева"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + 1 / Esc",
-                        "desc": "Вернуть фокус в дерево файлов / закрыть всплывающие панели"
-                    }, {
-                        "cat": "",
-                        "keys": "Alt + ← / Мышь Назад",
-                        "desc": "Назад по истории открытых заметок"
-                    }, {
-                        "cat": "Режим просмотра и Vim",
-                        "keys": "Insert / Ctrl + E",
-                        "desc": "Переключить режим «Предпросмотр ↔ Редактирование»"
-                    }, {
-                        "cat": "",
-                        "keys": "i (в просмотре)",
-                        "desc": "Войти в режим редактирования"
-                    }, {
-                        "cat": "",
-                        "keys": "↑ / ↓ или j / k (в просмотре)",
-                        "desc": "Листать заметки в дереве вверх/вниз"
-                    }, {
-                        "cat": "",
-                        "keys": "PageUp / PageDown / Пробел",
-                        "desc": "Прокрутка длинного текста в просмотре и редакторе"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + ↑ / Ctrl + ↓",
-                        "desc": "Плавная прокрутка текста в режиме просмотра"
-                    }, {
-                        "cat": "Файлы и папки",
-                        "keys": "Ctrl + N",
-                        "desc": "Создать новую заметку или папку (со слэшем в конце)"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + Shift + N",
-                        "desc": "Быстрая заметка по шаблону имени"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + B",
-                        "desc": "Поиск по названиям, содержимому и тегам"
-                    }, {
-                        "cat": "",
-                        "keys": "F2",
-                        "desc": "Переименовать текущую заметку или папку"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + Shift + M",
-                        "desc": "Переместить заметку или папку в другую директорию"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + Shift + Del → Enter",
-                        "desc": "Удалить текущую заметку (с подтверждением)"
-                    }, {
-                        "cat": "Редактор и окно",
-                        "keys": "Ctrl + S",
-                        "desc": "Принудительно сохранить заметку"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + M",
-                        "desc": "Расширить окно на 80% экрана / вернуть размер"
-                    }, {
-                        "cat": "",
-                        "keys": "[[ или {: (в тексте)",
-                        "desc": "Автодополнение ссылок на другие заметки"
-                    }, {
-                        "cat": "",
-                        "keys": "Ctrl + Клик по файлу",
-                        "desc": "Вставить ссылку на заметку в позицию курсора"
-                    }, {
-                        "cat": "",
-                        "keys": "Alt + Клик по ссылке",
-                        "desc": "Перейти по внутренней [[ссылке]] или URL в просмотре"
-                    }]
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: Theme.spacingS
 
-                    ColumnLayout {
-                        required property var modelData
+                    DIcon {
+                        name: shortcutsAccordion.expanded ? "expand_less" : "expand_more"
+                        size: 16
+                        color: Theme.surfaceVariantText
+                    }
 
+                    StyledText {
                         Layout.fillWidth: true
-                        spacing: 4
+                        text: "Сочетания клавиш"
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
 
-                        StyledText {
-                            visible: modelData.cat !== ""
-                            Layout.topMargin: index === 0 ? 0 : Theme.spacingXS
-                            text: modelData.cat
-                            font.pixelSize: Theme.fontSizeSmall - 1
-                            font.weight: Font.DemiBold
-                            color: Theme.primary
-                        }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: shortcutsAccordion.expanded = !shortcutsAccordion.expanded
+                    }
 
-                        RowLayout {
+                }
+
+                ColumnLayout {
+                    visible: shortcutsAccordion.expanded
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.spacingXS
+                    spacing: 6
+
+                    Repeater {
+                        model: [{
+                            "cat": "Навигация и фокус",
+                            "caps": ["Ctrl", "→"],
+                            "desc": "Фокус в текст (просмотр или правка)"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "←"],
+                            "desc": "Вернуть фокус в дерево файлов"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "Tab"],
+                            "desc": "Скрыть или показать боковую панель (также Alt+B)"
+                        }, {
+                            "cat": "",
+                            "caps": ["Esc"],
+                            "desc": "В дерево файлов / закрыть всплывающие панели"
+                        }, {
+                            "cat": "",
+                            "caps": ["Alt", "←"],
+                            "desc": "Назад по истории открытых заметок"
+                        }, {
+                            "cat": "Просмотр и Vim",
+                            "caps": ["Insert"],
+                            "desc": "Предпросмотр ↔ Редактирование (также Ctrl+E)"
+                        }, {
+                            "cat": "",
+                            "caps": ["i"],
+                            "desc": "Войти в режим редактирования (из просмотра)"
+                        }, {
+                            "cat": "",
+                            "caps": ["↑ / ↓"],
+                            "desc": "Листать заметки в дереве (также j / k)"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "↑ / ↓"],
+                            "desc": "Плавная прокрутка текста в просмотре"
+                        }, {
+                            "cat": "Файлы и папки",
+                            "caps": ["Ctrl", "N"],
+                            "desc": "Новая заметка или папка (с / в конце)"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "⇧", "N"],
+                            "desc": "Быстрая заметка по шаблону"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "B"],
+                            "desc": "Поиск по названиям и содержимому файлов"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "F"],
+                            "desc": "Поиск текста внутри текущей заметки"
+                        }, {
+                            "cat": "",
+                            "caps": ["F2"],
+                            "desc": "Переименовать заметку или папку"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "⇧", "M"],
+                            "desc": "Переместить заметку или папку"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "⇧", "Del"],
+                            "desc": "Удалить текущую заметку (подтверждение Enter)"
+                        }, {
+                            "cat": "Редактор и окно",
+                            "caps": ["Ctrl", "S"],
+                            "desc": "Принудительно сохранить заметку"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "M"],
+                            "desc": "Расширить окно на 80% экрана / вернуть размер"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "+ / − / 0"],
+                            "desc": "Шрифт редактора или масштаб просмотра (0 — сброс)"
+                        }, {
+                            "cat": "",
+                            "caps": ["[["],
+                            "desc": "Автодополнение ссылок (в Neorg также {:)"
+                        }, {
+                            "cat": "",
+                            "caps": ["Ctrl", "Клик"],
+                            "desc": "Вставить ссылку на файл из дерева в текст"
+                        }, {
+                            "cat": "",
+                            "caps": ["Alt", "Клик"],
+                            "desc": "Перейти по [[ссылке]] или URL в просмотре"
+                        }]
+
+                        ColumnLayout {
+                            required property var modelData
+                            required property int index
+
                             Layout.fillWidth: true
-                            spacing: Theme.spacingM
-
-                            Rectangle {
-                                Layout.preferredWidth: 185
-                                height: 22
-                                radius: Theme.cornerRadius * 0.5
-                                color: Theme.surfaceContainerHighest
-                                border.color: Theme.outlineVariant
-                                border.width: 1
-
-                                StyledText {
-                                    anchors.centerIn: parent
-                                    text: modelData.keys
-                                    font.pixelSize: Theme.fontSizeSmall - 2
-                                    font.family: "monospace"
-                                    font.weight: Font.Medium
-                                    color: Theme.surfaceText
-                                }
-
-                            }
+                            spacing: 4
 
                             StyledText {
+                                visible: modelData.cat !== ""
+                                Layout.topMargin: index === 0 ? 0 : Theme.spacingS
+                                text: modelData.cat
+                                font.pixelSize: Theme.fontSizeSmall - 2
+                                font.weight: Font.DemiBold
+                                color: Theme.primary
+                            }
+
+                            RowLayout {
                                 Layout.fillWidth: true
-                                text: modelData.desc
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: Theme.surfaceVariantText
-                                wrapMode: Text.WordWrap
+                                spacing: Theme.spacingS
+
+                                Item {
+                                    Layout.preferredWidth: 118
+                                    height: 22
+
+                                    Row {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        spacing: 3
+
+                                        Repeater {
+                                            model: modelData.caps
+
+                                            Rectangle {
+                                                required property string modelData
+
+                                                height: 22
+                                                width: Math.max(22, keyCapTxt.implicitWidth + 10)
+                                                radius: 4
+                                                color: Theme.surfaceContainerHighest
+                                                border.color: Theme.outlineVariant
+                                                border.width: 1
+
+                                                StyledText {
+                                                    id: keyCapTxt
+
+                                                    anchors.centerIn: parent
+                                                    text: modelData
+                                                    font.pixelSize: Theme.fontSizeSmall - 2
+                                                    font.family: "monospace"
+                                                    font.weight: Font.Medium
+                                                    color: Theme.surfaceText
+                                                }
+
+                                            }
+
+                                        }
+
+                                    }
+
+                                }
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    text: modelData.desc
+                                    font.pixelSize: Theme.fontSizeSmall - 1
+                                    color: Theme.surfaceVariantText
+                                    wrapMode: Text.WordWrap
+                                }
+
                             }
 
                         }
