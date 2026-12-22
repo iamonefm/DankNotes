@@ -167,6 +167,58 @@ Flickable {
                 spacing: 2
 
                 StyledText {
+                    text: "Переносить длинные имена в дереве файлов"
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: "Выключено — обрезать в одну строку (...), включено — переносить на несколько строк"
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
+                }
+
+            }
+
+            Rectangle {
+                width: 46
+                height: 26
+                radius: 13
+                color: settingsRoot.backend.wrapTreeNames ? Theme.primary : Theme.surfaceContainerHighest
+                border.color: Theme.outlineVariant
+                border.width: 1
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 10
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: settingsRoot.backend.wrapTreeNames ? parent.width - width - 3 : 3
+                    color: settingsRoot.backend.wrapTreeNames ? Theme.onPrimary : Theme.surfaceText
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: settingsRoot.backend.updateSetting("wrapTreeNames", !settingsRoot.backend.wrapTreeNames)
+                }
+
+            }
+
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+
+                StyledText {
                     text: "Всегда запускать в режиме предпросмотра (Vim)"
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium

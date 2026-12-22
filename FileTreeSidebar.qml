@@ -386,7 +386,7 @@ ColumnLayout {
             readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
 
             width: ListView.view.width
-            height: 26
+            height: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + 8) : 26
             radius: Theme.cornerRadius * 0.75
             color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : (nodeMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"))
 
@@ -397,6 +397,8 @@ ColumnLayout {
                 spacing: 3
 
                 Item {
+                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 3 : 0
                     width: 14
                     height: 20
 
@@ -418,19 +420,26 @@ ColumnLayout {
                 }
 
                 DIcon {
+                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 6 : 0
                     name: modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : "article"
                     size: 13
                     color: isFlashing ? Theme.onPrimary : (modelData.isDir ? Theme.primary : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText)))
                 }
 
                 StyledText {
+                    id: nodeLabel
+
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
+                    Layout.alignment: Qt.AlignVCenter
                     text: modelData.name
                     font.pixelSize: Theme.fontSizeSmall - 1
                     font.weight: modelData.isDir ? Font.Medium : Font.Normal
                     color: isFlashing ? Theme.onPrimary : ((isNoteSelected || isDirSelected) ? Theme.surfaceText : Theme.surfaceVariantText)
-                    elide: Text.ElideRight
+                    wrapMode: sidebar.backend.wrapTreeNames ? Text.WordWrap : Text.NoWrap
+                    maximumLineCount: sidebar.backend.wrapTreeNames ? 4 : 1
+                    elide: sidebar.backend.wrapTreeNames ? Text.ElideNone : Text.ElideRight
                 }
 
             }

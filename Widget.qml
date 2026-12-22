@@ -1348,6 +1348,17 @@ PluginComponent {
                                 anchors.fill: parent
                                 backend: root.backend
                                 previewMode: root.previewMode
+                                onSearchInVaultRequested: function(queryText) {
+                                    root.settingsOpen = false;
+                                    root.sidebarVisible = true;
+                                    root.backend.searchQuery = queryText;
+                                    root.backend.refreshTree();
+                                    Qt.callLater(function() {
+                                        if (sidebarItem)
+                                            sidebarItem.focusSearch();
+
+                                    });
+                                }
                                 onFindBarVisibleChanged: card.findInNoteOpen = findBarVisible
                                 onPreviewToggleRequested: root.togglePreview()
                                 onEditModeRequested: {

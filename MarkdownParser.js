@@ -12,10 +12,37 @@ function renderMarkdownHtml(md, enableNorg) {
 
   var hrRe = new RegExp("^(-{3,}|" + bs + st + "{3,}|_{3,}|={3,})$");
   var numRe = new RegExp("^(" + bs + "d+)" + bs + "." + bs + "s+(.*)$");
+  var mdTodoRe = new RegExp("^(" + bs + "s*)-" + bs + "s+" + bs + "[([ xX])" + bs + "]" + bs + "s+(.*)$");
   var norgHeaderRe = new RegExp("^(" + bs + st + "{1,4})" + bs + "s+(.*)$");
-  var norgTodoRe = new RegExp("^(-+)" + bs + "s+" + bs + "[([ xX" + bs + "-!?])" + bs + "]" + bs + "s+(.*)$");
+  var norgTodoRe = new RegExp("^(-+)" + bs + "s+" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");
+  var norgStatusPrefixRe = new RegExp("^" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");
   var norgBulletRe = new RegExp("^(-{2,4})" + bs + "s+(.*)$");
   var norgNumRe = new RegExp("^(~{1,4})" + bs + "s+(.*)$");
+
+  function renderNorgTaskIcon(state, lineIdx) {
+    if (state === "x" || state === "X")
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#9ece6a;'>☑</a>";
+    if (state === "-")
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#e0af68;'>◐</a>";
+    if (state === "!")
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#f7768e;'>⚠</a>";
+    if (state === "?")
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#bb9af7;'>❓</a>";
+    return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#7aa2f7;'>☐</a>";
+  }
+
+  function renderNorgHeader(tag, rawText, lineIdx) {
+    var m = rawText.match(norgStatusPrefixRe);
+    if (m) {
+      var taskState = m[1];
+      var body = formatInline(m[2], true);
+      var icon = renderNorgTaskIcon(taskState, lineIdx);
+      if (taskState === "x" || taskState === "X")
+        return "<" + tag + ">" + icon + " <s>" + body + "</s></" + tag + ">";
+      return "<" + tag + ">" + icon + " " + body + "</" + tag + ">";
+    }
+    return "<" + tag + ">" + formatInline(rawText, true) + "</" + tag + ">";
+  }
 
   for (var i = 0; i < lines.length; i++) {
     var line = lines[i];
@@ -45,6 +72,7 @@ function renderMarkdownHtml(md, enableNorg) {
 
     var trimmed = esc.trim();
     var numMatch = trimmed.match(numRe);
+    var mdTodoMatch = esc.match(mdTodoRe);
     var norgHeaderMatch = isNorg ? esc.match(norgHeaderRe) : null;
     var norgTodoMatch = isNorg ? trimmed.match(norgTodoRe) : null;
     var norgBulletMatch = isNorg ? trimmed.match(norgBulletRe) : null;
@@ -52,33 +80,38 @@ function renderMarkdownHtml(md, enableNorg) {
 
     if (hrRe.test(trimmed)) {
       out.push("<hr/>");
-    } else if (esc.startsWith("### ") || (norgHeaderMatch && norgHeaderMatch[1].length >= 3)) {
-      var h3Text = esc.startsWith("### ") ? esc.slice(4) : norgHeaderMatch[2];
-      out.push("<h3>" + formatInline(h3Text, isNorg) + "</h3>");
-    } else if (esc.startsWith("## ") || (norgHeaderMatch && norgHeaderMatch[1].length === 2)) {
-      var h2Text = esc.startsWith("## ") ? esc.slice(3) : norgHeaderMatch[2];
-      out.push("<h2>" + formatInline(h2Text, isNorg) + "</h2>");
-    } else if (esc.startsWith("# ") || (norgHeaderMatch && norgHeaderMatch[1].length === 1)) {
-      var h1Text = esc.startsWith("# ") ? esc.slice(2) : norgHeaderMatch[2];
-      out.push("<h1>" + formatInline(h1Text, isNorg) + "</h1>");
-    } else if (trimmed.startsWith("- [ ] ")) {
-      out.push("<div>☐ " + formatInline(trimmed.slice(6), isNorg) + "</div>");
-    } else if (trimmed.startsWith("- [x] ") || trimmed.startsWith("- [X] ")) {
-      out.push("<div>☑ <s>" + formatInline(trimmed.slice(6), isNorg) + "</s></div>");
+    } else if (esc.startsWith("### ")) {
+      out.push("<h3>" + formatInline(esc.slice(4), isNorg) + "</h3>");
+    } else if (norgHeaderMatch && norgHeaderMatch[1].length >= 3) {
+      out.push(renderNorgHeader("h3", norgHeaderMatch[2], i));
+    } else if (esc.startsWith("## ")) {
+      out.push("<h2>" + formatInline(esc.slice(3), isNorg) + "</h2>");
+    } else if (norgHeaderMatch && norgHeaderMatch[1].length === 2) {
+      out.push(renderNorgHeader("h2", norgHeaderMatch[2], i));
+    } else if (esc.startsWith("# ")) {
+      out.push("<h1>" + formatInline(esc.slice(2), isNorg) + "</h1>");
+    } else if (norgHeaderMatch && norgHeaderMatch[1].length === 1) {
+      out.push(renderNorgHeader("h1", norgHeaderMatch[2], i));
+    } else if (mdTodoMatch) {
+      var mdPad = mdTodoMatch[1].length * 8;
+      var mdState = mdTodoMatch[2];
+      var mdBody = formatInline(mdTodoMatch[3], isNorg);
+      if (mdState === "x" || mdState === "X") {
+        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:#9ece6a;'>☑</a> <s>" + mdBody + "</s></div>");
+      } else {
+        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:#7aa2f7;'>☐</a> " + mdBody + "</div>");
+      }
     } else if (norgTodoMatch) {
       var pad = norgTodoMatch[1].length * 10;
       var state = norgTodoMatch[2];
       var body = formatInline(norgTodoMatch[3], isNorg);
+      var icon = renderNorgTaskIcon(state, i);
       if (state === "x" || state === "X") {
-        out.push("<div style='margin-left:" + pad + "px;'>☑ <s>" + body + "</s></div>");
-      } else if (state === "-") {
-        out.push("<div style='margin-left:" + pad + "px;'>◐ " + body + "</div>");
+        out.push("<div style='margin-left:" + pad + "px;'>" + icon + " <s>" + body + "</s></div>");
       } else if (state === "!") {
-        out.push("<div style='margin-left:" + pad + "px;'>⚠ <b>" + body + "</b></div>");
-      } else if (state === "?") {
-        out.push("<div style='margin-left:" + pad + "px;'>❓ " + body + "</div>");
+        out.push("<div style='margin-left:" + pad + "px;'>" + icon + " <b>" + body + "</b></div>");
       } else {
-        out.push("<div style='margin-left:" + pad + "px;'>☐ " + body + "</div>");
+        out.push("<div style='margin-left:" + pad + "px;'>" + icon + " " + body + "</div>");
       }
     } else if (norgBulletMatch) {
       var bPad = norgBulletMatch[1].length * 10;

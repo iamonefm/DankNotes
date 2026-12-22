@@ -16,6 +16,7 @@ Item {
     readonly property bool saveOnClose: getSetting("saveOnClose", true) === true
     readonly property bool closeOnFocusLost: getSetting("closeOnFocusLost", false) === true
     readonly property bool enableNorg: getSetting("enableNorg", false) === true
+    readonly property bool wrapTreeNames: getSetting("wrapTreeNames", false) === true
     readonly property bool startInPreview: getSetting("startInPreview", false) === true
     readonly property bool savedLastPreviewMode: getSetting("lastPreviewMode", false) === true
     readonly property int panelWidth: {

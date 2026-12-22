@@ -7,6 +7,9 @@ import qs.DCommon.Widgets
 import qs.Widgets
 
 Item {
+    // 2. Neorg задачи: - ( ) / - (-) / - (!) / - (?) <-> - (x)
+    // datetime или now
+
     id: editorRoot
 
     required property var backend
@@ -47,12 +50,21 @@ Item {
         }
         return res;
     }
+    property bool contextMenuVisible: false
+    property real contextMenuX: 0
+    property real contextMenuY: 0
+    property bool contextFormatExpanded: false
+    property string contextSelectedText: ""
+    property int contextSelStart: 0
+    property int contextSelEnd: 0
+    property string contextHoveredLink: ""
 
     signal previewToggleRequested()
     signal editModeRequested()
     signal treeNextRequested()
     signal treePrevRequested()
     signal focusTreeRequested()
+    signal searchInVaultRequested(string queryText)
 
     function adjustFontOrZoom(deltaStep) {
         if (previewMode) {
@@ -88,6 +100,153 @@ Item {
     function closeFindBar() {
         findBarVisible = false;
         focusActiveArea(false);
+    }
+
+    function openTextContextMenu(mouseX, mouseY, isPreview, hoveredLink) {
+        var activeEdit = isPreview ? previewText : editorArea;
+        contextSelectedText = activeEdit.selectedText || "";
+        contextSelStart = activeEdit.selectionStart;
+        contextSelEnd = activeEdit.selectionEnd;
+        contextHoveredLink = hoveredLink || "";
+        contextFormatExpanded = false;
+        var pt = activeEdit.mapToItem(editorRoot, mouseX, mouseY);
+        var menuW = 236;
+        var approxH = isPreview ? 180 : 280;
+        contextMenuX = Math.max(8, Math.min(pt.x, editorRoot.width - menuW - 8));
+        contextMenuY = Math.max(8, Math.min(pt.y, editorRoot.height - approxH - 8));
+        contextMenuVisible = true;
+    }
+
+    function closeTextContextMenu() {
+        contextMenuVisible = false;
+        contextFormatExpanded = false;
+    }
+
+    function applyContextFormat(kind) {
+        if (previewMode || contextSelEnd <= contextSelStart)
+            return ;
+
+        var raw = editorArea.text.slice(contextSelStart, contextSelEnd);
+        var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
+        var formatted = raw;
+        if (kind === "bold") {
+            formatted = isNorg ? ("*" + raw + "*") : ("**" + raw + "**");
+        } else if (kind === "italic") {
+            formatted = isNorg ? ("/" + raw + "/") : ("*" + raw + "*");
+        } else if (kind === "code") {
+            formatted = "`" + raw + "`";
+        } else if (kind === "quote") {
+            formatted = raw.split("\n").map(function(l) {
+                return (isNorg ? "| " : "> ") + l;
+            }).join("\n");
+        } else if (kind === "task") {
+            formatted = raw.split("\n").map(function(l) {
+                return (isNorg ? "- ( ) " : "- [ ] ") + l;
+            }).join("\n");
+        } else if (kind === "wikilink") {
+            var clean = raw.trim().replace(/\n+/g, " ");
+            formatted = isNorg ? ("{:$" + "/" + clean + ":}[" + clean + "]") : ("[[" + clean + "]]");
+        }
+        editorArea.remove(contextSelStart, contextSelEnd);
+        editorArea.insert(contextSelStart, formatted);
+        editorArea.cursorPosition = contextSelStart + formatted.length;
+        closeTextContextMenu();
+        editorArea.forceActiveFocus();
+    }
+
+    function toggleCheckboxAtLine(lineIdx) {
+        // 2. Neorg задачи (в списках - ( ) и в заголовках * ( )):
+
+        var content = backend.currentContent || "";
+        var lines = content.split("\n");
+        if (lineIdx < 0 || lineIdx >= lines.length)
+            return ;
+
+        var line = lines[lineIdx];
+        var updated = line;
+        // 1. Markdown задачи: - [ ] <-> - [x]
+        if (/^(\s*-\s*)\[ \](\s+.*)$/.test(line))
+            updated = line.replace(/^(\s*-\s*)\[ \](\s+.*)$/, "$1[x]$2");
+        else if (/^(\s*-\s*)\[[xX]\](\s+.*)$/.test(line))
+            updated = line.replace(/^(\s*-\s*)\[[xX]\](\s+.*)$/, "$1[ ]$2");
+        else if (/^(\s*(?:-+|\*+)\s+)\([- !?]\)(\s+.*)$/.test(line))
+            updated = line.replace(/^(\s*(?:-+|\*+)\s+)\([- !?]\)(\s+.*)$/, "$1(x)$2");
+        else if (/^(\s*(?:-+|\*+)\s+)\([xX]\)(\s+.*)$/.test(line))
+            updated = line.replace(/^(\s*(?:-+|\*+)\s+)\([xX]\)(\s+.*)$/, "$1( )$2");
+        if (updated !== line) {
+            var prevY = previewFlick.contentY;
+            lines[lineIdx] = updated;
+            backend.markDirty(lines.join("\n"));
+            Qt.callLater(function() {
+                var maxY = Math.max(0, previewFlick.contentHeight - previewFlick.height);
+                previewFlick.contentY = Math.min(maxY, prevY);
+            });
+        }
+    }
+
+    function expandDateTriggerOnSpace() {
+        if (previewMode)
+            return false;
+
+        var pos = editorArea.cursorPosition;
+        if (pos <= 0 || pos > editorArea.text.length)
+            return false;
+
+        var before = editorArea.text.slice(0, pos);
+        var m = before.match(/(?:^|\s)((?:\*\*|@|\/)(?:date|datetime|time|now|дата|время))$/i);
+        if (!m)
+            return false;
+
+        var token = m[1].toLowerCase();
+        var cleanKey = token.replace(/^(?:\*\*|@|\/)/, "");
+        var now = new Date();
+        var replacement = "";
+        if (cleanKey === "date" || cleanKey === "дата")
+            replacement = Qt.formatDateTime(now, "yyyy-MM-dd");
+        else if (cleanKey === "time" || cleanKey === "время")
+            replacement = Qt.formatDateTime(now, "HH:mm");
+        else
+            replacement = Qt.formatDateTime(now, "yyyy-MM-dd HH:mm");
+        var startIdx = pos - m[1].length;
+        editorArea.remove(startIdx, pos);
+        editorArea.insert(startIdx, replacement + " ");
+        editorArea.cursorPosition = startIdx + replacement.length + 1;
+        return true;
+    }
+
+    function extractSelectionToNewNote() {
+        if (contextSelEnd <= contextSelStart)
+            return ;
+
+        var raw = editorArea.text.slice(contextSelStart, contextSelEnd).trim();
+        if (!raw)
+            return ;
+
+        var lines = raw.split("\n");
+        var rawTitle = lines[0].replace(/^[#*\-\s\[\]>|]+/, "").trim();
+        if (!rawTitle)
+            rawTitle = "Заметка_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
+
+        if (rawTitle.length > 50)
+            rawTitle = rawTitle.slice(0, 50).trim();
+
+        rawTitle = rawTitle.replace(/[\/\\:*?"<>|]/g, "_");
+        var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
+        var linkText = isNorg ? ("{:$" + "/" + rawTitle + ":}[" + rawTitle + "]") : ("[[" + rawTitle + "]]");
+        if (!previewMode) {
+            editorArea.remove(contextSelStart, contextSelEnd);
+            editorArea.insert(contextSelStart, linkText);
+        }
+        closeTextContextMenu();
+        backend.openOrCreateWiki(rawTitle, true);
+        if (lines.length > 1) {
+            var body = lines.slice(1).join("\n").trim();
+            if (body)
+                Qt.callLater(function() {
+                backend.markDirty(backend.currentContent + "\n" + body + "\n");
+            });
+
+        }
     }
 
     function jumpToCurrentMatch() {
@@ -600,12 +759,32 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.BackButton
+                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton
                 hoverEnabled: true
                 cursorShape: previewText.linkAt(mouseX, mouseY) ? Qt.PointingHandCursor : Qt.IBeamCursor
                 onPressed: function(mouse) {
+                    if (mouse.button === Qt.LeftButton) {
+                        var clickedLink = previewText.linkAt(mouse.x, mouse.y);
+                        if (clickedLink && clickedLink.startsWith("task://")) {
+                            var lineNum = parseInt(clickedLink.slice(7));
+                            if (!isNaN(lineNum))
+                                editorRoot.toggleCheckboxAtLine(lineNum);
+
+                            mouse.accepted = true;
+                            return ;
+                        }
+                    }
+                    if (editorRoot.contextMenuVisible && mouse.button !== Qt.RightButton)
+                        editorRoot.closeTextContextMenu();
+
                     if (mouse.button === Qt.BackButton) {
                         editorRoot.backend.goBack();
+                        mouse.accepted = true;
+                        return ;
+                    }
+                    if (mouse.button === Qt.RightButton) {
+                        var hLink = previewText.linkAt(mouse.x, mouse.y) || "";
+                        editorRoot.openTextContextMenu(mouse.x, mouse.y, true, hLink);
                         mouse.accepted = true;
                         return ;
                     }
@@ -733,6 +912,12 @@ Item {
                 editorRoot.ensureCursorVisible();
             }
             Keys.onPressed: function(event) {
+                if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
+                    if (editorRoot.expandDateTriggerOnSpace()) {
+                        event.accepted = true;
+                        return ;
+                    }
+                }
                 if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Equal || event.key === Qt.Key_Plus)) {
                     editorRoot.adjustFontOrZoom(1);
                     event.accepted = true;
@@ -797,6 +982,18 @@ Item {
                     }
                 }
             }
+
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.RightButton
+                onPressed: function(mouse) {
+                    if (mouse.button === Qt.RightButton) {
+                        editorRoot.openTextContextMenu(mouse.x, mouse.y, false, "");
+                        mouse.accepted = true;
+                    }
+                }
+            }
+
         }
 
         ScrollBar.vertical: ScrollBar {
@@ -883,19 +1080,25 @@ Item {
                     }
 
                     StyledText {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
                         text: modelData.name
                         font.pixelSize: Theme.fontSizeSmall - 1
                         font.weight: Font.Medium
                         color: linkPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceText
+                        wrapMode: Text.NoWrap
+                        maximumLineCount: 1
                         elide: Text.ElideRight
                     }
 
                     StyledText {
-                        Layout.fillWidth: true
                         visible: modelData.cleanPath !== modelData.name
+                        Layout.maximumWidth: 135
                         text: modelData.cleanPath
                         font.pixelSize: Theme.fontSizeSmall - 2
                         color: linkPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceVariantText
+                        wrapMode: Text.NoWrap
+                        maximumLineCount: 1
                         elide: Text.ElideMiddle
                         horizontalAlignment: Text.AlignRight
                     }
@@ -910,6 +1113,608 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onEntered: linkPopupList.currentIndex = index
                     onClicked: editorRoot.applyLinkSuggestion(modelData.cleanPath, modelData.name)
+                }
+
+            }
+
+        }
+
+    }
+    // Прозрачная подложка для закрытия контекстного меню при клике мимо
+
+    MouseArea {
+        anchors.fill: parent
+        visible: editorRoot.contextMenuVisible
+        z: 24
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onPressed: function(mouse) {
+            editorRoot.closeTextContextMenu();
+            mouse.accepted = true;
+        }
+    }
+
+    // Контекстное меню по правому клику на тексте
+    Rectangle {
+        id: textContextMenu
+
+        visible: editorRoot.contextMenuVisible
+        z: 25
+        x: editorRoot.contextMenuX
+        y: editorRoot.contextMenuY
+        width: 236
+        height: ctxCol.implicitHeight + 12
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHighest
+        border.color: Theme.primary
+        border.width: 1
+
+        Column {
+            id: ctxCol
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: 6
+            spacing: 2
+
+            // Открыть ссылку (если кликнули по ссылке в предпросмотре)
+            Rectangle {
+                visible: editorRoot.contextHoveredLink !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxOpenLinkMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "open_in_new"
+                        size: 14
+                        color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Открыть ссылку"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxOpenLinkMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var lnk = editorRoot.contextHoveredLink;
+                        editorRoot.closeTextContextMenu();
+                        if (lnk.startsWith("wiki://"))
+                            editorRoot.backend.openOrCreateWiki(decodeURIComponent(lnk.slice(7)), false);
+                        else
+                            Qt.openUrlExternally(lnk);
+                    }
+                }
+
+            }
+
+            // Вырезать (только в редакторе при наличии выделения)
+            Rectangle {
+                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxCutMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "content_cut"
+                        size: 14
+                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Вырезать"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        text: "Ctrl+X"
+                        font.pixelSize: Theme.fontSizeSmall - 2
+                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxCutMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        editorArea.cut();
+                        editorRoot.closeTextContextMenu();
+                        editorArea.forceActiveFocus();
+                    }
+                }
+
+            }
+
+            // Копировать (если есть выделение)
+            Rectangle {
+                visible: editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxCopyMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "content_copy"
+                        size: 14
+                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Копировать"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        text: "Ctrl+C"
+                        font.pixelSize: Theme.fontSizeSmall - 2
+                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxCopyMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (editorRoot.previewMode)
+                            previewText.copy();
+                        else
+                            editorArea.copy();
+                        editorRoot.closeTextContextMenu();
+                    }
+                }
+
+            }
+
+            // Вставить (только в редакторе)
+            Rectangle {
+                visible: !editorRoot.previewMode
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxPasteMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "content_paste"
+                        size: 14
+                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Вставить"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        text: "Ctrl+V"
+                        font.pixelSize: Theme.fontSizeSmall - 2
+                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxPasteMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        editorArea.paste();
+                        editorRoot.closeTextContextMenu();
+                        editorArea.forceActiveFocus();
+                    }
+                }
+
+            }
+
+            // Вставить текущую дату и время (только в редакторе)
+            Rectangle {
+                visible: !editorRoot.previewMode
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxDateMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "event"
+                        size: 14
+                        color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Вставить дату и время"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxDateMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm");
+                        var pos = editorArea.cursorPosition;
+                        editorArea.insert(pos, stamp);
+                        editorArea.cursorPosition = pos + stamp.length;
+                        editorRoot.closeTextContextMenu();
+                        editorArea.forceActiveFocus();
+                    }
+                }
+
+            }
+
+            // Выделить всё
+            Rectangle {
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxSelAllMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "select_all"
+                        size: 14
+                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Выделить всё"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                    StyledText {
+                        text: "Ctrl+A"
+                        font.pixelSize: Theme.fontSizeSmall - 2
+                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxSelAllMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (editorRoot.previewMode) {
+                            previewText.selectAll();
+                            previewText.forceActiveFocus();
+                        } else {
+                            editorArea.selectAll();
+                            editorArea.forceActiveFocus();
+                        }
+                        editorRoot.closeTextContextMenu();
+                    }
+                }
+
+            }
+
+            // Разделитель для действий с выделением
+            Rectangle {
+                visible: editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 1
+                color: Theme.outlineVariant
+                opacity: 0.4
+            }
+
+            // Найти в текущей заметке
+            Rectangle {
+                visible: editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxFindNoteMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "find_in_page"
+                        size: 14
+                        color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Найти в заметке"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxFindNoteMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var q = editorRoot.contextSelectedText.split("\n")[0];
+                        editorRoot.closeTextContextMenu();
+                        editorRoot.findQuery = q;
+                        editorRoot.openFindBar();
+                    }
+                }
+
+            }
+
+            // Найти по всем заметкам в хранилище
+            Rectangle {
+                visible: editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxFindVaultMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "search"
+                        size: 14
+                        color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Найти по хранилищу"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxFindVaultMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        var q = editorRoot.contextSelectedText.split("\n")[0].trim();
+                        editorRoot.closeTextContextMenu();
+                        editorRoot.searchInVaultRequested(q);
+                    }
+                }
+
+            }
+
+            // Вынести выделение в новую заметку (и заменить на [[ссылку]])
+            Rectangle {
+                visible: editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxExtractMouse.containsMouse ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "note_add"
+                        size: 14
+                        color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Вынести в новую заметку"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxExtractMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: editorRoot.extractSelectionToNewNote()
+                }
+
+            }
+
+            // КАТ: Форматирование (только в редакторе при наличии выделения)
+            Rectangle {
+                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
+                width: parent.width
+                height: 28
+                radius: Theme.cornerRadius * 0.6
+                color: ctxFmtHeaderMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    DIcon {
+                        name: "format_bold"
+                        size: 14
+                        color: Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: "Форматирование"
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
+
+                    DIcon {
+                        name: editorRoot.contextFormatExpanded ? "expand_less" : "expand_more"
+                        size: 14
+                        color: Theme.surfaceVariantText
+                    }
+
+                }
+
+                MouseArea {
+                    id: ctxFmtHeaderMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: editorRoot.contextFormatExpanded = !editorRoot.contextFormatExpanded
+                }
+
+            }
+
+            // Содержимое ката «Форматирование»
+            Column {
+                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== "" && editorRoot.contextFormatExpanded
+                width: parent.width
+                spacing: 2
+
+                Repeater {
+                    model: [{
+                        "kind": "bold",
+                        "icon": "format_bold",
+                        "label": "Жирный"
+                    }, {
+                        "kind": "italic",
+                        "icon": "format_italic",
+                        "label": "Курсив"
+                    }, {
+                        "kind": "code",
+                        "icon": "code",
+                        "label": "Моноширинный код"
+                    }, {
+                        "kind": "quote",
+                        "icon": "format_quote",
+                        "label": "Цитата"
+                    }, {
+                        "kind": "task",
+                        "icon": "check_box",
+                        "label": "Список задач"
+                    }, {
+                        "kind": "wikilink",
+                        "icon": "link",
+                        "label": "Оформить как [[ссылку]]"
+                    }]
+
+                    Rectangle {
+                        required property var modelData
+
+                        width: parent.width
+                        height: 26
+                        radius: Theme.cornerRadius * 0.6
+                        color: fmtItemMouse.containsMouse ? Theme.primary : "transparent"
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 20
+                            anchors.rightMargin: 8
+                            spacing: 8
+
+                            DIcon {
+                                name: modelData.icon
+                                size: 13
+                                color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: modelData.label
+                                font.pixelSize: Theme.fontSizeSmall - 1
+                                color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                            }
+
+                        }
+
+                        MouseArea {
+                            id: fmtItemMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: editorRoot.applyContextFormat(modelData.kind)
+                        }
+
+                    }
+
                 }
 
             }
