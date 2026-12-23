@@ -1,5 +1,15 @@
 # DankNotes
 
+## 📸 Screenshots
+
+| Preview & Interactive Checklists | Editor & Wiki-Links |
+| :---: | :---: |
+| ![Preview Mode](screenshots/preview.png) | ![Editor Mode](screenshots/editor.png) |
+
+| Collapsible Settings |
+| :---: |
+| ![Settings View](screenshots/settings.png) |
+
 **English** | [Русская версия (README_RU.md)](README_RU.md)
 
 A fast, minimalist Obsidian / Neorg-inspired note organizer plugin for **Dux Modular Shell (DMS)** built with Quickshell and Qt Quick.

@@ -1,5 +1,15 @@
 # DankNotes
 
+## 📸 Скриншоты
+
+| Предпросмотр и интерактивные чекбоксы | Редактор и [[wiki-ссылки]] |
+| :---: | :---: |
+| ![Режим предпросмотра](screenshots/preview.png) | ![Режим редактирования](screenshots/editor.png) |
+
+| Настройки и горячие клавиши |
+| :---: |
+| ![Окно настроек](screenshots/settings.png) |
+
 [English (README.md)](README.md) | **Русская версия**
 
 Минималистичный и быстрый плагин-органайзер заметок в стиле Obsidian / Neorg для **Dux Modular Shell (DMS)** на базе Quickshell и Qt Quick.
