@@ -2,13 +2,9 @@
 
 ## 📸 Screenshots
 
-| Preview & Interactive Checklists | Editor & Wiki-Links |
-| :---: | :---: |
-| ![Preview Mode](screenshots/preview.png) | ![Editor Mode](screenshots/editor.png) |
-
-| Collapsible Settings |
-| :---: |
-| ![Settings View](screenshots/settings.png) |
+| Preview & Checklists | Editor & Wiki-Links | Collapsible Settings |
+| :---: | :---: | :---: |
+| ![Preview Mode](screenshots/preview.png) | ![Editor Mode](screenshots/editor.png) | ![Settings View](screenshots/settings.png) |
 
 **English** | [Русская версия (README_RU.md)](README_RU.md)
 
