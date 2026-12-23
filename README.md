@@ -2,7 +2,7 @@
 
 **English** | [Русская версия (README_RU.md)](README_RU.md)
 
-A fast, minimalist Obsidian / Neorg-inspired note organizer plugin for **DankMaterialShell (DMS)** built with Quickshell and Qt Quick.
+A fast, minimalist Obsidian / Neorg-inspired note organizer plugin for **Dux Modular Shell (DMS)** built with Quickshell and Qt Quick.
 
 Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-links, interactive task checklists, instant full-text search, Vim-style keyboard navigation, custom shell commands, localization, and two universal window modes for any Wayland compositor (**Niri**, **Hyprland**, **Sway**, **River**, etc.).
 
