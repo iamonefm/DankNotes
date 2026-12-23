@@ -50,7 +50,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-li
 1. Clone or copy the plugin folder into your DMS plugins directory:
 
    ```bash
-   git clone https://github.com ~/.config/dms/plugins/DankNotes
+   git clone https://github.com/iamonefm/DankNotes.git ~/.config/dms/plugins/DankNotes
    ```
 
 2. Load the plugin via IPC or restart DMS:
@@ -178,7 +178,8 @@ Click the **gear icon** in the bottom-left corner to access organized, collapsib
 
 ```text
 DankNotes/
-├── manifest.json         # DMS plugin metadata
+├── plugin.json           # DMS plugin metadata
+├── BarWidget.qml         # DankBar panel widget
 ├── Widget.qml            # Main component, window modes, header tooltips, and footer
 ├── VaultBackend.qml      # Filesystem operations, autosave, search, and backlinks
 ├── FileTreeSidebar.qml   # Folder/file tree and vault search bar

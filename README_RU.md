@@ -50,7 +50,7 @@
 1. Склонируйте или скопируйте папку плагина в директорию плагинов DMS:
 
    ```bash
-   git clone https://github.com ~/.config/dms/plugins/DankNotes
+   git clone https://github.com/iamonefm/DankNotes.git ~/.config/dms/plugins/DankNotes
    ```
 
 2. Загрузите плагин через IPC или перезапустите DMS:
@@ -178,7 +178,8 @@ binds {
 
 ```text
 DankNotes/
-├── manifest.json         # Метаданные плагина DMS
+├── plugin.json           # Метаданные плагина DMS
+├── BarWidget.qml         # Виджет для панели DankBar
 ├── Widget.qml            # Главный компонент, режимы окон, подсказки в шапке и футер
 ├── VaultBackend.qml      # Работа с ФС, автосохранение, поиск и обратные ссылки
 ├── FileTreeSidebar.qml   # Дерево файлов/папок и строка поиска по хранилищу
