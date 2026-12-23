@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.Common
 
 Item {
     id: backend
@@ -8,7 +9,7 @@ Item {
     required property var pluginRoot
     property var localOverrides: ({
     })
-    readonly property string defaultCustomScripts: ['В буфер (wl-copy) | wl-copy < "$FILE"', 'Открыть в Nvim | foot nvim "$FILE"', 'Git Sync | git -C "$VAULT" add -A && git -C "$VAULT" commit -m "notes sync"'].join("\n")
+    readonly property string defaultCustomScripts: [I18n.trFor("dankNotes", "Copy to clipboard (wl-copy)") + ' | wl-copy < "$FILE"', I18n.trFor("dankNotes", "Open in Nvim") + ' | foot nvim "$FILE"', 'Git Sync | git -C "$VAULT" add -A && git -C "$VAULT" commit -m "notes sync"'].join("\n")
     readonly property string vaultPath: getSetting("vaultPath", "~/Notes")
     readonly property string panelSide: getSetting("openOnLeft", false) === true ? "left" : "right"
     readonly property bool windowMode: getSetting("windowMode", false) === true
@@ -19,6 +20,7 @@ Item {
     readonly property bool wrapTreeNames: getSetting("wrapTreeNames", false) === true
     readonly property bool startInPreview: getSetting("startInPreview", false) === true
     readonly property bool savedLastPreviewMode: getSetting("lastPreviewMode", false) === true
+    readonly property bool showTooltips: getSetting("showTooltips", true) === true
     readonly property int panelWidth: {
         var v = parseInt(getSetting("panelWidth", 760));
         return (!isNaN(v) && v >= 460 && v <= 1600) ? v : 760;
@@ -43,7 +45,7 @@ Item {
         var v = parseInt(getSetting("previewZoom", 100));
         return (!isNaN(v) && v >= 50 && v <= 250) ? v : 100;
     }
-    readonly property string noteNameTemplate: getSetting("noteNameTemplate", "Заметка_%Y-%m-%d_%H-%M-%S")
+    readonly property string noteNameTemplate: getSetting("noteNameTemplate", I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S"))
     readonly property string savedLastNote: getSetting("lastNote", "")
     readonly property string rawCustomScripts: getSetting("customScripts", defaultCustomScripts)
     readonly property string resolvedVaultDir: {
@@ -342,7 +344,7 @@ Item {
         };
         var name = noteNameTemplate.replace(new RegExp("%Y", "g"), String(now.getFullYear())).replace(new RegExp("%m", "g"), pad2(now.getMonth() + 1)).replace(new RegExp("%d", "g"), pad2(now.getDate())).replace(new RegExp("%H", "g"), pad2(now.getHours())).replace(new RegExp("%M", "g"), pad2(now.getMinutes())).replace(new RegExp("%S", "g"), pad2(now.getSeconds()));
         if (!name.trim())
-            name = "Заметка_" + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss");
+            name = I18n.trFor("dankNotes", "Note_") + Qt.formatDateTime(now, "yyyy-MM-dd_HH-mm-ss");
 
         openOrCreateWiki(name, true);
     }

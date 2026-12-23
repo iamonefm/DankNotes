@@ -1,0 +1,356 @@
+{
+  "Notes vault folder (Vault)": {
+    "Notes vault folder (Vault)": "Папка хранилища заметок (Vault)"
+  },
+  "Quick note name template (Ctrl+Shift+N)": {
+    "Quick note name template (Ctrl+Shift+N)": "Шаблон имени быстрой заметки (Ctrl+Shift+N)"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": "Токены: %Y (год), %m (месяц), %d (день), %H (час), %M (мин), %S (сек)"
+  },
+  "Note_%Y-%m-%d_%H-%M-%S": {
+    "Note_%Y-%m-%d_%H-%M-%S": "Заметка_%Y-%m-%d_%H-%M-%S"
+  },
+  "Note_": {
+    "Note_": "Заметка_"
+  },
+  "Support Neorg format (.norg)": {
+    "Support Neorg format (.norg)": "Поддерживать формат Neorg (.norg)"
+  },
+  "Show and create .norg files, enable Neorg markup in preview": {
+    "Show and create .norg files, enable Neorg markup in preview": "Показывать и создавать .norg файлы, включить разметку Neorg в предпросмотре"
+  },
+  "Wrap long names in file tree": {
+    "Wrap long names in file tree": "Переносить длинные имена в дереве файлов"
+  },
+  "Off — truncate to a single line (...), On — wrap across multiple lines": {
+    "Off — truncate to a single line (...), On — wrap across multiple lines": "Выключено — обрезать в одну строку (...), включено — переносить на несколько строк"
+  },
+  "Always start in preview mode (Vim)": {
+    "Always start in preview mode (Vim)": "Всегда запускать в режиме предпросмотра (Vim)"
+  },
+  "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": {
+    "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": "Включено — заметки открываются в просмотре (вход в правку по Insert / i); выключено — запоминается последний режим"
+  },
+  "Open panel on the left": {
+    "Open panel on the left": "Открывать панель слева"
+  },
+  "Off — slides out from the right, On — from the left": {
+    "Off — slides out from the right, On — from the left": "Выключено — выезжает справа, включено — слева"
+  },
+  "Shift active window (in panel mode)": {
+    "Shift active window (in panel mode)": "Сдвигать активное окно (в режиме панели)"
+  },
+  "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": {
+    "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": "Включено — сдвигает окна влево/вправо (ExclusionMode.Auto), выключено — открывается поверх окон"
+  },
+  "Open as a standalone compositor window": {
+    "Open as a standalone compositor window": "Открывать как отдельное окно композитора"
+  },
+  "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": {
+    "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": "Включено — стандартное XDG-окно (title: DankNotes), выключено — боковая панель LayerShell"
+  },
+  "Save on close": {
+    "Save on close": "Сохранять при закрытии"
+  },
+  "Force save note when closing the panel or switching files": {
+    "Force save note when closing the panel or switching files": "Принудительно сохранять заметку при закрытии панели или смене файла"
+  },
+  "Close on focus lost (in panel mode)": {
+    "Close on focus lost (in panel mode)": "Закрывать при потере фокуса (в режиме панели)"
+  },
+  "Automatically hide the side panel when switching to another window (inactive in window mode)": {
+    "Automatically hide the side panel when switching to another window (inactive in window mode)": "Автоматически скрывать боковую панель при переключении на другое окно (не действует в режиме отдельного окна)"
+  },
+  "Panel width (px)": {
+    "Panel width (px)": "Ширина панели (px)"
+  },
+  "File tree width (px)": {
+    "File tree width (px)": "Ширина дерева файлов (px)"
+  },
+  "Editor font size (px)": {
+    "Editor font size (px)": "Шрифт редактора (px)"
+  },
+  "Preview zoom (%)": {
+    "Preview zoom (%)": "Масштаб предпросмотра (%)"
+  },
+  "Custom commands (Name | command)": {
+    "Custom commands (Name | command)": "Свои команды (Название | команда)"
+  },
+  "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": {
+    "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": "Доступны переменные: $VAULT (папка), $FILE (полный путь), $REL_PATH"
+  },
+  "Done": {
+    "Done": "Готово"
+  },
+  "Keyboard shortcuts": {
+    "Keyboard shortcuts": "Сочетания клавиш"
+  },
+  "Navigation and focus": {
+    "Navigation and focus": "Навигация и фокус"
+  },
+  "Focus text (preview or edit)": {
+    "Focus text (preview or edit)": "Фокус в текст (просмотр или правка)"
+  },
+  "Return focus to file tree": {
+    "Return focus to file tree": "Вернуть фокус в дерево файлов"
+  },
+  "Hide or show sidebar (also Alt+B)": {
+    "Hide or show sidebar (also Alt+B)": "Скрыть или показать боковую панель (также Alt+B)"
+  },
+  "To file tree / close popups": {
+    "To file tree / close popups": "В дерево файлов / закрыть всплывающие панели"
+  },
+  "Back in opened notes history": {
+    "Back in opened notes history": "Назад по истории открытых заметок"
+  },
+  "Preview and Vim": {
+    "Preview and Vim": "Просмотр и Vim"
+  },
+  "Preview ↔ Edit (also Ctrl+E)": {
+    "Preview ↔ Edit (also Ctrl+E)": "Предпросмотр ↔ Редактирование (также Ctrl+E)"
+  },
+  "Enter edit mode (from preview)": {
+    "Enter edit mode (from preview)": "Войти в режим редактирования (из просмотра)"
+  },
+  "Browse notes in tree (also j / k)": {
+    "Browse notes in tree (also j / k)": "Листать заметки в дереве (также j / k)"
+  },
+  "Smooth scroll text in preview": {
+    "Smooth scroll text in preview": "Плавная прокрутка текста в просмотре"
+  },
+  "Files and folders": {
+    "Files and folders": "Файлы и папки"
+  },
+  "New note or folder (end with /)": {
+    "New note or folder (end with /)": "Новая заметка или папка (с / в конце)"
+  },
+  "Quick note from template": {
+    "Quick note from template": "Быстрая заметка по шаблону"
+  },
+  "Search file names and contents": {
+    "Search file names and contents": "Поиск по названиям и содержимому файлов"
+  },
+  "Find text inside current note": {
+    "Find text inside current note": "Поиск текста внутри текущей заметки"
+  },
+  "Rename note or folder": {
+    "Rename note or folder": "Переименовать заметку или папку"
+  },
+  "Move note or folder": {
+    "Move note or folder": "Переместить заметку или папку"
+  },
+  "Delete current note (confirm with Enter)": {
+    "Delete current note (confirm with Enter)": "Удалить текущую заметку (подтверждение Enter)"
+  },
+  "Editor and window": {
+    "Editor and window": "Редактор и окно"
+  },
+  "Force save note": {
+    "Force save note": "Принудительно сохранить заметку"
+  },
+  "Expand window to 80% of screen / restore size": {
+    "Expand window to 80% of screen / restore size": "Расширить окно на 80% экрана / вернуть размер"
+  },
+  "Editor font or preview zoom (0 — reset)": {
+    "Editor font or preview zoom (0 — reset)": "Шрифт редактора или масштаб просмотра (0 — сброс)"
+  },
+  "Link autocomplete (in Neorg also {:)": {
+    "Link autocomplete (in Neorg also {:)": "Автодополнение ссылок (в Neorg также {:)"
+  },
+  "Click": {
+    "Click": "Клик"
+  },
+  "Insert link to file from tree into text": {
+    "Insert link to file from tree into text": "Вставить ссылку на файл из дерева в текст"
+  },
+  "Follow [[link]] or URL in preview": {
+    "Follow [[link]] or URL in preview": "Перейти по [[ссылке]] или URL в просмотре"
+  },
+  "Search (Ctrl+B)...": {
+    "Search (Ctrl+B)...": "Поиск (Ctrl+B)..."
+  },
+  "In /%1...": {
+    "In /%1...": "В /%1..."
+  },
+  "File or folder (Ctrl+N)": {
+    "File or folder (Ctrl+N)": "Файл или папка (Ctrl+N)"
+  },
+  "Find in note (Enter / Shift+Enter)...": {
+    "Find in note (Enter / Shift+Enter)...": "Найти в заметке (Enter / Shift+Enter)..."
+  },
+  "Open link": {
+    "Open link": "Открыть ссылку"
+  },
+  "Cut": {
+    "Cut": "Вырезать"
+  },
+  "Copy": {
+    "Copy": "Копировать"
+  },
+  "Paste": {
+    "Paste": "Вставить"
+  },
+  "Insert date and time": {
+    "Insert date and time": "Вставить дату и время"
+  },
+  "Select all": {
+    "Select all": "Выделить всё"
+  },
+  "Find in note": {
+    "Find in note": "Найти в заметке"
+  },
+  "Search in vault": {
+    "Search in vault": "Найти по хранилищу"
+  },
+  "Extract to new note": {
+    "Extract to new note": "Вынести в новую заметку"
+  },
+  "Formatting": {
+    "Formatting": "Форматирование"
+  },
+  "Bold": {
+    "Bold": "Жирный"
+  },
+  "Italic": {
+    "Italic": "Курсив"
+  },
+  "Monospace code": {
+    "Monospace code": "Моноширинный код"
+  },
+  "Quote": {
+    "Quote": "Цитата"
+  },
+  "Task list": {
+    "Task list": "Список задач"
+  },
+  "Format as [[link]]": {
+    "Format as [[link]]": "Оформить как [[ссылку]]"
+  },
+  "Copy to clipboard (wl-copy)": {
+    "Copy to clipboard (wl-copy)": "В буфер (wl-copy)"
+  },
+  "Open in Nvim": {
+    "Open in Nvim": "Открыть в Nvim"
+  },
+  "DankNotes Settings": {
+    "DankNotes Settings": "Настройки DankNotes"
+  },
+  "Select or create a note": {
+    "Select or create a note": "Выберите или создайте заметку"
+  },
+  "OK": {
+    "OK": "ОК"
+  },
+  "Cancel": {
+    "Cancel": "Отмена"
+  },
+  "Move to:": {
+    "Move to:": "Переместить в:"
+  },
+  "/ (root)": {
+    "/ (root)": "/ (корень)"
+  },
+  "Delete folder \"%1\"?": {
+    "Delete folder \"%1\"?": "Удалить папку «%1»?"
+  },
+  "Delete note \"%1\"?": {
+    "Delete note \"%1\"?": "Удалить заметку «%1»?"
+  },
+  "Delete": {
+    "Delete": "Удалить"
+  },
+  "No open note": {
+    "No open note": "Нет открытой заметки"
+  },
+  "Press Ctrl+N or Ctrl+Shift+N to create one": {
+    "Press Ctrl+N or Ctrl+Shift+N to create one": "Нажмите Ctrl+N или Ctrl+Shift+N для создания"
+  },
+  "Linked from:": {
+    "Linked from:": "Ссылаются:"
+  },
+  "✓ Full path copied to clipboard": {
+    "✓ Full path copied to clipboard": "✓ Полный путь скопирован в буфер обмена"
+  },
+  "%1  •  %2 lines  •  %3 chars  •  ": {
+    "%1  •  %2 lines  •  %3 chars  •  ": "%1  •  %2 стр.  •  %3 симв.  •  "
+  },
+  "● Unsaved": {
+    "● Unsaved": "● Не сохранено"
+  },
+  "✓ Saved": {
+    "✓ Saved": "✓ Сохранено"
+  },
+  "Commands": {
+    "Commands": "Команды"
+  },
+  "Back": {
+    "Back": "Назад"
+  },
+  "Hide sidebar": {
+    "Hide sidebar": "Скрыть боковую панель"
+  },
+  "Show sidebar": {
+    "Show sidebar": "Показать боковую панель"
+  },
+  "Quick note": {
+    "Quick note": "Быстрая заметка"
+  },
+  "Rename": {
+    "Rename": "Переименовать"
+  },
+  "Move to folder": {
+    "Move to folder": "Переместить в папку"
+  },
+  "Delete note": {
+    "Delete note": "Удалить заметку"
+  },
+  "Unsaved changes — click to save": {
+    "Unsaved changes — click to save": "Есть несохранённые изменения — нажмите, чтобы сохранить"
+  },
+  "Find in note": {
+    "Find in note": "Поиск по заметке"
+  },
+  "Preview": {
+    "Preview": "Предпросмотр"
+  },
+  "Edit mode": {
+    "Edit mode": "Режим редактирования"
+  },
+  "Open in window": {
+    "Open in window": "Открыть в отдельном окне"
+  },
+  "Dock to panel": {
+    "Dock to panel": "Вернуть в боковую панель"
+  },
+  "Expand width": {
+    "Expand width": "Расширить окно"
+  },
+  "Restore width": {
+    "Restore width": "Обычная ширина"
+  },
+  "Close": {
+    "Close": "Закрыть"
+  },
+  "Show header tooltips": {
+    "Show header tooltips": "Показывать подсказки"
+  },
+  "Display action names and keyboard shortcuts on hover": {
+    "Display action names and keyboard shortcuts on hover": "Отображать названия кнопок и горячие клавиши при наведении"
+  },
+  "General & Storage": {
+    "General & Storage": "Основные и хранилище"
+  },
+  "Editor & Preview": {
+    "Editor & Preview": "Редактор и предпросмотр"
+  },
+  "Window & Interface": {
+    "Window & Interface": "Окно и интерфейс"
+  },
+  "Show header tooltips": {
+    "Show header tooltips": "Показывать подсказки в шапке"
+  },
+  "Display action names and keyboard shortcuts on hover": {
+    "Display action names and keyboard shortcuts on hover": "Отображать названия кнопок и горячие клавиши при наведении"
+  }
+}

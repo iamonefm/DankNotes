@@ -12,7 +12,12 @@ function renderMarkdownHtml(md, enableNorg) {
 
   var hrRe = new RegExp("^(-{3,}|" + bs + st + "{3,}|_{3,}|={3,})$");
   var numRe = new RegExp("^(" + bs + "d+)" + bs + "." + bs + "s+(.*)$");
-  var mdTodoRe = new RegExp("^(" + bs + "s*)-" + bs + "s+" + bs + "[([ xX])" + bs + "]" + bs + "s+(.*)$");
+  var lb = String.fromCharCode(91);
+  var rb = String.fromCharCode(93);
+  var mdTodoRe = new RegExp("^(" + bs + "s*)-" + bs + "s+" + bs + lb + "(" + lb + " xX" + rb + ")" + bs + rb + bs + "s+(.*)$");
+
+
+
   var norgHeaderRe = new RegExp("^(" + bs + st + "{1,4})" + bs + "s+(.*)$");
   var norgTodoRe = new RegExp("^(-+)" + bs + "s+" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");
   var norgStatusPrefixRe = new RegExp("^" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");

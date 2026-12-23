@@ -232,7 +232,9 @@ PluginComponent {
             exclusionMode: root.backend.shiftFocusedWindow ? ExclusionMode.Auto : ExclusionMode.Ignore
             Component.onCompleted: {
                 width = root.activePanelWidth;
-                drawerWin.requestActivate();
+                if (typeof drawerWin.requestActivate === "function")
+                    drawerWin.requestActivate();
+
                 root.backend.refreshTree();
             }
             Component.onDestruction: root.backend.flushOnClose()
@@ -310,7 +312,9 @@ PluginComponent {
             onClosed: root.closePanel()
             Component.onCompleted: {
                 normalWin.maximized = root.expandedWidthMode;
-                normalWin.requestActivate();
+                if (typeof normalWin.requestActivate === "function")
+                    normalWin.requestActivate();
+
                 root.backend.refreshTree();
             }
             Component.onDestruction: {
@@ -363,9 +367,31 @@ PluginComponent {
             readonly property bool isWindowActive: Window.active
             property bool findInNoteOpen: false
             property bool pathCopiedHint: false
+            // Состояние единого компактного тултипа шапки
+            property string activeTooltipText: ""
+            property string activeTooltipShortcut: ""
+            property Item activeTooltipTarget: null
 
             signal openFindRequested()
             signal closeFindRequested()
+
+            function showHeaderTooltip(targetItem, labelText, shortcutText) {
+                if (!root.backend.showTooltips)
+                    return ;
+
+                activeTooltipTarget = targetItem;
+                activeTooltipText = labelText;
+                activeTooltipShortcut = shortcutText || "";
+                tooltipDelayTimer.restart();
+            }
+
+            function hideHeaderTooltip(targetItem) {
+                if (!targetItem || activeTooltipTarget === targetItem) {
+                    tooltipDelayTimer.stop();
+                    headerTooltipOverlay.visible = false;
+                    activeTooltipTarget = null;
+                }
+            }
 
             function copyFullNotePath() {
                 var base = root.backend.vaultPath || "";
@@ -441,6 +467,7 @@ PluginComponent {
             }
             Keys.onPressed: function(event) {
                 if (event.key === Qt.Key_Escape) {
+                    card.hideHeaderTooltip(null);
                     if (root.commandsMenuOpen) {
                         root.commandsMenuOpen = false;
                     } else if (card.findInNoteOpen) {
@@ -465,6 +492,18 @@ PluginComponent {
                     root.backend.executeConfirmedDelete();
                     Qt.callLater(card.focusTree);
                     event.accepted = true;
+                }
+            }
+
+            Timer {
+                id: tooltipDelayTimer
+
+                interval: 600
+                repeat: false
+                onTriggered: {
+                    if (card.activeTooltipTarget && card.activeTooltipText !== "" && root.backend.showTooltips)
+                        headerTooltipOverlay.visible = true;
+
                 }
             }
 
@@ -666,175 +705,77 @@ PluginComponent {
                     Layout.fillWidth: true
                     spacing: Theme.spacingS
 
-                    // Кнопка «Назад» по истории навигации (Alt+Left)
-                    Rectangle {
+                    // Кнопка «Назад» по истории навигации
+                    HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.navHistory.length > 0
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: backNavMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "arrow_back"
-                            size: 15
-                            color: Theme.surfaceText
-                        }
-
-                        MouseArea {
-                            id: backNavMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.backend.goBack()
-                        }
-
+                        iconName: "arrow_back"
+                        tooltipLabel: I18n.trFor("dankNotes", "Back")
+                        tooltipShortcut: "Alt+Left"
+                        onClicked: root.backend.goBack()
                     }
 
-                    // Кнопка скрытия/показа левой панели (Ctrl+Tab / Alt+B)
-                    Rectangle {
+                    // Кнопка скрытия/показа левой панели
+                    HeaderIconButton {
                         visible: !root.settingsOpen
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: toggleSideMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "dock_to_left"
-                            size: 15
-                            color: root.sidebarVisible ? Theme.primary : Theme.surfaceVariantText
-                        }
-
-                        MouseArea {
-                            id: toggleSideMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleSidebar()
-                        }
-
+                        iconName: "dock_to_left"
+                        iconColor: root.sidebarVisible ? Theme.primary : Theme.surfaceVariantText
+                        tooltipLabel: root.sidebarVisible ? I18n.trFor("dankNotes", "Hide sidebar") : I18n.trFor("dankNotes", "Show sidebar")
+                        tooltipShortcut: "Ctrl+Tab"
+                        onClicked: root.toggleSidebar()
                     }
 
-                    // Быстрая заметка (Ctrl+Shift+N)
-                    Rectangle {
+                    // Быстрая заметка
+                    HeaderIconButton {
                         visible: !root.settingsOpen
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: quickNoteMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "note_add"
-                            size: 15
-                            color: Theme.primary
-                        }
-
-                        MouseArea {
-                            id: quickNoteMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.triggerQuickNote()
-                        }
-
+                        iconName: "note_add"
+                        iconColor: Theme.primary
+                        tooltipLabel: I18n.trFor("dankNotes", "Quick note")
+                        tooltipShortcut: "Ctrl+Shift+N"
+                        onClicked: root.triggerQuickNote()
                     }
 
-                    // Переименовать (F2)
-                    Rectangle {
+                    // Переименовать
+                    HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: renameBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "drive_file_rename_outline"
-                            size: 15
-                            color: Theme.surfaceText
-                        }
-
-                        MouseArea {
-                            id: renameBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.backend.prepareRename(null)
-                        }
-
+                        iconName: "drive_file_rename_outline"
+                        tooltipLabel: I18n.trFor("dankNotes", "Rename")
+                        tooltipShortcut: "F2"
+                        onClicked: root.backend.prepareRename(null)
                     }
 
-                    // Переместить в другую папку (Ctrl+Shift+M)
-                    Rectangle {
+                    // Переместить в другую папку
+                    HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: root.backend.moveVisible ? Theme.primary : (moveBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "drive_file_move"
-                            size: 15
-                            color: root.backend.moveVisible ? Theme.onPrimary : Theme.surfaceText
+                        iconName: "drive_file_move"
+                        active: root.backend.moveVisible
+                        tooltipLabel: I18n.trFor("dankNotes", "Move to folder")
+                        tooltipShortcut: "Ctrl+Shift+M"
+                        onClicked: {
+                            if (root.backend.moveVisible)
+                                root.backend.moveVisible = false;
+                            else
+                                root.backend.prepareMove(null);
                         }
-
-                        MouseArea {
-                            id: moveBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (root.backend.moveVisible)
-                                    root.backend.moveVisible = false;
-                                else
-                                    root.backend.prepareMove(null);
-                            }
-                        }
-
                     }
 
-                    // Удалить текущую заметку (Ctrl+Shift+Delete)
-                    Rectangle {
+                    // Удалить текущую заметку
+                    HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: delBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "delete_outline"
-                            size: 15
-                            color: Theme.error
+                        iconName: "delete_outline"
+                        iconColor: Theme.error
+                        tooltipLabel: I18n.trFor("dankNotes", "Delete note")
+                        tooltipShortcut: "Ctrl+Shift+Del"
+                        onClicked: {
+                            root.backend.askDeleteNote();
+                            card.forceActiveFocus();
                         }
-
-                        MouseArea {
-                            id: delBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                root.backend.askDeleteNote();
-                                card.forceActiveFocus();
-                            }
-                        }
-
                     }
 
                     // Заголовок текущей заметки или экрана настроек (двойной клик копирует полный путь)
                     StyledText {
                         Layout.fillWidth: true
                         Layout.leftMargin: Theme.spacingXS
-                        text: root.settingsOpen ? "Настройки DankNotes" : (root.backend.currentTitle || "Выберите или создайте заметку")
+                        text: root.settingsOpen ? I18n.trFor("dankNotes", "DankNotes Settings") : (root.backend.currentTitle || I18n.trFor("dankNotes", "Select or create a note"))
                         font.pixelSize: Theme.fontSizeMedium
                         font.weight: Font.DemiBold
                         color: Theme.surfaceText
@@ -849,138 +790,86 @@ PluginComponent {
 
                     }
 
-                    // Кнопка Поиск внутри заметки (Ctrl+F)
+                    // Индикатор несохранённых изменений (клик сохраняет заметку)
                     Rectangle {
-                        visible: !root.settingsOpen && root.backend.currentRelPath !== ""
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: card.findInNoteOpen ? Theme.primary : (findInNoteMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
+                        id: unsavedBadge
 
-                        DIcon {
+                        visible: !root.settingsOpen && root.backend.currentRelPath !== "" && root.backend.isDirty
+                        width: 22
+                        height: 22
+                        radius: Theme.cornerRadius * 0.6
+                        color: unsavedMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                        Rectangle {
                             anchors.centerIn: parent
-                            name: "find_in_page"
-                            size: 15
-                            color: card.findInNoteOpen ? Theme.onPrimary : Theme.surfaceText
+                            width: 8
+                            height: 8
+                            radius: 4
+                            color: Theme.error
                         }
 
                         MouseArea {
-                            id: findInNoteMouse
+                            id: unsavedMouse
 
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (card.findInNoteOpen)
-                                    card.closeFindRequested();
-                                else
-                                    card.openFindRequested();
-                            }
+                            onEntered: card.showHeaderTooltip(unsavedBadge, I18n.trFor("dankNotes", "Unsaved changes — click to save"), "Ctrl+S")
+                            onExited: card.hideHeaderTooltip(unsavedBadge)
+                            onPressed: card.hideHeaderTooltip(unsavedBadge)
+                            onClicked: root.backend.saveCurrentNote()
                         }
 
                     }
 
-                    // Кнопка Предпросмотр (Ctrl+E / Insert)
-                    Rectangle {
+                    // Кнопка Поиск внутри заметки
+                    HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: root.previewMode ? Theme.primary : (previewBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: root.previewMode ? "edit" : "visibility"
-                            size: 15
-                            color: root.previewMode ? Theme.onPrimary : Theme.surfaceText
+                        iconName: "find_in_page"
+                        active: card.findInNoteOpen
+                        tooltipLabel: I18n.trFor("dankNotes", "Find in note")
+                        tooltipShortcut: "Ctrl+F"
+                        onClicked: {
+                            if (card.findInNoteOpen)
+                                card.closeFindRequested();
+                            else
+                                card.openFindRequested();
                         }
+                    }
 
-                        MouseArea {
-                            id: previewBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.togglePreview()
-                        }
-
+                    // Кнопка Предпросмотр / Редактирование
+                    HeaderIconButton {
+                        visible: !root.settingsOpen && root.backend.currentRelPath !== ""
+                        iconName: root.previewMode ? "edit" : "visibility"
+                        active: root.previewMode
+                        tooltipLabel: root.previewMode ? I18n.trFor("dankNotes", "Edit mode") : I18n.trFor("dankNotes", "Preview")
+                        tooltipShortcut: "Ctrl+E"
+                        onClicked: root.togglePreview()
                     }
 
                     // Кнопка Открыть как окно / Вернуть в панель
-                    Rectangle {
+                    HeaderIconButton {
                         visible: !root.settingsOpen
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: popoutBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: root.activeWindowMode ? "dock_to_right" : "open_in_new"
-                            size: 15
-                            color: Theme.surfaceText
-                        }
-
-                        MouseArea {
-                            id: popoutBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleWindowMode()
-                        }
-
+                        iconName: root.activeWindowMode ? "dock_to_right" : "open_in_new"
+                        tooltipLabel: root.activeWindowMode ? I18n.trFor("dankNotes", "Dock to panel") : I18n.trFor("dankNotes", "Open in window")
+                        onClicked: root.toggleWindowMode()
                     }
 
-                    // Кнопка Расширить вид (Ctrl+M)
-                    Rectangle {
+                    // Кнопка Расширить вид
+                    HeaderIconButton {
                         visible: !root.settingsOpen
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: root.expandedWidthMode ? Theme.primary : (expandBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: root.expandedWidthMode ? "close_fullscreen" : "open_in_full"
-                            size: 15
-                            color: root.expandedWidthMode ? Theme.onPrimary : Theme.surfaceText
-                        }
-
-                        MouseArea {
-                            id: expandBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.toggleExpandedWidth()
-                        }
-
+                        iconName: root.expandedWidthMode ? "close_fullscreen" : "open_in_full"
+                        active: root.expandedWidthMode
+                        tooltipLabel: root.expandedWidthMode ? I18n.trFor("dankNotes", "Restore width") : I18n.trFor("dankNotes", "Expand width")
+                        tooltipShortcut: "Ctrl+M"
+                        onClicked: root.toggleExpandedWidth()
                     }
 
                     // Закрыть панель
-                    Rectangle {
-                        width: 28
-                        height: 28
-                        radius: Theme.cornerRadius * 0.75
-                        color: closeBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
-
-                        DIcon {
-                            anchors.centerIn: parent
-                            name: "close"
-                            size: 15
-                            color: Theme.surfaceText
-                        }
-
-                        MouseArea {
-                            id: closeBtnMouse
-
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: root.closePanel()
-                        }
-
+                    HeaderIconButton {
+                        iconName: "close"
+                        tooltipLabel: I18n.trFor("dankNotes", "Close")
+                        onClicked: root.closePanel()
                     }
 
                 }
@@ -1029,7 +918,7 @@ PluginComponent {
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: "ОК"
+                                text: I18n.trFor("dankNotes", "OK")
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 font.weight: Font.Medium
                                 color: Theme.onPrimary
@@ -1051,7 +940,7 @@ PluginComponent {
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: "Отмена"
+                                text: I18n.trFor("dankNotes", "Cancel")
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: Theme.surfaceText
                             }
@@ -1094,7 +983,7 @@ PluginComponent {
                         }
 
                         StyledText {
-                            text: "Переместить в:"
+                            text: I18n.trFor("dankNotes", "Move to:")
                             font.pixelSize: Theme.fontSizeSmall - 1
                             color: Theme.surfaceVariantText
                         }
@@ -1127,7 +1016,7 @@ PluginComponent {
                                             id: moveDirLabel
 
                                             anchors.centerIn: parent
-                                            text: modelData === "" ? "/ (корень)" : ("/" + modelData)
+                                            text: modelData === "" ? I18n.trFor("dankNotes", "/ (root)") : ("/" + modelData)
                                             font.pixelSize: Theme.fontSizeSmall - 2
                                             color: moveDirMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                                         }
@@ -1157,7 +1046,7 @@ PluginComponent {
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: "Отмена"
+                                text: I18n.trFor("dankNotes", "Cancel")
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: Theme.surfaceText
                             }
@@ -1201,7 +1090,7 @@ PluginComponent {
 
                         StyledText {
                             Layout.fillWidth: true
-                            text: "Удалить " + (root.backend.confirmDeleteType === "folder" ? "папку «" : "заметку «") + root.backend.confirmDeleteTarget + "»?"
+                            text: root.backend.confirmDeleteType === "folder" ? I18n.trFor("dankNotes", "Delete folder \"%1\"?").arg(root.backend.confirmDeleteTarget) : I18n.trFor("dankNotes", "Delete note \"%1\"?").arg(root.backend.confirmDeleteTarget)
                             font.pixelSize: Theme.fontSizeSmall
                             color: Theme.surfaceText
                             elide: Text.ElideMiddle
@@ -1215,7 +1104,7 @@ PluginComponent {
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: "Удалить"
+                                text: I18n.trFor("dankNotes", "Delete")
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 font.weight: Font.Medium
                                 color: Theme.onError
@@ -1240,7 +1129,7 @@ PluginComponent {
 
                             StyledText {
                                 anchors.centerIn: parent
-                                text: "Отмена"
+                                text: I18n.trFor("dankNotes", "Cancel")
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: Theme.surfaceText
                             }
@@ -1403,14 +1292,14 @@ PluginComponent {
 
                                 StyledText {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: "Нет открытой заметки"
+                                    text: I18n.trFor("dankNotes", "No open note")
                                     font.pixelSize: Theme.fontSizeMedium
                                     color: Theme.surfaceVariantText
                                 }
 
                                 StyledText {
                                     Layout.alignment: Qt.AlignHCenter
-                                    text: "Нажмите Ctrl+N или Ctrl+Shift+N для создания"
+                                    text: I18n.trFor("dankNotes", "Press Ctrl+N or Ctrl+Shift+N to create one")
                                     font.pixelSize: Theme.fontSizeSmall
                                     color: Theme.surfaceVariantText
                                 }
@@ -1442,7 +1331,7 @@ PluginComponent {
                         spacing: 4
 
                         StyledText {
-                            text: "Ссылаются:"
+                            text: I18n.trFor("dankNotes", "Linked from:")
                             font.pixelSize: Theme.fontSizeSmall - 2
                             color: Theme.surfaceVariantText
                         }
@@ -1535,13 +1424,13 @@ PluginComponent {
                             textFormat: Text.RichText
                             text: {
                                 if (card.pathCopiedHint)
-                                    return "✓ Полный путь скопирован в буфер обмена";
+                                    return I18n.trFor("dankNotes", "✓ Full path copied to clipboard");
 
                                 if (root.backend.currentRelPath === "")
                                     return root.backend.vaultPath;
 
-                                var info = root.backend.currentRelPath + "  •  " + root.backend.lineCount + " стр.  •  " + root.backend.charCount + " симв.  •  ";
-                                var statusHtml = root.backend.isDirty ? "● Не сохранено" : "✓ Сохранено";
+                                var info = I18n.trFor("dankNotes", "%1  •  %2 lines  •  %3 chars  •  ").arg(root.backend.currentRelPath).arg(root.backend.lineCount).arg(root.backend.charCount);
+                                var statusHtml = root.backend.isDirty ? I18n.trFor("dankNotes", "● Unsaved") : I18n.trFor("dankNotes", "✓ Saved");
                                 return info + statusHtml;
                             }
                             font.pixelSize: Theme.fontSizeSmall - 2
@@ -1573,7 +1462,7 @@ PluginComponent {
                                 spacing: 4
 
                                 StyledText {
-                                    text: "Команды"
+                                    text: I18n.trFor("dankNotes", "Commands")
                                     font.pixelSize: Theme.fontSizeSmall - 2
                                     color: root.commandsMenuOpen ? Theme.onPrimary : Theme.surfaceText
                                 }
@@ -1596,6 +1485,72 @@ PluginComponent {
                                 onClicked: root.commandsMenuOpen = !root.commandsMenuOpen
                             }
 
+                        }
+
+                    }
+
+                }
+
+            }
+            // Компактная всплывающая подсказка для кнопок шапки
+
+            Rectangle {
+                id: headerTooltipOverlay
+
+                visible: false
+                z: 100
+                width: tooltipRow.implicitWidth + 14
+                height: tooltipRow.implicitHeight + 8
+                radius: Theme.cornerRadius * 0.65
+                color: Theme.surfaceContainerHighest
+                border.color: Theme.outlineVariant
+                border.width: 1
+                x: {
+                    if (!card.activeTooltipTarget)
+                        return 0;
+
+                    var mapped = card.activeTooltipTarget.mapToItem(card, card.activeTooltipTarget.width / 2, 0);
+                    var idealX = Math.round(mapped.x - width / 2);
+                    return Math.max(Theme.spacingM, Math.min(card.width - width - Theme.spacingM, idealX));
+                }
+                y: {
+                    if (!card.activeTooltipTarget)
+                        return 0;
+
+                    var mapped = card.activeTooltipTarget.mapToItem(card, 0, card.activeTooltipTarget.height);
+                    return Math.round(mapped.y + 6);
+                }
+
+                Row {
+                    id: tooltipRow
+
+                    anchors.centerIn: parent
+                    spacing: 6
+
+                    StyledText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: card.activeTooltipText
+                        font.pixelSize: Theme.fontSizeSmall - 2
+                        color: Theme.surfaceText
+                    }
+
+                    Rectangle {
+                        visible: card.activeTooltipShortcut !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: shortcutBadgeText.implicitWidth + 8
+                        height: shortcutBadgeText.implicitHeight + 2
+                        radius: 4
+                        color: Theme.surfaceContainer
+                        border.color: Theme.outlineVariant
+                        border.width: 1
+
+                        StyledText {
+                            id: shortcutBadgeText
+
+                            anchors.centerIn: parent
+                            text: card.activeTooltipShortcut
+                            font.pixelSize: Theme.fontSizeSmall - 3
+                            color: Theme.surfaceVariantText
                         }
 
                     }
@@ -1666,6 +1621,48 @@ PluginComponent {
 
                     }
 
+                }
+
+            }
+
+            // Переиспользуемая кнопка шапки с поддержкой локализованных тултипов
+            component HeaderIconButton: Rectangle {
+                id: hBtn
+
+                property string iconName: ""
+                property color iconColor: Theme.surfaceText
+                property bool active: false
+                property string tooltipLabel: ""
+                property string tooltipShortcut: ""
+
+                signal clicked()
+
+                width: 28
+                height: 28
+                radius: Theme.cornerRadius * 0.75
+                color: hBtn.active ? Theme.primary : (hBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
+
+                DIcon {
+                    anchors.centerIn: parent
+                    name: hBtn.iconName
+                    size: 15
+                    color: hBtn.active ? Theme.onPrimary : hBtn.iconColor
+                }
+
+                MouseArea {
+                    id: hBtnMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: {
+                        if (hBtn.tooltipLabel !== "")
+                            card.showHeaderTooltip(hBtn, hBtn.tooltipLabel, hBtn.tooltipShortcut);
+
+                    }
+                    onExited: card.hideHeaderTooltip(hBtn)
+                    onPressed: card.hideHeaderTooltip(hBtn)
+                    onClicked: hBtn.clicked()
                 }
 
             }

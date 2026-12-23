@@ -19,521 +19,20 @@ Flickable {
         id: settingsCol
 
         width: parent.width
-        spacing: Theme.spacingM
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
-
-            StyledText {
-                text: "Папка хранилища заметок (Vault)"
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: Theme.surfaceText
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 34
-                radius: Theme.cornerRadius
-                color: Theme.surfaceContainerHigh
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                TextInput {
-                    id: vaultSettingInput
-
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spacingM
-                    anchors.rightMargin: Theme.spacingM
-                    verticalAlignment: Text.AlignVCenter
-                    text: settingsRoot.backend.vaultPath
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeSmall
-                    clip: true
-                    onEditingFinished: settingsRoot.backend.updateSetting("vaultPath", text.trim() || "~/Notes")
-                }
-
-            }
-
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
-
-            StyledText {
-                text: "Шаблон имени быстрой заметки (Ctrl+Shift+N)"
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: Theme.surfaceText
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                text: "Токены: %Y (год), %m (месяц), %d (день), %H (час), %M (мин), %S (сек)"
-                font.pixelSize: Theme.fontSizeSmall - 1
-                color: Theme.surfaceVariantText
-                wrapMode: Text.WordWrap
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 34
-                radius: Theme.cornerRadius
-                color: Theme.surfaceContainerHigh
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                TextInput {
-                    id: templateSettingInput
-
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spacingM
-                    anchors.rightMargin: Theme.spacingM
-                    verticalAlignment: Text.AlignVCenter
-                    text: settingsRoot.backend.noteNameTemplate
-                    color: Theme.surfaceText
-                    font.pixelSize: Theme.fontSizeSmall
-                    clip: true
-                    onEditingFinished: settingsRoot.backend.updateSetting("noteNameTemplate", text.trim() || "Заметка_%Y-%m-%d_%H-%M-%S")
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Поддерживать формат Neorg (.norg)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Показывать и создавать .norg файлы, включить разметку Neorg в предпросмотре"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.enableNorg ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.enableNorg ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.enableNorg ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        settingsRoot.backend.updateSetting("enableNorg", !settingsRoot.backend.enableNorg);
-                        settingsRoot.backend.refreshTree();
-                    }
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Переносить длинные имена в дереве файлов"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Выключено — обрезать в одну строку (...), включено — переносить на несколько строк"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.wrapTreeNames ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.wrapTreeNames ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.wrapTreeNames ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("wrapTreeNames", !settingsRoot.backend.wrapTreeNames)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Всегда запускать в режиме предпросмотра (Vim)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Включено — заметки открываются в просмотре (вход в правку по Insert / i); выключено — запоминается последний режим"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.startInPreview ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.startInPreview ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.startInPreview ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("startInPreview", !settingsRoot.backend.startInPreview)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Открывать панель слева"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Выключено — выезжает справа, включено — слева"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.panelSide === "left" ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.panelSide === "left" ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.panelSide === "left" ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("openOnLeft", settingsRoot.backend.panelSide !== "left")
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-            opacity: settingsRoot.backend.windowMode ? 0.5 : 1
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Сдвигать активное окно (в режиме панели)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Включено — сдвигает окна влево/вправо (ExclusionMode.Auto), выключено — открывается поверх окон"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.shiftFocusedWindow ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.shiftFocusedWindow ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.shiftFocusedWindow ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("shiftFocusedWindow", !settingsRoot.backend.shiftFocusedWindow)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Открывать как отдельное окно композитора"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Включено — стандартное XDG-окно (title: DankNotes), выключено — боковая панель LayerShell"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.windowMode ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.windowMode ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.windowMode ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("windowMode", !settingsRoot.backend.windowMode)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Сохранять при закрытии"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Принудительно сохранять заметку при закрытии панели или смене файла"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.saveOnClose ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.saveOnClose ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.saveOnClose ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("saveOnClose", !settingsRoot.backend.saveOnClose)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
-            opacity: settingsRoot.backend.windowMode ? 0.5 : 1
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 2
-
-                StyledText {
-                    text: "Закрывать при потере фокуса (в режиме панели)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                StyledText {
-                    Layout.fillWidth: true
-                    text: "Автоматически скрывать боковую панель при переключении на другое окно (не действует в режиме отдельного окна)"
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    color: Theme.surfaceVariantText
-                    wrapMode: Text.WordWrap
-                }
-
-            }
-
-            Rectangle {
-                width: 46
-                height: 26
-                radius: 13
-                color: settingsRoot.backend.closeOnFocusLost ? Theme.primary : Theme.surfaceContainerHighest
-                border.color: Theme.outlineVariant
-                border.width: 1
-
-                Rectangle {
-                    width: 20
-                    height: 20
-                    radius: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    x: settingsRoot.backend.closeOnFocusLost ? parent.width - width - 3 : 3
-                    color: settingsRoot.backend.closeOnFocusLost ? Theme.onPrimary : Theme.surfaceText
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: settingsRoot.backend.updateSetting("closeOnFocusLost", !settingsRoot.backend.closeOnFocusLost)
-                }
-
-            }
-
-        }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
+        spacing: Theme.spacingS
+
+        // 1. ХРАНИЛИЩЕ И ФАЙЛЫ
+        SettingsSection {
+            title: I18n.trFor("dankNotes", "General & Storage")
+            iconName: "folder_open"
+            expanded: true
 
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 4
 
                 StyledText {
-                    text: "Ширина панели (px)"
+                    text: I18n.trFor("dankNotes", "Notes vault folder (Vault)")
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
                     color: Theme.surfaceText
@@ -543,101 +42,22 @@ Flickable {
                     Layout.fillWidth: true
                     height: 34
                     radius: Theme.cornerRadius
-                    color: Theme.surfaceContainerHigh
+                    color: Theme.surfaceContainer
                     border.color: Theme.outlineVariant
                     border.width: 1
 
-                    RowLayout {
+                    TextInput {
+                        id: vaultSettingInput
+
                         anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        spacing: 4
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: panelMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "−"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: panelMinusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.max(460, settingsRoot.backend.panelWidth - 20);
-                                    settingsRoot.backend.updateSetting("panelWidth", next);
-                                    panelWidthInput.text = String(next);
-                                }
-                            }
-
-                        }
-
-                        TextInput {
-                            id: panelWidthInput
-
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            text: String(settingsRoot.backend.panelWidth)
-                            color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeSmall
-                            clip: true
-                            onTextEdited: {
-                                var w = parseInt(text);
-                                if (!isNaN(w) && w >= 460 && w <= 1600)
-                                    settingsRoot.backend.updateSetting("panelWidth", w);
-
-                            }
-                            onEditingFinished: {
-                                var w = parseInt(text);
-                                if (isNaN(w) || w < 460)
-                                    w = 460;
-
-                                if (w > 1600)
-                                    w = 1600;
-
-                                settingsRoot.backend.updateSetting("panelWidth", w);
-                                text = String(w);
-                            }
-                        }
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: panelPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "+"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: panelPlusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.min(1600, settingsRoot.backend.panelWidth + 20);
-                                    settingsRoot.backend.updateSetting("panelWidth", next);
-                                    panelWidthInput.text = String(next);
-                                }
-                            }
-
-                        }
-
+                        anchors.leftMargin: Theme.spacingM
+                        anchors.rightMargin: Theme.spacingM
+                        verticalAlignment: Text.AlignVCenter
+                        text: settingsRoot.backend.vaultPath
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeSmall
+                        clip: true
+                        onEditingFinished: settingsRoot.backend.updateSetting("vaultPath", text.trim() || "~/Notes")
                     }
 
                 }
@@ -649,229 +69,190 @@ Flickable {
                 spacing: 4
 
                 StyledText {
-                    text: "Ширина дерева файлов (px)"
+                    text: I18n.trFor("dankNotes", "Quick note name template (Ctrl+Shift+N)")
                     font.pixelSize: Theme.fontSizeSmall
                     font.weight: Font.Medium
                     color: Theme.surfaceText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: I18n.trFor("dankNotes", "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)")
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     height: 34
                     radius: Theme.cornerRadius
-                    color: Theme.surfaceContainerHigh
+                    color: Theme.surfaceContainer
                     border.color: Theme.outlineVariant
                     border.width: 1
 
-                    RowLayout {
+                    TextInput {
+                        id: templateSettingInput
+
                         anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        spacing: 4
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: sideMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "−"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: sideMinusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.max(60, settingsRoot.backend.sidebarWidth - 10);
-                                    settingsRoot.backend.updateSetting("sidebarWidth", next);
-                                    sidebarWidthInput.text = String(next);
-                                }
-                            }
-
-                        }
-
-                        TextInput {
-                            id: sidebarWidthInput
-
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            text: String(settingsRoot.backend.sidebarWidth)
-                            color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeSmall
-                            clip: true
-                            onTextEdited: {
-                                var sw = parseInt(text);
-                                if (!isNaN(sw) && sw >= 60 && sw <= 450)
-                                    settingsRoot.backend.updateSetting("sidebarWidth", sw);
-
-                            }
-                            onEditingFinished: {
-                                var sw = parseInt(text);
-                                if (isNaN(sw) || sw < 60)
-                                    sw = 60;
-
-                                if (sw > 450)
-                                    sw = 450;
-
-                                settingsRoot.backend.updateSetting("sidebarWidth", sw);
-                                text = String(sw);
-                            }
-                        }
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: sidePlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "+"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: sidePlusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.min(450, settingsRoot.backend.sidebarWidth + 10);
-                                    settingsRoot.backend.updateSetting("sidebarWidth", next);
-                                    sidebarWidthInput.text = String(next);
-                                }
-                            }
-
-                        }
-
+                        anchors.leftMargin: Theme.spacingM
+                        anchors.rightMargin: Theme.spacingM
+                        verticalAlignment: Text.AlignVCenter
+                        text: settingsRoot.backend.noteNameTemplate
+                        color: Theme.surfaceText
+                        font.pixelSize: Theme.fontSizeSmall
+                        clip: true
+                        onEditingFinished: settingsRoot.backend.updateSetting("noteNameTemplate", text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S"))
                     }
 
                 }
 
             }
 
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Support Neorg format (.norg)")
+                description: I18n.trFor("dankNotes", "Show and create .norg files, enable Neorg markup in preview")
+                checked: settingsRoot.backend.enableNorg
+                onToggled: {
+                    settingsRoot.backend.updateSetting("enableNorg", !settingsRoot.backend.enableNorg);
+                    settingsRoot.backend.refreshTree();
+                }
+            }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Save on close")
+                description: I18n.trFor("dankNotes", "Force save note when closing the panel or switching files")
+                checked: settingsRoot.backend.saveOnClose
+                onToggled: settingsRoot.backend.updateSetting("saveOnClose", !settingsRoot.backend.saveOnClose)
+            }
+
         }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: Theme.spacingM
+        // 2. РЕДАКТОР И ПРЕДПРОСМОТР
+        SettingsSection {
+            title: I18n.trFor("dankNotes", "Editor & Preview")
+            iconName: "edit_note"
+            expanded: true
 
-            ColumnLayout {
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Always start in preview mode (Vim)")
+                description: I18n.trFor("dankNotes", "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode")
+                checked: settingsRoot.backend.startInPreview
+                onToggled: settingsRoot.backend.updateSetting("startInPreview", !settingsRoot.backend.startInPreview)
+            }
+
+            RowLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Theme.spacingM
 
-                StyledText {
-                    text: "Шрифт редактора (px)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                Rectangle {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    height: 34
-                    radius: Theme.cornerRadius
-                    color: Theme.surfaceContainerHigh
-                    border.color: Theme.outlineVariant
-                    border.width: 1
+                    spacing: 4
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        spacing: 4
+                    StyledText {
+                        text: I18n.trFor("dankNotes", "Editor font size (px)")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
 
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: fontMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 34
+                        radius: Theme.cornerRadius
+                        color: Theme.surfaceContainer
+                        border.color: Theme.outlineVariant
+                        border.width: 1
 
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "−"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 4
 
-                            MouseArea {
-                                id: fontMinusMouse
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: fontMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.max(10, settingsRoot.backend.editorFontSize - 1);
-                                    settingsRoot.backend.updateSetting("editorFontSize", next);
-                                    editorFontInput.text = String(next);
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "−"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
                                 }
+
+                                MouseArea {
+                                    id: fontMinusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.max(10, settingsRoot.backend.editorFontSize - 1);
+                                        settingsRoot.backend.updateSetting("editorFontSize", next);
+                                        editorFontInput.text = String(next);
+                                    }
+                                }
+
                             }
 
-                        }
+                            TextInput {
+                                id: editorFontInput
 
-                        TextInput {
-                            id: editorFontInput
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: String(settingsRoot.backend.editorFontSize)
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onTextEdited: {
+                                    var fs = parseInt(text);
+                                    if (!isNaN(fs) && fs >= 10 && fs <= 32)
+                                        settingsRoot.backend.updateSetting("editorFontSize", fs);
 
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            text: String(settingsRoot.backend.editorFontSize)
-                            color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeSmall
-                            clip: true
-                            onTextEdited: {
-                                var fs = parseInt(text);
-                                if (!isNaN(fs) && fs >= 10 && fs <= 32)
+                                }
+                                onEditingFinished: {
+                                    var fs = parseInt(text);
+                                    if (isNaN(fs) || fs < 10)
+                                        fs = 10;
+
+                                    if (fs > 32)
+                                        fs = 32;
+
                                     settingsRoot.backend.updateSetting("editorFontSize", fs);
-
-                            }
-                            onEditingFinished: {
-                                var fs = parseInt(text);
-                                if (isNaN(fs) || fs < 10)
-                                    fs = 10;
-
-                                if (fs > 32)
-                                    fs = 32;
-
-                                settingsRoot.backend.updateSetting("editorFontSize", fs);
-                                text = String(fs);
-                            }
-                        }
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: fontPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "+"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: fontPlusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.min(32, settingsRoot.backend.editorFontSize + 1);
-                                    settingsRoot.backend.updateSetting("editorFontSize", next);
-                                    editorFontInput.text = String(next);
+                                    text = String(fs);
                                 }
+                            }
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: fontPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "+"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: fontPlusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.min(32, settingsRoot.backend.editorFontSize + 1);
+                                        settingsRoot.backend.updateSetting("editorFontSize", next);
+                                        editorFontInput.text = String(next);
+                                    }
+                                }
+
                             }
 
                         }
@@ -880,114 +261,114 @@ Flickable {
 
                 }
 
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                StyledText {
-                    text: "Масштаб предпросмотра (%)"
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                Rectangle {
+                ColumnLayout {
                     Layout.fillWidth: true
-                    height: 34
-                    radius: Theme.cornerRadius
-                    color: Theme.surfaceContainerHigh
-                    border.color: Theme.outlineVariant
-                    border.width: 1
+                    spacing: 4
 
-                    RowLayout {
-                        anchors.fill: parent
-                        anchors.leftMargin: 6
-                        anchors.rightMargin: 6
-                        spacing: 4
+                    StyledText {
+                        text: I18n.trFor("dankNotes", "Preview zoom (%)")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
 
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: zoomMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 34
+                        radius: Theme.cornerRadius
+                        color: Theme.surfaceContainer
+                        border.color: Theme.outlineVariant
+                        border.width: 1
 
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "−"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 4
 
-                            MouseArea {
-                                id: zoomMinusMouse
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: zoomMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.max(50, settingsRoot.backend.previewZoom - 10);
-                                    settingsRoot.backend.updateSetting("previewZoom", next);
-                                    previewZoomInput.text = String(next);
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "−"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
                                 }
+
+                                MouseArea {
+                                    id: zoomMinusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.max(50, settingsRoot.backend.previewZoom - 10);
+                                        settingsRoot.backend.updateSetting("previewZoom", next);
+                                        previewZoomInput.text = String(next);
+                                    }
+                                }
+
                             }
 
-                        }
+                            TextInput {
+                                id: previewZoomInput
 
-                        TextInput {
-                            id: previewZoomInput
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: String(settingsRoot.backend.previewZoom)
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onTextEdited: {
+                                    var zm = parseInt(text);
+                                    if (!isNaN(zm) && zm >= 50 && zm <= 250)
+                                        settingsRoot.backend.updateSetting("previewZoom", zm);
 
-                            Layout.fillWidth: true
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                            text: String(settingsRoot.backend.previewZoom)
-                            color: Theme.surfaceText
-                            font.pixelSize: Theme.fontSizeSmall
-                            clip: true
-                            onTextEdited: {
-                                var zm = parseInt(text);
-                                if (!isNaN(zm) && zm >= 50 && zm <= 250)
+                                }
+                                onEditingFinished: {
+                                    var zm = parseInt(text);
+                                    if (isNaN(zm) || zm < 50)
+                                        zm = 50;
+
+                                    if (zm > 250)
+                                        zm = 250;
+
                                     settingsRoot.backend.updateSetting("previewZoom", zm);
-
-                            }
-                            onEditingFinished: {
-                                var zm = parseInt(text);
-                                if (isNaN(zm) || zm < 50)
-                                    zm = 50;
-
-                                if (zm > 250)
-                                    zm = 250;
-
-                                settingsRoot.backend.updateSetting("previewZoom", zm);
-                                text = String(zm);
-                            }
-                        }
-
-                        Rectangle {
-                            width: 24
-                            height: 24
-                            radius: 6
-                            color: zoomPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: "+"
-                                font.pixelSize: Theme.fontSizeMedium
-                                color: Theme.surfaceText
-                            }
-
-                            MouseArea {
-                                id: zoomPlusMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    var next = Math.min(250, settingsRoot.backend.previewZoom + 10);
-                                    settingsRoot.backend.updateSetting("previewZoom", next);
-                                    previewZoomInput.text = String(next);
+                                    text = String(zm);
                                 }
+                            }
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: zoomPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "+"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: zoomPlusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.min(250, settingsRoot.backend.previewZoom + 10);
+                                        settingsRoot.backend.updateSetting("previewZoom", next);
+                                        previewZoomInput.text = String(next);
+                                    }
+                                }
+
                             }
 
                         }
@@ -1000,20 +381,306 @@ Flickable {
 
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
+        // 3. ОКНО И ИНТЕРФЕЙС
+        SettingsSection {
+            title: I18n.trFor("dankNotes", "Window & Interface")
+            iconName: "web_asset"
+            expanded: false
 
-            StyledText {
-                text: "Свои команды (Название | команда)"
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: Theme.surfaceText
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Show header tooltips")
+                description: I18n.trFor("dankNotes", "Display action names and keyboard shortcuts on hover")
+                checked: settingsRoot.backend.showTooltips
+                onToggled: settingsRoot.backend.updateSetting("showTooltips", !settingsRoot.backend.showTooltips)
             }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Wrap long names in file tree")
+                description: I18n.trFor("dankNotes", "Off — truncate to a single line (...), On — wrap across multiple lines")
+                checked: settingsRoot.backend.wrapTreeNames
+                onToggled: settingsRoot.backend.updateSetting("wrapTreeNames", !settingsRoot.backend.wrapTreeNames)
+            }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Open as a standalone compositor window")
+                description: I18n.trFor("dankNotes", "On — standard XDG window (title: DankNotes), Off — LayerShell side panel")
+                checked: settingsRoot.backend.windowMode
+                onToggled: settingsRoot.backend.updateSetting("windowMode", !settingsRoot.backend.windowMode)
+            }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Open panel on the left")
+                description: I18n.trFor("dankNotes", "Off — slides out from the right, On — from the left")
+                checked: settingsRoot.backend.panelSide === "left"
+                dimmed: settingsRoot.backend.windowMode
+                onToggled: settingsRoot.backend.updateSetting("openOnLeft", settingsRoot.backend.panelSide !== "left")
+            }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Shift active window (in panel mode)")
+                description: I18n.trFor("dankNotes", "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows")
+                checked: settingsRoot.backend.shiftFocusedWindow
+                dimmed: settingsRoot.backend.windowMode
+                onToggled: settingsRoot.backend.updateSetting("shiftFocusedWindow", !settingsRoot.backend.shiftFocusedWindow)
+            }
+
+            SettingToggle {
+                title: I18n.trFor("dankNotes", "Close on focus lost (in panel mode)")
+                description: I18n.trFor("dankNotes", "Automatically hide the side panel when switching to another window (inactive in window mode)")
+                checked: settingsRoot.backend.closeOnFocusLost
+                dimmed: settingsRoot.backend.windowMode
+                onToggled: settingsRoot.backend.updateSetting("closeOnFocusLost", !settingsRoot.backend.closeOnFocusLost)
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacingM
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+
+                    StyledText {
+                        text: I18n.trFor("dankNotes", "Panel width (px)")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 34
+                        radius: Theme.cornerRadius
+                        color: Theme.surfaceContainer
+                        border.color: Theme.outlineVariant
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 4
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: panelMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "−"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: panelMinusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.max(460, settingsRoot.backend.panelWidth - 20);
+                                        settingsRoot.backend.updateSetting("panelWidth", next);
+                                        panelWidthInput.text = String(next);
+                                    }
+                                }
+
+                            }
+
+                            TextInput {
+                                id: panelWidthInput
+
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: String(settingsRoot.backend.panelWidth)
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onTextEdited: {
+                                    var w = parseInt(text);
+                                    if (!isNaN(w) && w >= 460 && w <= 1600)
+                                        settingsRoot.backend.updateSetting("panelWidth", w);
+
+                                }
+                                onEditingFinished: {
+                                    var w = parseInt(text);
+                                    if (isNaN(w) || w < 460)
+                                        w = 460;
+
+                                    if (w > 1600)
+                                        w = 1600;
+
+                                    settingsRoot.backend.updateSetting("panelWidth", w);
+                                    text = String(w);
+                                }
+                            }
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: panelPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "+"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: panelPlusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.min(1600, settingsRoot.backend.panelWidth + 20);
+                                        settingsRoot.backend.updateSetting("panelWidth", next);
+                                        panelWidthInput.text = String(next);
+                                    }
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+
+                    StyledText {
+                        text: I18n.trFor("dankNotes", "File tree width (px)")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 34
+                        radius: Theme.cornerRadius
+                        color: Theme.surfaceContainer
+                        border.color: Theme.outlineVariant
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 4
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: sideMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "−"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: sideMinusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.max(60, settingsRoot.backend.sidebarWidth - 10);
+                                        settingsRoot.backend.updateSetting("sidebarWidth", next);
+                                        sidebarWidthInput.text = String(next);
+                                    }
+                                }
+
+                            }
+
+                            TextInput {
+                                id: sidebarWidthInput
+
+                                Layout.fillWidth: true
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: String(settingsRoot.backend.sidebarWidth)
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onTextEdited: {
+                                    var sw = parseInt(text);
+                                    if (!isNaN(sw) && sw >= 60 && sw <= 450)
+                                        settingsRoot.backend.updateSetting("sidebarWidth", sw);
+
+                                }
+                                onEditingFinished: {
+                                    var sw = parseInt(text);
+                                    if (isNaN(sw) || sw < 60)
+                                        sw = 60;
+
+                                    if (sw > 450)
+                                        sw = 450;
+
+                                    settingsRoot.backend.updateSetting("sidebarWidth", sw);
+                                    text = String(sw);
+                                }
+                            }
+
+                            Rectangle {
+                                width: 24
+                                height: 24
+                                radius: 6
+                                color: sidePlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    text: "+"
+                                    font.pixelSize: Theme.fontSizeMedium
+                                    color: Theme.surfaceText
+                                }
+
+                                MouseArea {
+                                    id: sidePlusMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        var next = Math.min(450, settingsRoot.backend.sidebarWidth + 10);
+                                        settingsRoot.backend.updateSetting("sidebarWidth", next);
+                                        sidebarWidthInput.text = String(next);
+                                    }
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        // 4. ПОЛЬЗОВАТЕЛЬСКИЕ КОМАНДЫ
+        SettingsSection {
+            title: I18n.trFor("dankNotes", "Custom commands (Name | command)")
+            iconName: "terminal"
+            expanded: false
 
             StyledText {
                 Layout.fillWidth: true
-                text: "Доступны переменные: $VAULT (папка), $FILE (полный путь), $REL_PATH"
+                text: I18n.trFor("dankNotes", "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH")
                 font.pixelSize: Theme.fontSizeSmall - 1
                 color: Theme.surfaceVariantText
                 wrapMode: Text.WordWrap
@@ -1023,7 +690,7 @@ Flickable {
                 Layout.fillWidth: true
                 height: 110
                 radius: Theme.cornerRadius
-                color: Theme.surfaceContainerHigh
+                color: Theme.surfaceContainer
                 border.color: Theme.outlineVariant
                 border.width: 1
 
@@ -1053,8 +720,190 @@ Flickable {
 
         }
 
+        // 5. СПРАВОЧНИК ГОРЯЧИХ КЛАВИШ
+        SettingsSection {
+            title: I18n.trFor("dankNotes", "Keyboard shortcuts")
+            iconName: "keyboard"
+            expanded: false
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 6
+
+                Repeater {
+                    model: [{
+                        "cat": I18n.trFor("dankNotes", "Navigation and focus"),
+                        "caps": ["Ctrl", "→"],
+                        "desc": I18n.trFor("dankNotes", "Focus text (preview or edit)")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "←"],
+                        "desc": I18n.trFor("dankNotes", "Return focus to file tree")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "Tab"],
+                        "desc": I18n.trFor("dankNotes", "Hide or show sidebar (also Alt+B)")
+                    }, {
+                        "cat": "",
+                        "caps": ["Esc"],
+                        "desc": I18n.trFor("dankNotes", "To file tree / close popups")
+                    }, {
+                        "cat": "",
+                        "caps": ["Alt", "←"],
+                        "desc": I18n.trFor("dankNotes", "Back in opened notes history")
+                    }, {
+                        "cat": I18n.trFor("dankNotes", "Preview and Vim"),
+                        "caps": ["Insert"],
+                        "desc": I18n.trFor("dankNotes", "Preview ↔ Edit (also Ctrl+E)")
+                    }, {
+                        "cat": "",
+                        "caps": ["i"],
+                        "desc": I18n.trFor("dankNotes", "Enter edit mode (from preview)")
+                    }, {
+                        "cat": "",
+                        "caps": ["↑ / ↓"],
+                        "desc": I18n.trFor("dankNotes", "Browse notes in tree (also j / k)")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "↑ / ↓"],
+                        "desc": I18n.trFor("dankNotes", "Smooth scroll text in preview")
+                    }, {
+                        "cat": I18n.trFor("dankNotes", "Files and folders"),
+                        "caps": ["Ctrl", "N"],
+                        "desc": I18n.trFor("dankNotes", "New note or folder (end with /)")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "⇧", "N"],
+                        "desc": I18n.trFor("dankNotes", "Quick note from template")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "B"],
+                        "desc": I18n.trFor("dankNotes", "Search file names and contents")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "F"],
+                        "desc": I18n.trFor("dankNotes", "Find text inside current note")
+                    }, {
+                        "cat": "",
+                        "caps": ["F2"],
+                        "desc": I18n.trFor("dankNotes", "Rename note or folder")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "⇧", "M"],
+                        "desc": I18n.trFor("dankNotes", "Move note or folder")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "⇧", "Del"],
+                        "desc": I18n.trFor("dankNotes", "Delete current note (confirm with Enter)")
+                    }, {
+                        "cat": I18n.trFor("dankNotes", "Editor and window"),
+                        "caps": ["Ctrl", "S"],
+                        "desc": I18n.trFor("dankNotes", "Force save note")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "M"],
+                        "desc": I18n.trFor("dankNotes", "Expand window to 80% of screen / restore size")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", "+ / − / 0"],
+                        "desc": I18n.trFor("dankNotes", "Editor font or preview zoom (0 — reset)")
+                    }, {
+                        "cat": "",
+                        "caps": ["[["],
+                        "desc": I18n.trFor("dankNotes", "Link autocomplete (in Neorg also {:)")
+                    }, {
+                        "cat": "",
+                        "caps": ["Ctrl", I18n.trFor("dankNotes", "Click")],
+                        "desc": I18n.trFor("dankNotes", "Insert link to file from tree into text")
+                    }, {
+                        "cat": "",
+                        "caps": ["Alt", I18n.trFor("dankNotes", "Click")],
+                        "desc": I18n.trFor("dankNotes", "Follow [[link]] or URL in preview")
+                    }]
+
+                    ColumnLayout {
+                        required property var modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        spacing: 4
+
+                        StyledText {
+                            visible: modelData.cat !== ""
+                            Layout.topMargin: index === 0 ? 0 : Theme.spacingS
+                            text: modelData.cat
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            font.weight: Font.DemiBold
+                            color: Theme.primary
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: Theme.spacingS
+
+                            Item {
+                                Layout.preferredWidth: 118
+                                height: 22
+
+                                Row {
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: 3
+
+                                    Repeater {
+                                        model: modelData.caps
+
+                                        Rectangle {
+                                            required property string modelData
+
+                                            height: 22
+                                            width: Math.max(22, keyCapTxt.implicitWidth + 10)
+                                            radius: 4
+                                            color: Theme.surfaceContainerHighest
+                                            border.color: Theme.outlineVariant
+                                            border.width: 1
+
+                                            StyledText {
+                                                id: keyCapTxt
+
+                                                anchors.centerIn: parent
+                                                text: modelData
+                                                font.pixelSize: Theme.fontSizeSmall - 2
+                                                font.family: "monospace"
+                                                font.weight: Font.Medium
+                                                color: Theme.surfaceText
+                                            }
+
+                                        }
+
+                                    }
+
+                                }
+
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                text: modelData.desc
+                                font.pixelSize: Theme.fontSizeSmall - 1
+                                color: Theme.surfaceVariantText
+                                wrapMode: Text.WordWrap
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+        // КНОПКА «ГОТОВО»
         Rectangle {
             Layout.alignment: Qt.AlignRight
+            Layout.topMargin: Theme.spacingXS
             width: 120
             height: 34
             radius: Theme.cornerRadius
@@ -1062,7 +911,7 @@ Flickable {
 
             StyledText {
                 anchors.centerIn: parent
-                text: "Готово"
+                text: I18n.trFor("dankNotes", "Done")
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.Medium
                 color: Theme.onPrimary
@@ -1077,7 +926,7 @@ Flickable {
                 onClicked: {
                     settingsRoot.backend.updateSetting("vaultPath", vaultSettingInput.text.trim() || "~/Notes");
                     settingsRoot.backend.updateSetting("customScripts", customScriptsEdit.text);
-                    settingsRoot.backend.updateSetting("noteNameTemplate", templateSettingInput.text.trim() || "Заметка_%Y-%m-%d_%H-%M-%S");
+                    settingsRoot.backend.updateSetting("noteNameTemplate", templateSettingInput.text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S"));
                     var w = parseInt(panelWidthInput.text);
                     if (!isNaN(w) && w >= 460 && w <= 1600)
                         settingsRoot.backend.updateSetting("panelWidth", w);
@@ -1099,228 +948,142 @@ Flickable {
             }
 
         }
-        // Сворачиваемая памятка «Сочетания клавиш» в стиле штатного Notepad
 
-        Rectangle {
-            id: shortcutsAccordion
+    }
 
-            property bool expanded: false
+    // Переиспользуемая сворачиваемая секция (аккордеон) без варнингов MouseArea в RowLayout
+    component SettingsSection: Rectangle {
+        id: sectionBox
 
-            Layout.fillWidth: true
-            Layout.topMargin: Theme.spacingS
-            implicitHeight: accordionCol.implicitHeight + Theme.spacingM * 2
-            radius: Theme.cornerRadius
-            color: Theme.surfaceContainerHigh
-            border.color: Theme.outlineVariant
-            border.width: 1
+        property string title: ""
+        property string iconName: ""
+        property bool expanded: false
+        default property alias content: sectionBody.data
 
-            ColumnLayout {
-                id: accordionCol
+        Layout.fillWidth: true
+        implicitHeight: sectionCol.implicitHeight + Theme.spacingM * 2
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHigh
+        border.color: Theme.outlineVariant
+        border.width: 1
 
-                anchors.fill: parent
-                anchors.margins: Theme.spacingM
-                spacing: Theme.spacingS
+        ColumnLayout {
+            id: sectionCol
+
+            anchors.fill: parent
+            anchors.margins: Theme.spacingM
+            spacing: Theme.spacingM
+
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: headerRow.implicitHeight
 
                 RowLayout {
-                    Layout.fillWidth: true
+                    id: headerRow
+
+                    anchors.fill: parent
                     spacing: Theme.spacingS
 
                     DIcon {
-                        name: shortcutsAccordion.expanded ? "expand_less" : "expand_more"
+                        visible: sectionBox.iconName !== ""
+                        name: sectionBox.iconName
                         size: 16
-                        color: Theme.surfaceVariantText
+                        color: Theme.primary
                     }
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Сочетания клавиш"
+                        text: sectionBox.title
                         font.pixelSize: Theme.fontSizeSmall
-                        font.weight: Font.Medium
+                        font.weight: Font.DemiBold
                         color: Theme.surfaceText
                     }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: shortcutsAccordion.expanded = !shortcutsAccordion.expanded
+                    DIcon {
+                        name: sectionBox.expanded ? "expand_less" : "expand_more"
+                        size: 16
+                        color: Theme.surfaceVariantText
                     }
 
                 }
 
-                ColumnLayout {
-                    visible: shortcutsAccordion.expanded
-                    Layout.fillWidth: true
-                    Layout.topMargin: Theme.spacingXS
-                    spacing: 6
-
-                    Repeater {
-                        model: [{
-                            "cat": "Навигация и фокус",
-                            "caps": ["Ctrl", "→"],
-                            "desc": "Фокус в текст (просмотр или правка)"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "←"],
-                            "desc": "Вернуть фокус в дерево файлов"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "Tab"],
-                            "desc": "Скрыть или показать боковую панель (также Alt+B)"
-                        }, {
-                            "cat": "",
-                            "caps": ["Esc"],
-                            "desc": "В дерево файлов / закрыть всплывающие панели"
-                        }, {
-                            "cat": "",
-                            "caps": ["Alt", "←"],
-                            "desc": "Назад по истории открытых заметок"
-                        }, {
-                            "cat": "Просмотр и Vim",
-                            "caps": ["Insert"],
-                            "desc": "Предпросмотр ↔ Редактирование (также Ctrl+E)"
-                        }, {
-                            "cat": "",
-                            "caps": ["i"],
-                            "desc": "Войти в режим редактирования (из просмотра)"
-                        }, {
-                            "cat": "",
-                            "caps": ["↑ / ↓"],
-                            "desc": "Листать заметки в дереве (также j / k)"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "↑ / ↓"],
-                            "desc": "Плавная прокрутка текста в просмотре"
-                        }, {
-                            "cat": "Файлы и папки",
-                            "caps": ["Ctrl", "N"],
-                            "desc": "Новая заметка или папка (с / в конце)"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "⇧", "N"],
-                            "desc": "Быстрая заметка по шаблону"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "B"],
-                            "desc": "Поиск по названиям и содержимому файлов"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "F"],
-                            "desc": "Поиск текста внутри текущей заметки"
-                        }, {
-                            "cat": "",
-                            "caps": ["F2"],
-                            "desc": "Переименовать заметку или папку"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "⇧", "M"],
-                            "desc": "Переместить заметку или папку"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "⇧", "Del"],
-                            "desc": "Удалить текущую заметку (подтверждение Enter)"
-                        }, {
-                            "cat": "Редактор и окно",
-                            "caps": ["Ctrl", "S"],
-                            "desc": "Принудительно сохранить заметку"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "M"],
-                            "desc": "Расширить окно на 80% экрана / вернуть размер"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "+ / − / 0"],
-                            "desc": "Шрифт редактора или масштаб просмотра (0 — сброс)"
-                        }, {
-                            "cat": "",
-                            "caps": ["[["],
-                            "desc": "Автодополнение ссылок (в Neorg также {:)"
-                        }, {
-                            "cat": "",
-                            "caps": ["Ctrl", "Клик"],
-                            "desc": "Вставить ссылку на файл из дерева в текст"
-                        }, {
-                            "cat": "",
-                            "caps": ["Alt", "Клик"],
-                            "desc": "Перейти по [[ссылке]] или URL в просмотре"
-                        }]
-
-                        ColumnLayout {
-                            required property var modelData
-                            required property int index
-
-                            Layout.fillWidth: true
-                            spacing: 4
-
-                            StyledText {
-                                visible: modelData.cat !== ""
-                                Layout.topMargin: index === 0 ? 0 : Theme.spacingS
-                                text: modelData.cat
-                                font.pixelSize: Theme.fontSizeSmall - 2
-                                font.weight: Font.DemiBold
-                                color: Theme.primary
-                            }
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: Theme.spacingS
-
-                                Item {
-                                    Layout.preferredWidth: 118
-                                    height: 22
-
-                                    Row {
-                                        anchors.right: parent.right
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        spacing: 3
-
-                                        Repeater {
-                                            model: modelData.caps
-
-                                            Rectangle {
-                                                required property string modelData
-
-                                                height: 22
-                                                width: Math.max(22, keyCapTxt.implicitWidth + 10)
-                                                radius: 4
-                                                color: Theme.surfaceContainerHighest
-                                                border.color: Theme.outlineVariant
-                                                border.width: 1
-
-                                                StyledText {
-                                                    id: keyCapTxt
-
-                                                    anchors.centerIn: parent
-                                                    text: modelData
-                                                    font.pixelSize: Theme.fontSizeSmall - 2
-                                                    font.family: "monospace"
-                                                    font.weight: Font.Medium
-                                                    color: Theme.surfaceText
-                                                }
-
-                                            }
-
-                                        }
-
-                                    }
-
-                                }
-
-                                StyledText {
-                                    Layout.fillWidth: true
-                                    text: modelData.desc
-                                    font.pixelSize: Theme.fontSizeSmall - 1
-                                    color: Theme.surfaceVariantText
-                                    wrapMode: Text.WordWrap
-                                }
-
-                            }
-
-                        }
-
-                    }
-
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: sectionBox.expanded = !sectionBox.expanded
                 }
 
+            }
+
+            ColumnLayout {
+                id: sectionBody
+
+                visible: sectionBox.expanded
+                Layout.fillWidth: true
+                spacing: Theme.spacingM
+            }
+
+        }
+
+    }
+
+    // Переиспользуемый переключатель с описанием
+    component SettingToggle: RowLayout {
+        id: toggleRow
+
+        property string title: ""
+        property string description: ""
+        property bool checked: false
+        property bool dimmed: false
+
+        signal toggled()
+
+        Layout.fillWidth: true
+        spacing: Theme.spacingM
+        opacity: dimmed ? 0.5 : 1
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 2
+
+            StyledText {
+                text: toggleRow.title
+                font.pixelSize: Theme.fontSizeSmall
+                font.weight: Font.Medium
+                color: Theme.surfaceText
+            }
+
+            StyledText {
+                Layout.fillWidth: true
+                text: toggleRow.description
+                font.pixelSize: Theme.fontSizeSmall - 1
+                color: Theme.surfaceVariantText
+                wrapMode: Text.WordWrap
+            }
+
+        }
+
+        Rectangle {
+            width: 46
+            height: 26
+            radius: 13
+            color: toggleRow.checked ? Theme.primary : Theme.surfaceContainerHighest
+            border.color: Theme.outlineVariant
+            border.width: 1
+
+            Rectangle {
+                width: 20
+                height: 20
+                radius: 10
+                anchors.verticalCenter: parent.verticalCenter
+                x: toggleRow.checked ? parent.width - width - 3 : 3
+                color: toggleRow.checked ? Theme.onPrimary : Theme.surfaceText
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: toggleRow.toggled()
             }
 
         }

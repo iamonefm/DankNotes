@@ -4,7 +4,7 @@
 
 A fast, minimalist Obsidian / Neorg-inspired note organizer plugin for **DankMaterialShell (DMS)** built with Quickshell and Qt Quick.
 
-Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-links, instant full-text search, Vim-style keyboard navigation, custom shell commands, and two universal window modes for any Wayland compositor (**Niri**, **Hyprland**, **Sway**, **River**, etc.).
+Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-links, interactive task checklists, instant full-text search, Vim-style keyboard navigation, custom shell commands, localization, and two universal window modes for any Wayland compositor (**Niri**, **Hyprland**, **Sway**, **River**, etc.).
 
 ---
 
@@ -15,16 +15,23 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-li
   * **Compositor Window (`xdg-shell`)** — a standard XDG window (`title: "DankNotes"`) managed natively by your window manager, supporting mouse resizing and custom `window-rule` setups.
 * **Markdown & Neorg Support**:
   * Built-in live RichText preview rendering for `.md` and `.norg` (`{:/path:}[Label]`).
+  * **Interactive Checklists**: click checkboxes (`- [ ]` / `- [x]` or `- ( )` / `- (x)`) directly in preview mode to toggle task completion.
   * **Vim-style Preview Mode**: option to always open notes in read-only preview mode (press `Insert` or `i` to edit), or remember the last active mode.
+* **Smart Editor & Context Actions**:
+  * **Smart Lists (`Enter`)**: automatically continues bullet (`-`, `*`, `+`), numbered (`1.`), and task (`- [ ]`, `- ( )`) lists; pressing `Enter` on an empty list marker cleanly ends the list.
+  * **Auto-Closing Link Brackets**: typing `[[` or `{:` automatically closes brackets (`[[]]` / `{::}`) and places the cursor inside.
+  * **Line Reordering (`Alt + ↑` / `Alt + ↓`)**: move the current line or selected block up and down.
+  * **Quick Date/Time Triggers**: type `@date`, `@time`, or `@now` followed by `Space` to insert formatted timestamps.
+  * **In-Note Find (`Ctrl + F`)** and a rich right-click context menu (formatting tools, extract selection to a new note, search in vault).
 * **Bidirectional Wiki-Links & Backlinks**:
   * Autocomplete popup when typing `[[` or `{:`.
   * Quick link insertion from the file tree via `Ctrl + Left Click`.
-  * Open internal wiki-links and external URLs via `Alt + Left Click` in preview mode.
+  * Click internal wiki-links or external URLs directly in preview mode.
   * **Backlinks** bar in the footer showing all notes referencing the current file.
-* **Full Keyboard Control**:
-  * Switch focus between the file tree and the editor/preview using `Ctrl + ←` and `Ctrl + →` with a visual focus flash indicator.
-  * Browse notes up/down (`↑` / `↓` or `j` / `k`) directly from preview mode.
-  * Navigation history (`Alt + ←` or mouse Back button).
+* **Polished UI & Localization**:
+  * Header action buttons with localized tooltips showing keyboard shortcuts (can be toggled in settings).
+  * Clickable **unsaved changes indicator** dot next to the note title.
+  * Collapsible settings sections and multi-language interface support (`translations/`).
 * **Custom Shell Commands**:
   * Dropdown menu in the footer to run custom shell commands (e.g., `git sync`, copy to clipboard, open in `nvim`) directly from the UI.
 
@@ -43,7 +50,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, bidirectional wiki-li
 1. Clone or copy the plugin folder into your DMS plugins directory:
 
    ```bash
-   git clone https://github.com/<your-username>/DankNotes.git ~/.config/dms/plugins/DankNotes
+   git clone https://github.com ~/.config/dms/plugins/DankNotes
    ```
 
 2. Load the plugin via IPC or restart DMS:
@@ -120,7 +127,7 @@ In **Side Drawer (`wlr-layer-shell`)** mode, screen edge placement and active wi
 | `Ctrl + →` | Focus text area (preview or editor) |
 | `Ctrl + ←` | Return focus to file tree (reveals sidebar if hidden) |
 | `Ctrl + Tab` / `Alt + B` | Toggle file tree sidebar visibility |
-| `Ctrl + 1` / `Esc` | Focus file tree / close active popups and dialogs |
+| `Ctrl + 1` / `Esc` | Focus file tree / close active popups, find bar, and dialogs |
 | `Alt + ←` / `Mouse Back` | Navigate back in note history |
 
 ### Preview & Vim Navigation
@@ -132,39 +139,38 @@ In **Side Drawer (`wlr-layer-shell`)** mode, screen edge placement and active wi
 | `↑` / `↓` or `j` / `k` *(in preview)* | Navigate up/down through notes in the tree |
 | `Ctrl + ↑` / `Ctrl + ↓` *(in preview)* | Smooth scroll note content |
 | `PageUp` / `PageDown` / `Space` | Page scroll in preview and editor |
+| `Ctrl + +` / `Ctrl + -` / `Ctrl + 0` | Zoom preview or adjust editor font size |
 
-### Files, Folders & Links
+### Editing, Search & Files
 
 | Shortcut | Action |
 | :--- | :--- |
+| `Ctrl + F` | Find text inside the current note |
+| `Ctrl + B` | Search by file names and note contents across the vault |
+| `Alt + ↑` / `Alt + ↓` *(in editor)* | Move current line or selected block up/down |
+| `Enter` *(in list/task)* | Continue list item or exit list on empty marker |
+| `@date` / `@time` / `@now` + `Space` | Insert current date/time stamp |
 | `Ctrl + N` | Create a new note or folder (append `/` for a folder) |
 | `Ctrl + Shift + N` | Create a quick note using the filename template |
-| `Ctrl + B` | Search by file names and note contents |
 | `F2` | Rename current note or focused folder |
 | `Ctrl + Shift + M` | Move current note or folder to another directory |
 | `Ctrl + Shift + Delete` → `Enter` | Delete current note (with confirmation) |
 | `Ctrl + S` | Force save current note |
 | `Ctrl + M` | Expand panel/window to 80% screen width / restore size |
-| `[[` or `{:` *(in editor)* | Trigger wiki-link autocomplete |
+| `[[` or `{:` *(in editor)* | Trigger wiki-link autocomplete (with auto-closing brackets) |
 | `Ctrl + Click` on a file in tree | Insert a wiki-link to that note at cursor |
-| `Alt + Click` on a link in preview | Open internal `[[wiki-link]]` or external URL |
 
 ---
 
 ## Settings
 
-Click the **gear icon** in the bottom-left corner to access all settings and the built-in shortcut cheat sheet:
+Click the **gear icon** in the bottom-left corner to access organized, collapsible settings sections and the built-in shortcut cheat sheet:
 
-* **Vault Path** — directory storing your notes (defaults to `~/Notes`).
-* **Quick Note Template** — filename format for `Ctrl + Shift + N`.
-* **Neorg Support (`.norg`)** — enable `.norg` file discovery, creation, and preview syntax parsing.
-* **Always Start in Preview Mode (Vim)** — choose default opening mode.
-* **Open Panel on Left** — dock to the left or right edge of the screen.
-* **Shift Focused Window** — push tiled windows aside when opening the drawer (`ExclusionMode.Auto`) instead of overlapping them.
-* **Open as Separate Compositor Window** — switch between the LayerShell drawer and a standard XDG window.
-* **Save on Close** — automatically write pending changes when closing or switching notes.
-* **Panel & Sidebar Width** — fine-tune dimensions in pixels.
-* **Custom Commands** — list of `Label | shell-command` entries available in the bottom-right **Commands** menu.
+* **General & Storage** — Vault path (`~/Notes`), Quick Note filename template (`Ctrl + Shift + N`), Neorg (`.norg`) support, and Save on Close behavior.
+* **Editor & Preview** — Default preview mode (Vim), editor font size, and preview zoom level.
+* **Window & Interface** — Side drawer alignment (left/right), Shift Focused Window (`ExclusionMode.Auto`), separate compositor window mode, header tooltips toggle, and panel/sidebar widths.
+* **Custom Commands** — `Label | shell-command` entries available in the bottom-right **Commands** menu.
+* **Keyboard Shortcuts** — Built-in interactive hotkey reference.
 
 ---
 
@@ -173,12 +179,13 @@ Click the **gear icon** in the bottom-left corner to access all settings and the
 ```text
 DankNotes/
 ├── manifest.json         # DMS plugin metadata
-├── Widget.qml            # Main component, window modes, shortcuts, and footer
+├── Widget.qml            # Main component, window modes, header tooltips, and footer
 ├── VaultBackend.qml      # Filesystem operations, autosave, search, and backlinks
-├── FileTreeSidebar.qml   # Folder/file tree and search bar
-├── NoteEditorArea.qml    # Line-numbered editor, link autocomplete, and preview
+├── FileTreeSidebar.qml   # Folder/file tree and vault search bar
+├── NoteEditorArea.qml    # Line-numbered editor, smart lists, find bar, and preview
 ├── MarkdownParser.js     # Markdown and Neorg to RichText HTML converter
-└── SettingsView.qml      # Settings screen and built-in hotkey cheat sheet
+├── SettingsView.qml      # Collapsible settings sections and hotkey cheat sheet
+└── translations/         # Localization dictionaries (e.g., ru.json)
 ```
 
 ---

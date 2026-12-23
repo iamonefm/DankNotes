@@ -7,9 +7,6 @@ import qs.DCommon.Widgets
 import qs.Widgets
 
 Item {
-    // 2. Neorg задачи: - ( ) / - (-) / - (!) / - (?) <-> - (x)
-    // datetime или now
-
     id: editorRoot
 
     required property var backend
@@ -20,7 +17,6 @@ Item {
     property bool isNorgTrigger: false
     property bool scrollFlashActive: false
     property var lineOffsets: new Array()
-    // Состояние поиска внутри заметки
     property bool findBarVisible: false
     property string findQuery: ""
     property var findMatches: new Array()
@@ -65,6 +61,147 @@ Item {
     signal treePrevRequested()
     signal focusTreeRequested()
     signal searchInVaultRequested(string queryText)
+
+    function handleSmartEnter() {
+        var pos = editorArea.cursorPosition;
+        if (pos < 0 || pos > editorArea.text.length || editorArea.selectionStart !== editorArea.selectionEnd)
+            return false;
+
+        var txt = editorArea.text;
+        var lineStart = txt.lastIndexOf("\n", pos - 1) + 1;
+        var lineBeforeCursor = txt.slice(lineStart, pos);
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        var taskRe = new RegExp("^(\\s*(?:[-*+]|-+)\\s+)(?:" + "\\" + lb + "[ xX]" + "\\" + rb + "|\\([- xX!?]\\))\\s+(.*)$");
+        var taskMatch = lineBeforeCursor.match(taskRe);
+        if (taskMatch) {
+            var indentPrefix = taskMatch[1];
+            var body = taskMatch[2];
+            var isNorgTask = lineBeforeCursor.indexOf("(") !== -1 && lineBeforeCursor.indexOf(lb) === -1;
+            if (body.trim() === "") {
+                editorArea.remove(lineStart, pos);
+                editorArea.insert(lineStart, "\n");
+                editorArea.cursorPosition = lineStart + 1;
+            } else {
+                var nextTask = "\n" + indentPrefix + (isNorgTask ? "( ) " : (lb + " " + rb + " "));
+                editorArea.insert(pos, nextTask);
+                editorArea.cursorPosition = pos + nextTask.length;
+            }
+            return true;
+        }
+        var bulletRe = new RegExp("^(\\s*(?:[-*+]|-+)\\s+)(.*)$");
+        var bulletMatch = lineBeforeCursor.match(bulletRe);
+        if (bulletMatch) {
+            var bPrefix = bulletMatch[1];
+            var bBody = bulletMatch[2];
+            if (bBody.trim() === "") {
+                editorArea.remove(lineStart, pos);
+                editorArea.insert(lineStart, "\n");
+                editorArea.cursorPosition = lineStart + 1;
+            } else {
+                var nextBullet = "\n" + bPrefix;
+                editorArea.insert(pos, nextBullet);
+                editorArea.cursorPosition = pos + nextBullet.length;
+            }
+            return true;
+        }
+        var numRe = new RegExp("^(\\s*)(\\d+)([.)]\\s+)(.*)$");
+        var numMatch = lineBeforeCursor.match(numRe);
+        if (numMatch) {
+            var nIndent = numMatch[1];
+            var nVal = parseInt(numMatch[2], 10);
+            var nDelim = numMatch[3];
+            var nBody = numMatch[4];
+            if (nBody.trim() === "") {
+                editorArea.remove(lineStart, pos);
+                editorArea.insert(lineStart, "\n");
+                editorArea.cursorPosition = lineStart + 1;
+            } else {
+                var nextNum = "\n" + nIndent + String(nVal + 1) + nDelim;
+                editorArea.insert(pos, nextNum);
+                editorArea.cursorPosition = pos + nextNum.length;
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function handleAutoCloseLinkBrackets(event) {
+        if (editorArea.selectionStart !== editorArea.selectionEnd)
+            return false;
+
+        var pos = editorArea.cursorPosition;
+        var txt = editorArea.text;
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        if (event.text === lb && pos > 0 && txt.charAt(pos - 1) === lb) {
+            if (txt.slice(pos, pos + 2) !== (rb + rb)) {
+                editorArea.insert(pos, lb + rb + rb);
+                editorArea.cursorPosition = pos + 1;
+                return true;
+            }
+        }
+        if (backend.enableNorg && event.text === ":" && pos > 0 && txt.charAt(pos - 1) === "{") {
+            if (txt.slice(pos, pos + 2) !== ":}") {
+                editorArea.insert(pos, "::}");
+                editorArea.cursorPosition = pos + 1;
+                return true;
+            }
+        }
+        if ((event.text === rb && txt.charAt(pos) === rb) || (event.text === "}" && txt.charAt(pos) === "}")) {
+            editorArea.cursorPosition = pos + 1;
+            return true;
+        }
+        return false;
+    }
+
+    function moveSelectedLines(direction) {
+        var txt = editorArea.text;
+        var selStart = editorArea.selectionStart;
+        var selEnd = editorArea.selectionEnd;
+        var cursor = editorArea.cursorPosition;
+        var hasSelection = selStart !== selEnd;
+        var effectiveEnd = (hasSelection && selEnd > selStart && txt.charAt(selEnd - 1) === "\n") ? selEnd - 1 : selEnd;
+        var blockStart = txt.lastIndexOf("\n", selStart - 1) + 1;
+        var blockEnd = txt.indexOf("\n", effectiveEnd);
+        if (blockEnd === -1)
+            blockEnd = txt.length;
+
+        if (direction < 0) {
+            if (blockStart === 0)
+                return ;
+
+            var prevLineStart = txt.lastIndexOf("\n", blockStart - 2) + 1;
+            var prevLine = txt.slice(prevLineStart, blockStart - 1);
+            var movingBlock = txt.slice(blockStart, blockEnd);
+            var nextText = txt.slice(0, prevLineStart) + movingBlock + "\n" + prevLine + txt.slice(blockEnd);
+            var shift = -(prevLine.length + 1);
+            editorArea.text = nextText;
+            backend.markDirty(nextText);
+            if (hasSelection)
+                editorArea.select(selStart + shift, selEnd + shift);
+            else
+                editorArea.cursorPosition = cursor + shift;
+        } else {
+            if (blockEnd >= txt.length)
+                return ;
+
+            var nextLineEnd = txt.indexOf("\n", blockEnd + 1);
+            if (nextLineEnd === -1)
+                nextLineEnd = txt.length;
+
+            var nextLine = txt.slice(blockEnd + 1, nextLineEnd);
+            var movingBlock = txt.slice(blockStart, blockEnd);
+            var nextText = txt.slice(0, blockStart) + nextLine + "\n" + movingBlock + txt.slice(nextLineEnd);
+            var shift = nextLine.length + 1;
+            editorArea.text = nextText;
+            backend.markDirty(nextText);
+            if (hasSelection)
+                editorArea.select(selStart + shift, selEnd + shift);
+            else
+                editorArea.cursorPosition = cursor + shift;
+        }
+    }
 
     function adjustFontOrZoom(deltaStep) {
         if (previewMode) {
@@ -129,23 +266,27 @@ Item {
         var raw = editorArea.text.slice(contextSelStart, contextSelEnd);
         var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
         var formatted = raw;
+        var st = String.fromCharCode(42);
+        var bt = String.fromCharCode(96);
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
         if (kind === "bold") {
-            formatted = isNorg ? ("*" + raw + "*") : ("**" + raw + "**");
+            formatted = isNorg ? (st + raw + st) : (st + st + raw + st + st);
         } else if (kind === "italic") {
-            formatted = isNorg ? ("/" + raw + "/") : ("*" + raw + "*");
+            formatted = isNorg ? ("/" + raw + "/") : (st + raw + st);
         } else if (kind === "code") {
-            formatted = "`" + raw + "`";
+            formatted = bt + raw + bt;
         } else if (kind === "quote") {
             formatted = raw.split("\n").map(function(l) {
                 return (isNorg ? "| " : "> ") + l;
             }).join("\n");
         } else if (kind === "task") {
             formatted = raw.split("\n").map(function(l) {
-                return (isNorg ? "- ( ) " : "- [ ] ") + l;
+                return (isNorg ? "- ( ) " : ("- " + lb + " " + rb + " ")) + l;
             }).join("\n");
         } else if (kind === "wikilink") {
-            var clean = raw.trim().replace(/\n+/g, " ");
-            formatted = isNorg ? ("{:$" + "/" + clean + ":}[" + clean + "]") : ("[[" + clean + "]]");
+            var clean = raw.trim().replace(new RegExp("\n+", "g"), " ");
+            formatted = isNorg ? ("{:$" + "/" + clean + ":}" + lb + clean + rb) : (lb + lb + clean + rb + rb);
         }
         editorArea.remove(contextSelStart, contextSelEnd);
         editorArea.insert(contextSelStart, formatted);
@@ -155,8 +296,6 @@ Item {
     }
 
     function toggleCheckboxAtLine(lineIdx) {
-        // 2. Neorg задачи (в списках - ( ) и в заголовках * ( )):
-
         var content = backend.currentContent || "";
         var lines = content.split("\n");
         if (lineIdx < 0 || lineIdx >= lines.length)
@@ -164,15 +303,18 @@ Item {
 
         var line = lines[lineIdx];
         var updated = line;
-        // 1. Markdown задачи: - [ ] <-> - [x]
-        if (/^(\s*-\s*)\[ \](\s+.*)$/.test(line))
-            updated = line.replace(/^(\s*-\s*)\[ \](\s+.*)$/, "$1[x]$2");
-        else if (/^(\s*-\s*)\[[xX]\](\s+.*)$/.test(line))
-            updated = line.replace(/^(\s*-\s*)\[[xX]\](\s+.*)$/, "$1[ ]$2");
-        else if (/^(\s*(?:-+|\*+)\s+)\([- !?]\)(\s+.*)$/.test(line))
-            updated = line.replace(/^(\s*(?:-+|\*+)\s+)\([- !?]\)(\s+.*)$/, "$1(x)$2");
-        else if (/^(\s*(?:-+|\*+)\s+)\([xX]\)(\s+.*)$/.test(line))
-            updated = line.replace(/^(\s*(?:-+|\*+)\s+)\([xX]\)(\s+.*)$/, "$1( )$2");
+        var mdUnchecked = /^(\s*[-*+]\s*)\[\s*\](.*)$/;
+        var mdChecked = /^(\s*[-*+]\s*)\[[xX]\](.*)$/;
+        var norgUnchecked = /^(\s*(?:-+|\*+)\s*)\([- !?]\)(.*)$/;
+        var norgChecked = /^(\s*(?:-+|\*+)\s*)\([xX]\)(.*)$/;
+        if (mdUnchecked.test(line))
+            updated = line.replace(mdUnchecked, "$1[x]$2");
+        else if (mdChecked.test(line))
+            updated = line.replace(mdChecked, "$1[ ]$2");
+        else if (norgUnchecked.test(line))
+            updated = line.replace(norgUnchecked, "$1(x)$2");
+        else if (norgChecked.test(line))
+            updated = line.replace(norgChecked, "$1( )$2");
         if (updated !== line) {
             var prevY = previewFlick.contentY;
             lines[lineIdx] = updated;
@@ -193,12 +335,13 @@ Item {
             return false;
 
         var before = editorArea.text.slice(0, pos);
-        var m = before.match(/(?:^|\s)((?:\*\*|@|\/)(?:date|datetime|time|now|дата|время))$/i);
+        var triggerRe = new RegExp('(?:^|\s)((?:\\|@|/)(?:date|datetime|time|now|дата|время))$', 'i');
+        var m = before.match(triggerRe);
         if (!m)
             return false;
 
         var token = m[1].toLowerCase();
-        var cleanKey = token.replace(/^(?:\*\*|@|\/)/, "");
+        var cleanKey = token.replace(new RegExp('^(?:\\|@|/)'), "");
         var now = new Date();
         var replacement = "";
         if (cleanKey === "date" || cleanKey === "дата")
@@ -222,17 +365,21 @@ Item {
         if (!raw)
             return ;
 
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        var bs = String.fromCharCode(92);
         var lines = raw.split("\n");
-        var rawTitle = lines[0].replace(/^[#*\-\s\[\]>|]+/, "").trim();
+        var stripRe = new RegExp('^[#*\-\s' + bs + lb + bs + rb + '>|]+');
+        var rawTitle = lines[0].replace(stripRe, "").trim();
         if (!rawTitle)
-            rawTitle = "Заметка_" + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
+            rawTitle = I18n.trFor("dankNotes", "Note_") + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
 
         if (rawTitle.length > 50)
             rawTitle = rawTitle.slice(0, 50).trim();
 
-        rawTitle = rawTitle.replace(/[\/\\:*?"<>|]/g, "_");
+        rawTitle = rawTitle.replace(new RegExp('[/\\:*?"<>|]', 'g'), "_");
         var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
-        var linkText = isNorg ? ("{:$" + "/" + rawTitle + ":}[" + rawTitle + "]") : ("[[" + rawTitle + "]]");
+        var linkText = isNorg ? ("{:$" + "/" + rawTitle + ":}" + lb + rawTitle + rb) : (lb + lb + rawTitle + rb + rb);
         if (!previewMode) {
             editorArea.remove(contextSelStart, contextSelEnd);
             editorArea.insert(contextSelStart, linkText);
@@ -247,6 +394,93 @@ Item {
             });
 
         }
+    }
+
+    function insertWikiLinkForPath(relPath) {
+        if (!relPath)
+            return ;
+
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        var cleanPath = backend.stripNoteExt(relPath);
+        var baseName = cleanPath.split("/").pop();
+        var isCurrentNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
+        var linkText = isCurrentNorg ? ("{:$" + "/" + cleanPath + ":}" + lb + baseName + rb) : ((cleanPath === baseName) ? (lb + lb + baseName + rb + rb) : (lb + lb + cleanPath + "|" + baseName + rb + rb));
+        if (previewMode)
+            editModeRequested();
+
+        Qt.callLater(function() {
+            editorArea.forceActiveFocus();
+            var pos = editorArea.cursorPosition;
+            if (pos < 0 || pos > editorArea.text.length)
+                pos = editorArea.text.length;
+
+            editorArea.insert(pos, linkText);
+            editorArea.cursorPosition = pos + linkText.length;
+        });
+    }
+
+    function updateLinkAutocomplete() {
+        if (previewMode) {
+            linkPopupVisible = false;
+            return ;
+        }
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        var pos = editorArea.cursorPosition;
+        var textBefore = editorArea.text.slice(0, pos);
+        var lastNl = textBefore.lastIndexOf("\n");
+        var linePrefix = textBefore.slice(lastNl + 1);
+        var wikiIdx = linePrefix.lastIndexOf(lb + lb);
+        var norgIdx = backend.enableNorg ? linePrefix.lastIndexOf("{:") : -1;
+        if (wikiIdx !== -1 && wikiIdx > norgIdx) {
+            var afterWiki = linePrefix.slice(wikiIdx + 2);
+            if (afterWiki.indexOf(rb + rb) === -1) {
+                linkTriggerStart = lastNl + 1 + wikiIdx;
+                linkQuery = afterWiki;
+                isNorgTrigger = false;
+                linkPopupVisible = true;
+                linkPopupList.currentIndex = 0;
+                return ;
+            }
+        } else if (norgIdx !== -1) {
+            var afterNorg = linePrefix.slice(norgIdx + 2);
+            if (afterNorg.indexOf("}") === -1) {
+                linkTriggerStart = lastNl + 1 + norgIdx;
+                linkQuery = afterNorg.replace(new RegExp("^$/"), "");
+                isNorgTrigger = true;
+                linkPopupVisible = true;
+                linkPopupList.currentIndex = 0;
+                return ;
+            }
+        }
+        linkPopupVisible = false;
+        linkTriggerStart = -1;
+    }
+
+    function applyLinkSuggestion(cleanPath, baseName) {
+        if (linkTriggerStart < 0)
+            return ;
+
+        var lb = String.fromCharCode(91);
+        var rb = String.fromCharCode(93);
+        var pos = editorArea.cursorPosition;
+        var endPos = pos;
+        if (!isNorgTrigger && editorArea.text.slice(pos, pos + 2) === (rb + rb))
+            endPos = pos + 2;
+        else if (isNorgTrigger && editorArea.text.slice(pos, pos + 2) === ":}")
+            endPos = pos + 2;
+        else if (isNorgTrigger && editorArea.text.slice(pos, pos + 1) === "}")
+            endPos = pos + 1;
+        var isCurrentNorg = isNorgTrigger || backend.currentRelPath.toLowerCase().endsWith(".norg");
+        var linkText = isCurrentNorg ? ("{:$" + "/" + cleanPath + ":}" + lb + baseName + rb) : ((cleanPath === baseName) ? (lb + lb + baseName + rb + rb) : (lb + lb + cleanPath + "|" + baseName + rb + rb));
+        var start = linkTriggerStart;
+        linkPopupVisible = false;
+        linkTriggerStart = -1;
+        editorArea.remove(start, endPos);
+        editorArea.insert(start, linkText);
+        editorArea.cursorPosition = start + linkText.length;
+        editorArea.forceActiveFocus();
     }
 
     function jumpToCurrentMatch() {
@@ -395,80 +629,6 @@ Item {
         triggerScrollFlash();
     }
 
-    function insertWikiLinkForPath(relPath) {
-        if (!relPath)
-            return ;
-
-        var cleanPath = backend.stripNoteExt(relPath);
-        var baseName = cleanPath.split("/").pop();
-        var isCurrentNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
-        var linkText = isCurrentNorg ? ("{:$" + "/" + cleanPath + ":}[" + baseName + "]") : ((cleanPath === baseName) ? ("[[" + baseName + "]]") : ("[[" + cleanPath + "|" + baseName + "]]"));
-        if (previewMode)
-            editModeRequested();
-
-        Qt.callLater(function() {
-            editorArea.forceActiveFocus();
-            var pos = editorArea.cursorPosition;
-            if (pos < 0 || pos > editorArea.text.length)
-                pos = editorArea.text.length;
-
-            editorArea.insert(pos, linkText);
-            editorArea.cursorPosition = pos + linkText.length;
-        });
-    }
-
-    function updateLinkAutocomplete() {
-        if (previewMode) {
-            linkPopupVisible = false;
-            return ;
-        }
-        var pos = editorArea.cursorPosition;
-        var textBefore = editorArea.text.slice(0, pos);
-        var lastNl = textBefore.lastIndexOf("\n");
-        var linePrefix = textBefore.slice(lastNl + 1);
-        var wikiIdx = linePrefix.lastIndexOf("[[");
-        var norgIdx = backend.enableNorg ? linePrefix.lastIndexOf("{:") : -1;
-        if (wikiIdx !== -1 && wikiIdx > norgIdx) {
-            var afterWiki = linePrefix.slice(wikiIdx + 2);
-            if (afterWiki.indexOf("]]") === -1) {
-                linkTriggerStart = lastNl + 1 + wikiIdx;
-                linkQuery = afterWiki;
-                isNorgTrigger = false;
-                linkPopupVisible = true;
-                linkPopupList.currentIndex = 0;
-                return ;
-            }
-        } else if (norgIdx !== -1) {
-            var afterNorg = linePrefix.slice(norgIdx + 2);
-            if (afterNorg.indexOf("}") === -1) {
-                linkTriggerStart = lastNl + 1 + norgIdx;
-                linkQuery = afterNorg.replace(new RegExp("^\\$/"), "");
-                isNorgTrigger = true;
-                linkPopupVisible = true;
-                linkPopupList.currentIndex = 0;
-                return ;
-            }
-        }
-        linkPopupVisible = false;
-        linkTriggerStart = -1;
-    }
-
-    function applyLinkSuggestion(cleanPath, baseName) {
-        if (linkTriggerStart < 0)
-            return ;
-
-        var pos = editorArea.cursorPosition;
-        var isCurrentNorg = isNorgTrigger || backend.currentRelPath.toLowerCase().endsWith(".norg");
-        var linkText = isCurrentNorg ? ("{:$" + "/" + cleanPath + ":}[" + baseName + "]") : ((cleanPath === baseName) ? ("[[" + baseName + "]]") : ("[[" + cleanPath + "|" + baseName + "]]"));
-        var start = linkTriggerStart;
-        linkPopupVisible = false;
-        linkTriggerStart = -1;
-        editorArea.remove(start, pos);
-        editorArea.insert(start, linkText);
-        editorArea.cursorPosition = start + linkText.length;
-        editorArea.forceActiveFocus();
-    }
-
     onPreviewModeChanged: {
         if (findBarVisible && findQuery !== "")
             Qt.callLater(function() {
@@ -496,7 +656,6 @@ Item {
         repeat: false
         onTriggered: editorRoot.scrollFlashActive = false
     }
-    // Панель поиска внутри заметки (Ctrl+F)
 
     Rectangle {
         id: findBar
@@ -567,7 +726,7 @@ Item {
 
                 Text {
                     anchors.fill: parent
-                    text: "Найти в заметке (Enter / Shift+Enter)..."
+                    text: I18n.trFor("dankNotes", "Find in note (Enter / Shift+Enter)...")
                     color: Theme.surfaceVariantText
                     font: parent.font
                     elide: Text.ElideRight
@@ -659,7 +818,6 @@ Item {
         }
 
     }
-    // Вспышка-индикатор справа при переходе фокуса в область текста
 
     Rectangle {
         z: 15
@@ -680,7 +838,6 @@ Item {
         }
 
     }
-    // Режим предпросмотра с визуальным скроллбаром и флеш-подсветкой
 
     Flickable {
         id: previewFlick
@@ -709,6 +866,22 @@ Item {
             color: Theme.surfaceText
             font.pixelSize: Math.max(9, Math.round(Theme.fontSizeMedium * (editorRoot.backend.previewZoom / 100)))
             text: MdParser.renderMarkdownHtml(editorRoot.backend.currentContent, editorRoot.backend.enableNorg)
+            onLinkActivated: function(link) {
+                if (!link)
+                    return ;
+
+                if (link.startsWith("task://")) {
+                    var lineNum = parseInt(link.slice(7), 10);
+                    if (!isNaN(lineNum))
+                        editorRoot.toggleCheckboxAtLine(lineNum);
+
+                } else if (link.startsWith("wiki://")) {
+                    var target = decodeURIComponent(link.slice(7));
+                    editorRoot.backend.openOrCreateWiki(target, false);
+                } else {
+                    Qt.openUrlExternally(link);
+                }
+            }
             Keys.onPressed: function(event) {
                 if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_Equal || event.key === Qt.Key_Plus)) {
                     editorRoot.adjustFontOrZoom(1);
@@ -759,21 +932,10 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.BackButton
+                acceptedButtons: Qt.RightButton | Qt.BackButton
                 hoverEnabled: true
                 cursorShape: previewText.linkAt(mouseX, mouseY) ? Qt.PointingHandCursor : Qt.IBeamCursor
                 onPressed: function(mouse) {
-                    if (mouse.button === Qt.LeftButton) {
-                        var clickedLink = previewText.linkAt(mouse.x, mouse.y);
-                        if (clickedLink && clickedLink.startsWith("task://")) {
-                            var lineNum = parseInt(clickedLink.slice(7));
-                            if (!isNaN(lineNum))
-                                editorRoot.toggleCheckboxAtLine(lineNum);
-
-                            mouse.accepted = true;
-                            return ;
-                        }
-                    }
                     if (editorRoot.contextMenuVisible && mouse.button !== Qt.RightButton)
                         editorRoot.closeTextContextMenu();
 
@@ -788,20 +950,6 @@ Item {
                         mouse.accepted = true;
                         return ;
                     }
-                    if (mouse.modifiers & Qt.AltModifier) {
-                        var link = previewText.linkAt(mouse.x, mouse.y);
-                        if (link) {
-                            if (link.startsWith("wiki://")) {
-                                var target = decodeURIComponent(link.slice(7));
-                                editorRoot.backend.openOrCreateWiki(target, false);
-                            } else {
-                                Qt.openUrlExternally(link);
-                            }
-                            mouse.accepted = true;
-                            return ;
-                        }
-                    }
-                    mouse.accepted = false;
                 }
             }
 
@@ -838,7 +986,6 @@ Item {
         }
 
     }
-    // Режим редактора с визуальным скроллбаром и флеш-подсветкой
 
     Flickable {
         id: editorFlick
@@ -912,8 +1059,54 @@ Item {
                 editorRoot.ensureCursorVisible();
             }
             Keys.onPressed: function(event) {
+                if (editorRoot.linkPopupVisible && editorRoot.linkSuggestions.length > 0) {
+                    if (event.key === Qt.Key_Down) {
+                        linkPopupList.currentIndex = (linkPopupList.currentIndex + 1) % editorRoot.linkSuggestions.length;
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Up) {
+                        linkPopupList.currentIndex = (linkPopupList.currentIndex - 1 + editorRoot.linkSuggestions.length) % editorRoot.linkSuggestions.length;
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
+                        var chosen = editorRoot.linkSuggestions[linkPopupList.currentIndex];
+                        if (chosen)
+                            editorRoot.applyLinkSuggestion(chosen.cleanPath, chosen.name);
+
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Escape) {
+                        editorRoot.linkPopupVisible = false;
+                        event.accepted = true;
+                        return ;
+                    }
+                }
+                if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && event.modifiers === Qt.NoModifier) {
+                    if (editorRoot.handleSmartEnter()) {
+                        event.accepted = true;
+                        return ;
+                    }
+                }
+                if (event.text !== "" && !(event.modifiers & Qt.ControlModifier) && !(event.modifiers & Qt.AltModifier)) {
+                    if (editorRoot.handleAutoCloseLinkBrackets(event)) {
+                        event.accepted = true;
+                        return ;
+                    }
+                }
                 if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
                     if (editorRoot.expandDateTriggerOnSpace()) {
+                        event.accepted = true;
+                        return ;
+                    }
+                }
+                if ((event.modifiers & Qt.AltModifier) && !(event.modifiers & Qt.ControlModifier)) {
+                    if (event.key === Qt.Key_Up) {
+                        editorRoot.moveSelectedLines(-1);
+                        event.accepted = true;
+                        return ;
+                    }
+                    if (event.key === Qt.Key_Down) {
+                        editorRoot.moveSelectedLines(1);
                         event.accepted = true;
                         return ;
                     }
@@ -963,24 +1156,6 @@ Item {
                     event.accepted = true;
                     return ;
                 }
-                if (editorRoot.linkPopupVisible && editorRoot.linkSuggestions.length > 0) {
-                    if (event.key === Qt.Key_Down) {
-                        linkPopupList.currentIndex = (linkPopupList.currentIndex + 1) % editorRoot.linkSuggestions.length;
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Up) {
-                        linkPopupList.currentIndex = (linkPopupList.currentIndex - 1 + editorRoot.linkSuggestions.length) % editorRoot.linkSuggestions.length;
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
-                        var chosen = editorRoot.linkSuggestions[linkPopupList.currentIndex];
-                        if (chosen)
-                            editorRoot.applyLinkSuggestion(chosen.cleanPath, chosen.name);
-
-                        event.accepted = true;
-                    } else if (event.key === Qt.Key_Escape) {
-                        editorRoot.linkPopupVisible = false;
-                        event.accepted = true;
-                    }
-                }
             }
 
             MouseArea {
@@ -1027,7 +1202,6 @@ Item {
         }
 
     }
-    // Всплывающее меню автодополнения ссылок [[...]]
 
     Rectangle {
         id: linkPopup
@@ -1120,7 +1294,6 @@ Item {
         }
 
     }
-    // Прозрачная подложка для закрытия контекстного меню при клике мимо
 
     MouseArea {
         anchors.fill: parent
@@ -1133,7 +1306,6 @@ Item {
         }
     }
 
-    // Контекстное меню по правому клику на тексте
     Rectangle {
         id: textContextMenu
 
@@ -1157,7 +1329,6 @@ Item {
             anchors.margins: 6
             spacing: 2
 
-            // Открыть ссылку (если кликнули по ссылке в предпросмотре)
             Rectangle {
                 visible: editorRoot.contextHoveredLink !== ""
                 width: parent.width
@@ -1179,7 +1350,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Открыть ссылку"
+                        text: I18n.trFor("dankNotes", "Open link")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1204,7 +1375,6 @@ Item {
 
             }
 
-            // Вырезать (только в редакторе при наличии выделения)
             Rectangle {
                 visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1226,7 +1396,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Вырезать"
+                        text: I18n.trFor("dankNotes", "Cut")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1254,7 +1424,6 @@ Item {
 
             }
 
-            // Копировать (если есть выделение)
             Rectangle {
                 visible: editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1276,7 +1445,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Копировать"
+                        text: I18n.trFor("dankNotes", "Copy")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1306,7 +1475,6 @@ Item {
 
             }
 
-            // Вставить (только в редакторе)
             Rectangle {
                 visible: !editorRoot.previewMode
                 width: parent.width
@@ -1328,7 +1496,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Вставить"
+                        text: I18n.trFor("dankNotes", "Paste")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1356,7 +1524,6 @@ Item {
 
             }
 
-            // Вставить текущую дату и время (только в редакторе)
             Rectangle {
                 visible: !editorRoot.previewMode
                 width: parent.width
@@ -1378,7 +1545,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Вставить дату и время"
+                        text: I18n.trFor("dankNotes", "Insert date and time")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1403,7 +1570,6 @@ Item {
 
             }
 
-            // Выделить всё
             Rectangle {
                 width: parent.width
                 height: 28
@@ -1424,7 +1590,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Выделить всё"
+                        text: I18n.trFor("dankNotes", "Select all")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1457,7 +1623,6 @@ Item {
 
             }
 
-            // Разделитель для действий с выделением
             Rectangle {
                 visible: editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1466,7 +1631,6 @@ Item {
                 opacity: 0.4
             }
 
-            // Найти в текущей заметке
             Rectangle {
                 visible: editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1488,7 +1652,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Найти в заметке"
+                        text: I18n.trFor("dankNotes", "Find in note")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1511,7 +1675,6 @@ Item {
 
             }
 
-            // Найти по всем заметкам в хранилище
             Rectangle {
                 visible: editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1533,7 +1696,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Найти по хранилищу"
+                        text: I18n.trFor("dankNotes", "Search in vault")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1555,7 +1718,6 @@ Item {
 
             }
 
-            // Вынести выделение в новую заметку (и заменить на [[ссылку]])
             Rectangle {
                 visible: editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1577,7 +1739,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Вынести в новую заметку"
+                        text: I18n.trFor("dankNotes", "Extract to new note")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                     }
@@ -1595,7 +1757,6 @@ Item {
 
             }
 
-            // КАТ: Форматирование (только в редакторе при наличии выделения)
             Rectangle {
                 visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
                 width: parent.width
@@ -1617,7 +1778,7 @@ Item {
 
                     StyledText {
                         Layout.fillWidth: true
-                        text: "Форматирование"
+                        text: I18n.trFor("dankNotes", "Formatting")
                         font.pixelSize: Theme.fontSizeSmall - 1
                         font.weight: Font.Medium
                         color: Theme.surfaceText
@@ -1642,7 +1803,6 @@ Item {
 
             }
 
-            // Содержимое ката «Форматирование»
             Column {
                 visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== "" && editorRoot.contextFormatExpanded
                 width: parent.width
@@ -1652,27 +1812,27 @@ Item {
                     model: [{
                         "kind": "bold",
                         "icon": "format_bold",
-                        "label": "Жирный"
+                        "label": I18n.trFor("dankNotes", "Bold")
                     }, {
                         "kind": "italic",
                         "icon": "format_italic",
-                        "label": "Курсив"
+                        "label": I18n.trFor("dankNotes", "Italic")
                     }, {
                         "kind": "code",
                         "icon": "code",
-                        "label": "Моноширинный код"
+                        "label": I18n.trFor("dankNotes", "Monospace code")
                     }, {
                         "kind": "quote",
                         "icon": "format_quote",
-                        "label": "Цитата"
+                        "label": I18n.trFor("dankNotes", "Quote")
                     }, {
                         "kind": "task",
                         "icon": "check_box",
-                        "label": "Список задач"
+                        "label": I18n.trFor("dankNotes", "Task list")
                     }, {
                         "kind": "wikilink",
                         "icon": "link",
-                        "label": "Оформить как [[ссылку]]"
+                        "label": I18n.trFor("dankNotes", "Format as [[link]]")
                     }]
 
                     Rectangle {

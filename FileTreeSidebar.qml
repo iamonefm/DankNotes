@@ -140,7 +140,7 @@ ColumnLayout {
 
                 Text {
                     anchors.fill: parent
-                    text: "Поиск (Ctrl+B)..."
+                    text: I18n.trFor("dankNotes", "Search (Ctrl+B)...")
                     color: Theme.surfaceVariantText
                     font: parent.font
                     elide: Text.ElideRight
@@ -240,7 +240,7 @@ ColumnLayout {
 
                 Text {
                     anchors.fill: parent
-                    text: sidebar.backend.selectedDir ? ("В /" + sidebar.backend.selectedDir.split("/").pop() + "...") : "Файл или папка (Ctrl+N)"
+                    text: sidebar.backend.selectedDir ? I18n.trFor("dankNotes", "In /%1...").arg(sidebar.backend.selectedDir.split("/").pop()) : I18n.trFor("dankNotes", "File or folder (Ctrl+N)")
                     color: Theme.surfaceVariantText
                     font: parent.font
                     elide: Text.ElideRight
