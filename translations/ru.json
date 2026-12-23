@@ -198,7 +198,7 @@
     "Select all": "Выделить всё"
   },
   "Find in note": {
-    "Find in note": "Найти в заметке"
+    "Find in note": "Поиск по заметке"
   },
   "Search in vault": {
     "Search in vault": "Найти по хранилищу"
@@ -308,9 +308,6 @@
   "Unsaved changes — click to save": {
     "Unsaved changes — click to save": "Есть несохранённые изменения — нажмите, чтобы сохранить"
   },
-  "Find in note": {
-    "Find in note": "Поиск по заметке"
-  },
   "Preview": {
     "Preview": "Предпросмотр"
   },
@@ -333,7 +330,7 @@
     "Close": "Закрыть"
   },
   "Show header tooltips": {
-    "Show header tooltips": "Показывать подсказки"
+    "Show header tooltips": "Показывать подсказки в шапке"
   },
   "Display action names and keyboard shortcuts on hover": {
     "Display action names and keyboard shortcuts on hover": "Отображать названия кнопок и горячие клавиши при наведении"
@@ -346,11 +343,5 @@
   },
   "Window & Interface": {
     "Window & Interface": "Окно и интерфейс"
-  },
-  "Show header tooltips": {
-    "Show header tooltips": "Показывать подсказки в шапке"
-  },
-  "Display action names and keyboard shortcuts on hover": {
-    "Display action names and keyboard shortcuts on hover": "Отображать названия кнопок и горячие клавиши при наведении"
   }
 }

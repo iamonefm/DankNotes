@@ -1,0 +1,347 @@
+{
+  "Notes vault folder (Vault)": {
+    "Notes vault folder (Vault)": "Notiz-Speicherordner (Vault)"
+  },
+  "Quick note name template (Ctrl+Shift+N)": {
+    "Quick note name template (Ctrl+Shift+N)": "Namensvorlage für Schnellnotizen (Ctrl+Shift+N)"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": "Platzhalter: %Y (Jahr), %m (Monat), %d (Tag), %H (Std.), %M (Min.), %S (Sek.)"
+  },
+  "Note_%Y-%m-%d_%H-%M-%S": {
+    "Note_%Y-%m-%d_%H-%M-%S": "Notiz_%Y-%m-%d_%H-%M-%S"
+  },
+  "Note_": {
+    "Note_": "Notiz_"
+  },
+  "Support Neorg format (.norg)": {
+    "Support Neorg format (.norg)": "Neorg-Format (.norg) unterstützen"
+  },
+  "Show and create .norg files, enable Neorg markup in preview": {
+    "Show and create .norg files, enable Neorg markup in preview": ".norg-Dateien anzeigen und erstellen, Neorg-Syntax in der Vorschau aktivieren"
+  },
+  "Wrap long names in file tree": {
+    "Wrap long names in file tree": "Lange Namen im Dateibaum umbrechen"
+  },
+  "Off — truncate to a single line (...), On — wrap across multiple lines": {
+    "Off — truncate to a single line (...), On — wrap across multiple lines": "Aus — auf eine Zeile kürzen (...), Ein — über mehrere Zeilen umbrechen"
+  },
+  "Always start in preview mode (Vim)": {
+    "Always start in preview mode (Vim)": "Immer im Vorschaumodus starten (Vim)"
+  },
+  "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": {
+    "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": "Ein — Notizen öffnen in der Vorschau (Bearbeiten mit Einfg / i); Aus — letzten Modus merken"
+  },
+  "Open panel on the left": {
+    "Open panel on the left": "Seitenleiste links öffnen"
+  },
+  "Off — slides out from the right, On — from the left": {
+    "Off — slides out from the right, On — from the left": "Aus — gleitet von rechts herein, Ein — von links"
+  },
+  "Shift active window (in panel mode)": {
+    "Shift active window (in panel mode)": "Aktives Fenster verschieben (im Leistenmodus)"
+  },
+  "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": {
+    "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": "Ein — verschiebt Fenster nach links/rechts (ExclusionMode.Auto), Aus — öffnet über Fenstern"
+  },
+  "Open as a standalone compositor window": {
+    "Open as a standalone compositor window": "Als eigenständiges Compositor-Fenster öffnen"
+  },
+  "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": {
+    "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": "Ein — Standard-XDG-Fenster (Titel: DankNotes), Aus — LayerShell-Seitenleiste"
+  },
+  "Save on close": {
+    "Save on close": "Beim Schließen speichern"
+  },
+  "Force save note when closing the panel or switching files": {
+    "Force save note when closing the panel or switching files": "Notiz beim Schließen der Leiste oder Wechseln der Datei automatisch speichern"
+  },
+  "Close on focus lost (in panel mode)": {
+    "Close on focus lost (in panel mode)": "Bei Fokusverlust schließen (im Leistenmodus)"
+  },
+  "Automatically hide the side panel when switching to another window (inactive in window mode)": {
+    "Automatically hide the side panel when switching to another window (inactive in window mode)": "Seitenleiste beim Wechsel zu einem anderen Fenster automatisch ausblenden (im Fenstermodus inaktiv)"
+  },
+  "Panel width (px)": {
+    "Panel width (px)": "Leistenbreite (px)"
+  },
+  "File tree width (px)": {
+    "File tree width (px)": "Dateibaumbreite (px)"
+  },
+  "Editor font size (px)": {
+    "Editor font size (px)": "Editor-Schriftgröße (px)"
+  },
+  "Preview zoom (%)": {
+    "Preview zoom (%)": "Vorschau-Zoom (%)"
+  },
+  "Custom commands (Name | command)": {
+    "Custom commands (Name | command)": "Benutzerdefinierte Befehle (Name | Befehl)"
+  },
+  "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": {
+    "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": "Verfügbare Variablen: $VAULT (Ordner), $FILE (vollständiger Pfad), $REL_PATH"
+  },
+  "Done": {
+    "Done": "Fertig"
+  },
+  "Keyboard shortcuts": {
+    "Keyboard shortcuts": "Tastenkürzel"
+  },
+  "Navigation and focus": {
+    "Navigation and focus": "Navigation und Fokus"
+  },
+  "Focus text (preview or edit)": {
+    "Focus text (preview or edit)": "Text fokussieren (Vorschau oder Bearbeiten)"
+  },
+  "Return focus to file tree": {
+    "Return focus to file tree": "Fokus zurück zum Dateibaum"
+  },
+  "Hide or show sidebar (also Alt+B)": {
+    "Hide or show sidebar (also Alt+B)": "Seitenleiste ein-/ausblenden (auch Alt+B)"
+  },
+  "To file tree / close popups": {
+    "To file tree / close popups": "Zum Dateibaum / Popups schließen"
+  },
+  "Back in opened notes history": {
+    "Back in opened notes history": "Zurück im Verlauf geöffneter Notizen"
+  },
+  "Preview and Vim": {
+    "Preview and Vim": "Vorschau und Vim"
+  },
+  "Preview ↔ Edit (also Ctrl+E)": {
+    "Preview ↔ Edit (also Ctrl+E)": "Vorschau ↔ Bearbeiten (auch Ctrl+E)"
+  },
+  "Enter edit mode (from preview)": {
+    "Enter edit mode (from preview)": "Bearbeitungsmodus starten (aus der Vorschau)"
+  },
+  "Browse notes in tree (also j / k)": {
+    "Browse notes in tree (also j / k)": "Notizen im Baum durchblättern (auch j / k)"
+  },
+  "Smooth scroll text in preview": {
+    "Smooth scroll text in preview": "Text in der Vorschau sanft scrollen"
+  },
+  "Files and folders": {
+    "Files and folders": "Dateien und Ordner"
+  },
+  "New note or folder (end with /)": {
+    "New note or folder (end with /)": "Neue Notiz oder Ordner (mit / am Ende)"
+  },
+  "Quick note from template": {
+    "Quick note from template": "Schnellnotiz aus Vorlage"
+  },
+  "Search file names and contents": {
+    "Search file names and contents": "Dateinamen und Inhalte durchsuchen"
+  },
+  "Find text inside current note": {
+    "Find text inside current note": "Text in aktueller Notiz suchen"
+  },
+  "Rename note or folder": {
+    "Rename note or folder": "Notiz oder Ordner umbenennen"
+  },
+  "Move note or folder": {
+    "Move note or folder": "Notiz oder Ordner verschieben"
+  },
+  "Delete current note (confirm with Enter)": {
+    "Delete current note (confirm with Enter)": "Aktuelle Notiz löschen (mit Enter bestätigen)"
+  },
+  "Editor and window": {
+    "Editor and window": "Editor und Fenster"
+  },
+  "Force save note": {
+    "Force save note": "Notiz sofort speichern"
+  },
+  "Expand window to 80% of screen / restore size": {
+    "Expand window to 80% of screen / restore size": "Fenster auf 80 % des Bildschirms vergrößern / Größe wiederherstellen"
+  },
+  "Editor font or preview zoom (0 — reset)": {
+    "Editor font or preview zoom (0 — reset)": "Editor-Schrift oder Vorschau-Zoom (0 — zurücksetzen)"
+  },
+  "Link autocomplete (in Neorg also {:)": {
+    "Link autocomplete (in Neorg also {:)": "Link-Autovervollständigung (in Neorg auch {:)"
+  },
+  "Click": {
+    "Click": "Klick"
+  },
+  "Insert link to file from tree into text": {
+    "Insert link to file from tree into text": "Link zur Datei aus dem Baum in den Text einfügen"
+  },
+  "Follow [[link]] or URL in preview": {
+    "Follow [[link]] or URL in preview": "[[Link]] oder URL in der Vorschau öffnen"
+  },
+  "Search (Ctrl+B)...": {
+    "Search (Ctrl+B)...": "Suchen (Ctrl+B)..."
+  },
+  "In /%1...": {
+    "In /%1...": "In /%1..."
+  },
+  "File or folder (Ctrl+N)": {
+    "File or folder (Ctrl+N)": "Datei oder Ordner (Ctrl+N)"
+  },
+  "Find in note (Enter / Shift+Enter)...": {
+    "Find in note (Enter / Shift+Enter)...": "In Notiz suchen (Enter / Shift+Enter)..."
+  },
+  "Open link": {
+    "Open link": "Link öffnen"
+  },
+  "Cut": {
+    "Cut": "Ausschneiden"
+  },
+  "Copy": {
+    "Copy": "Kopieren"
+  },
+  "Paste": {
+    "Paste": "Einfügen"
+  },
+  "Insert date and time": {
+    "Insert date and time": "Datum und Uhrzeit einfügen"
+  },
+  "Select all": {
+    "Select all": "Alles auswählen"
+  },
+  "Find in note": {
+    "Find in note": "In Notiz suchen"
+  },
+  "Search in vault": {
+    "Search in vault": "Im Vault suchen"
+  },
+  "Extract to new note": {
+    "Extract to new note": "In neue Notiz auslagern"
+  },
+  "Formatting": {
+    "Formatting": "Formatierung"
+  },
+  "Bold": {
+    "Bold": "Fett"
+  },
+  "Italic": {
+    "Italic": "Kursiv"
+  },
+  "Monospace code": {
+    "Monospace code": "Nichtproportionaler Code"
+  },
+  "Quote": {
+    "Quote": "Zitat"
+  },
+  "Task list": {
+    "Task list": "Aufgabenliste"
+  },
+  "Format as [[link]]": {
+    "Format as [[link]]": "Als [[Link]] formatieren"
+  },
+  "Copy to clipboard (wl-copy)": {
+    "Copy to clipboard (wl-copy)": "In Zwischenablage kopieren (wl-copy)"
+  },
+  "Open in Nvim": {
+    "Open in Nvim": "In Nvim öffnen"
+  },
+  "DankNotes Settings": {
+    "DankNotes Settings": "DankNotes-Einstellungen"
+  },
+  "Select or create a note": {
+    "Select or create a note": "Notiz auswählen oder erstellen"
+  },
+  "OK": {
+    "OK": "OK"
+  },
+  "Cancel": {
+    "Cancel": "Abbrechen"
+  },
+  "Move to:": {
+    "Move to:": "Verschieben nach:"
+  },
+  "/ (root)": {
+    "/ (root)": "/ (Stammverzeichnis)"
+  },
+  "Delete folder \"%1\"?": {
+    "Delete folder \"%1\"?": "Ordner „%1“ löschen?"
+  },
+  "Delete note \"%1\"?": {
+    "Delete note \"%1\"?": "Notiz „%1“ löschen?"
+  },
+  "Delete": {
+    "Delete": "Löschen"
+  },
+  "No open note": {
+    "No open note": "Keine geöffnete Notiz"
+  },
+  "Press Ctrl+N or Ctrl+Shift+N to create one": {
+    "Press Ctrl+N or Ctrl+Shift+N to create one": "Drücken Sie Ctrl+N oder Ctrl+Shift+N, um eine zu erstellen"
+  },
+  "Linked from:": {
+    "Linked from:": "Verlinkt von:"
+  },
+  "✓ Full path copied to clipboard": {
+    "✓ Full path copied to clipboard": "✓ Vollständiger Pfad in die Zwischenablage kopiert"
+  },
+  "%1  •  %2 lines  •  %3 chars  •  ": {
+    "%1  •  %2 lines  •  %3 chars  •  ": "%1  •  %2 Zeilen  •  %3 Zeichen  •  "
+  },
+  "● Unsaved": {
+    "● Unsaved": "● Ungespeichert"
+  },
+  "✓ Saved": {
+    "✓ Saved": "✓ Gespeichert"
+  },
+  "Commands": {
+    "Commands": "Befehle"
+  },
+  "Back": {
+    "Back": "Zurück"
+  },
+  "Hide sidebar": {
+    "Hide sidebar": "Seitenleiste ausblenden"
+  },
+  "Show sidebar": {
+    "Show sidebar": "Seitenleiste einblenden"
+  },
+  "Quick note": {
+    "Quick note": "Schnellnotiz"
+  },
+  "Rename": {
+    "Rename": "Umbenennen"
+  },
+  "Move to folder": {
+    "Move to folder": "In Ordner verschieben"
+  },
+  "Delete note": {
+    "Delete note": "Notiz löschen"
+  },
+  "Unsaved changes — click to save": {
+    "Unsaved changes — click to save": "Ungespeicherte Änderungen — zum Speichern klicken"
+  },
+  "Preview": {
+    "Preview": "Vorschau"
+  },
+  "Edit mode": {
+    "Edit mode": "Bearbeitungsmodus"
+  },
+  "Open in window": {
+    "Open in window": "Im Fenster öffnen"
+  },
+  "Dock to panel": {
+    "Dock to panel": "An Seitenleiste andocken"
+  },
+  "Expand width": {
+    "Expand width": "Breite vergrößern"
+  },
+  "Restore width": {
+    "Restore width": "Standardbreite wiederherstellen"
+  },
+  "Close": {
+    "Close": "Schließen"
+  },
+  "Show header tooltips": {
+    "Show header tooltips": "Kurzinfos in der Kopfzeile anzeigen"
+  },
+  "Display action names and keyboard shortcuts on hover": {
+    "Display action names and keyboard shortcuts on hover": "Aktionsnamen und Tastenkürzel beim Überfahren mit der Maus anzeigen"
+  },
+  "General & Storage": {
+    "General & Storage": "Allgemein & Speicher"
+  },
+  "Editor & Preview": {
+    "Editor & Preview": "Editor & Vorschau"
+  },
+  "Window & Interface": {
+    "Window & Interface": "Fenster & Oberfläche"
+  }
+}

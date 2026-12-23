@@ -174,6 +174,20 @@ Click the **gear icon** in the bottom-left corner to access organized, collapsib
 
 ---
 
+## 🌍 Localization
+
+DankNotes follows your DankMaterialShell system locale automatically. Out of the box, the interface is translated into:
+
+* **English** (default)
+* **Russian** (`translations/ru.json`)
+* **German** (`translations/de.json`)
+* **Spanish** (`translations/es.json`)
+* **Simplified Chinese** (`translations/zh_CN.json`)
+
+Want to add another language? Copy `translations/ru.json` to `translations/<locale>.json`, replace the translated values while keeping the original English keys intact, and submit a Pull Request!
+
+---
+
 ## Project Structure
 
 ```text

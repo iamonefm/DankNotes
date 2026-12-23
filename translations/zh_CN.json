@@ -1,0 +1,347 @@
+{
+  "Notes vault folder (Vault)": {
+    "Notes vault folder (Vault)": "笔记仓库文件夹 (Vault)"
+  },
+  "Quick note name template (Ctrl+Shift+N)": {
+    "Quick note name template (Ctrl+Shift+N)": "快速笔记名称模板 (Ctrl+Shift+N)"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)": "占位符：%Y (年)、%m (月)、%d (日)、%H (时)、%M (分)、%S (秒)"
+  },
+  "Note_%Y-%m-%d_%H-%M-%S": {
+    "Note_%Y-%m-%d_%H-%M-%S": "笔记_%Y-%m-%d_%H-%M-%S"
+  },
+  "Note_": {
+    "Note_": "笔记_"
+  },
+  "Support Neorg format (.norg)": {
+    "Support Neorg format (.norg)": "支持 Neorg 格式 (.norg)"
+  },
+  "Show and create .norg files, enable Neorg markup in preview": {
+    "Show and create .norg files, enable Neorg markup in preview": "显示和创建 .norg 文件，在预览中启用 Neorg 标记"
+  },
+  "Wrap long names in file tree": {
+    "Wrap long names in file tree": "文件树中长名称自动换行"
+  },
+  "Off — truncate to a single line (...), On — wrap across multiple lines": {
+    "Off — truncate to a single line (...), On — wrap across multiple lines": "关闭 — 截断为单行 (...)，开启 — 多行显示"
+  },
+  "Always start in preview mode (Vim)": {
+    "Always start in preview mode (Vim)": "始终以预览模式启动 (Vim)"
+  },
+  "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": {
+    "On — notes open in preview (enter edit mode via Insert / i); Off — remember last mode": "开启 — 笔记默认在预览模式打开（按 Insert / i 进入编辑）；关闭 — 记住上次模式"
+  },
+  "Open panel on the left": {
+    "Open panel on the left": "在左侧打开面板"
+  },
+  "Off — slides out from the right, On — from the left": {
+    "Off — slides out from the right, On — from the left": "关闭 — 从右侧滑出，开启 — 从左侧滑出"
+  },
+  "Shift active window (in panel mode)": {
+    "Shift active window (in panel mode)": "推移活动窗口（面板模式下）"
+  },
+  "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": {
+    "On — shifts windows left/right (ExclusionMode.Auto), Off — opens over windows": "开启 — 向左/向右推移窗口 (ExclusionMode.Auto)，关闭 — 覆盖在窗口上方"
+  },
+  "Open as a standalone compositor window": {
+    "Open as a standalone compositor window": "作为独立合成器窗口打开"
+  },
+  "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": {
+    "On — standard XDG window (title: DankNotes), Off — LayerShell side panel": "开启 — 标准 XDG 窗口 (标题: DankNotes)，关闭 — LayerShell 侧边面板"
+  },
+  "Save on close": {
+    "Save on close": "关闭时保存"
+  },
+  "Force save note when closing the panel or switching files": {
+    "Force save note when closing the panel or switching files": "关闭面板或切换文件时强制保存笔记"
+  },
+  "Close on focus lost (in panel mode)": {
+    "Close on focus lost (in panel mode)": "失去焦点时关闭（面板模式下）"
+  },
+  "Automatically hide the side panel when switching to another window (inactive in window mode)": {
+    "Automatically hide the side panel when switching to another window (inactive in window mode)": "切换到其他窗口时自动隐藏侧边面板（窗口模式下无效）"
+  },
+  "Panel width (px)": {
+    "Panel width (px)": "面板宽度 (px)"
+  },
+  "File tree width (px)": {
+    "File tree width (px)": "文件树宽度 (px)"
+  },
+  "Editor font size (px)": {
+    "Editor font size (px)": "编辑器字体大小 (px)"
+  },
+  "Preview zoom (%)": {
+    "Preview zoom (%)": "预览缩放比例 (%)"
+  },
+  "Custom commands (Name | command)": {
+    "Custom commands (Name | command)": "自定义命令 (名称 | 命令)"
+  },
+  "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": {
+    "Available variables: $VAULT (folder), $FILE (full path), $REL_PATH": "可用变量：$VAULT (仓库目录)、$FILE (完整路径)、$REL_PATH"
+  },
+  "Done": {
+    "Done": "完成"
+  },
+  "Keyboard shortcuts": {
+    "Keyboard shortcuts": "快捷键"
+  },
+  "Navigation and focus": {
+    "Navigation and focus": "导航与焦点"
+  },
+  "Focus text (preview or edit)": {
+    "Focus text (preview or edit)": "聚焦到文本（预览或编辑）"
+  },
+  "Return focus to file tree": {
+    "Return focus to file tree": "将焦点返回文件树"
+  },
+  "Hide or show sidebar (also Alt+B)": {
+    "Hide or show sidebar (also Alt+B)": "隐藏或显示侧边栏（也可按 Alt+B）"
+  },
+  "To file tree / close popups": {
+    "To file tree / close popups": "返回文件树 / 关闭弹窗"
+  },
+  "Back in opened notes history": {
+    "Back in opened notes history": "在已打开笔记历史中后退"
+  },
+  "Preview and Vim": {
+    "Preview and Vim": "预览与 Vim"
+  },
+  "Preview ↔ Edit (also Ctrl+E)": {
+    "Preview ↔ Edit (also Ctrl+E)": "预览 ↔ 编辑（也可按 Ctrl+E）"
+  },
+  "Enter edit mode (from preview)": {
+    "Enter edit mode (from preview)": "进入编辑模式（从预览）"
+  },
+  "Browse notes in tree (also j / k)": {
+    "Browse notes in tree (also j / k)": "在文件树中浏览笔记（也可按 j / k）"
+  },
+  "Smooth scroll text in preview": {
+    "Smooth scroll text in preview": "在预览中平滑滚动文本"
+  },
+  "Files and folders": {
+    "Files and folders": "文件与文件夹"
+  },
+  "New note or folder (end with /)": {
+    "New note or folder (end with /)": "新建笔记或文件夹（以 / 结尾）"
+  },
+  "Quick note from template": {
+    "Quick note from template": "从模板创建快速笔记"
+  },
+  "Search file names and contents": {
+    "Search file names and contents": "搜索文件名和内容"
+  },
+  "Find text inside current note": {
+    "Find text inside current note": "在当前笔记中查找文本"
+  },
+  "Rename note or folder": {
+    "Rename note or folder": "重命名笔记或文件夹"
+  },
+  "Move note or folder": {
+    "Move note or folder": "移动笔记或文件夹"
+  },
+  "Delete current note (confirm with Enter)": {
+    "Delete current note (confirm with Enter)": "删除当前笔记（按 Enter 确认）"
+  },
+  "Editor and window": {
+    "Editor and window": "编辑器与窗口"
+  },
+  "Force save note": {
+    "Force save note": "强制保存笔记"
+  },
+  "Expand window to 80% of screen / restore size": {
+    "Expand window to 80% of screen / restore size": "将窗口扩展至屏幕的 80% / 恢复大小"
+  },
+  "Editor font or preview zoom (0 — reset)": {
+    "Editor font or preview zoom (0 — reset)": "编辑器字体或预览缩放（0 — 重置）"
+  },
+  "Link autocomplete (in Neorg also {:)": {
+    "Link autocomplete (in Neorg also {:)": "链接自动补全（Neorg 中也可输入 {:）"
+  },
+  "Click": {
+    "Click": "点击"
+  },
+  "Insert link to file from tree into text": {
+    "Insert link to file from tree into text": "将文件树中的文件链接插入文本"
+  },
+  "Follow [[link]] or URL in preview": {
+    "Follow [[link]] or URL in preview": "在预览中打开 [[链接]] 或 URL"
+  },
+  "Search (Ctrl+B)...": {
+    "Search (Ctrl+B)...": "搜索 (Ctrl+B)..."
+  },
+  "In /%1...": {
+    "In /%1...": "在 /%1 中..."
+  },
+  "File or folder (Ctrl+N)": {
+    "File or folder (Ctrl+N)": "文件或文件夹 (Ctrl+N)"
+  },
+  "Find in note (Enter / Shift+Enter)...": {
+    "Find in note (Enter / Shift+Enter)...": "在笔记中查找 (Enter / Shift+Enter)..."
+  },
+  "Open link": {
+    "Open link": "打开链接"
+  },
+  "Cut": {
+    "Cut": "剪切"
+  },
+  "Copy": {
+    "Copy": "复制"
+  },
+  "Paste": {
+    "Paste": "粘贴"
+  },
+  "Insert date and time": {
+    "Insert date and time": "插入日期和时间"
+  },
+  "Select all": {
+    "Select all": "全选"
+  },
+  "Find in note": {
+    "Find in note": "在笔记中查找"
+  },
+  "Search in vault": {
+    "Search in vault": "在仓库中搜索"
+  },
+  "Extract to new note": {
+    "Extract to new note": "提取到新笔记"
+  },
+  "Formatting": {
+    "Formatting": "格式"
+  },
+  "Bold": {
+    "Bold": "粗体"
+  },
+  "Italic": {
+    "Italic": "斜体"
+  },
+  "Monospace code": {
+    "Monospace code": "等宽代码"
+  },
+  "Quote": {
+    "Quote": "引用"
+  },
+  "Task list": {
+    "Task list": "任务列表"
+  },
+  "Format as [[link]]": {
+    "Format as [[link]]": "格式化为 [[链接]]"
+  },
+  "Copy to clipboard (wl-copy)": {
+    "Copy to clipboard (wl-copy)": "复制到剪贴板 (wl-copy)"
+  },
+  "Open in Nvim": {
+    "Open in Nvim": "在 Nvim 中打开"
+  },
+  "DankNotes Settings": {
+    "DankNotes Settings": "DankNotes 设置"
+  },
+  "Select or create a note": {
+    "Select or create a note": "选择或创建笔记"
+  },
+  "OK": {
+    "OK": "确定"
+  },
+  "Cancel": {
+    "Cancel": "取消"
+  },
+  "Move to:": {
+    "Move to:": "移动到："
+  },
+  "/ (root)": {
+    "/ (root)": "/ (根目录)"
+  },
+  "Delete folder \"%1\"?": {
+    "Delete folder \"%1\"?": "删除文件夹“%1”？"
+  },
+  "Delete note \"%1\"?": {
+    "Delete note \"%1\"?": "删除笔记“%1”？"
+  },
+  "Delete": {
+    "Delete": "删除"
+  },
+  "No open note": {
+    "No open note": "未打开笔记"
+  },
+  "Press Ctrl+N or Ctrl+Shift+N to create one": {
+    "Press Ctrl+N or Ctrl+Shift+N to create one": "按 Ctrl+N 或 Ctrl+Shift+N 创建新笔记"
+  },
+  "Linked from:": {
+    "Linked from:": "反向链接："
+  },
+  "✓ Full path copied to clipboard": {
+    "✓ Full path copied to clipboard": "✓ 完整路径已复制到剪贴板"
+  },
+  "%1  •  %2 lines  •  %3 chars  •  ": {
+    "%1  •  %2 lines  •  %3 chars  •  ": "%1  •  %2 行  •  %3 字符  •  "
+  },
+  "● Unsaved": {
+    "● Unsaved": "● 未保存"
+  },
+  "✓ Saved": {
+    "✓ Saved": "✓ 已保存"
+  },
+  "Commands": {
+    "Commands": "命令"
+  },
+  "Back": {
+    "Back": "返回"
+  },
+  "Hide sidebar": {
+    "Hide sidebar": "隐藏侧边栏"
+  },
+  "Show sidebar": {
+    "Show sidebar": "显示侧边栏"
+  },
+  "Quick note": {
+    "Quick note": "快速笔记"
+  },
+  "Rename": {
+    "Rename": "重命名"
+  },
+  "Move to folder": {
+    "Move to folder": "移动到文件夹"
+  },
+  "Delete note": {
+    "Delete note": "删除笔记"
+  },
+  "Unsaved changes — click to save": {
+    "Unsaved changes — click to save": "有未保存的更改 — 点击保存"
+  },
+  "Preview": {
+    "Preview": "预览"
+  },
+  "Edit mode": {
+    "Edit mode": "编辑模式"
+  },
+  "Open in window": {
+    "Open in window": "在独立窗口中打开"
+  },
+  "Dock to panel": {
+    "Dock to panel": "停靠到侧边面板"
+  },
+  "Expand width": {
+    "Expand width": "加宽窗口"
+  },
+  "Restore width": {
+    "Restore width": "恢复宽度"
+  },
+  "Close": {
+    "Close": "关闭"
+  },
+  "Show header tooltips": {
+    "Show header tooltips": "显示顶栏工具提示"
+  },
+  "Display action names and keyboard shortcuts on hover": {
+    "Display action names and keyboard shortcuts on hover": "悬停时显示操作名称和快捷键"
+  },
+  "General & Storage": {
+    "General & Storage": "常规与存储"
+  },
+  "Editor & Preview": {
+    "Editor & Preview": "编辑器与预览"
+  },
+  "Window & Interface": {
+    "Window & Interface": "窗口与界面"
+  }
+}
