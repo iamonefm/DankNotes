@@ -343,5 +343,32 @@
   },
   "Window & Interface": {
     "Window & Interface": "窗口与界面"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": "占位符：%Y (年)、%m (月)、%d (日)、%H (时)、%M (分)、%S (秒)。嵌套仓库会自动从父级文件树中排除。"
+  },
+  "Add vault": {
+    "Add vault": "添加仓库"
+  },
+  "Multi-vault display mode": {
+    "Multi-vault display mode": "多仓库显示模式"
+  },
+  "Selector": {
+    "Selector": "选择器"
+  },
+  "Tree": {
+    "Tree": "树形列表"
+  },
+  "Note \"%1\" does not exist. Create it?": {
+    "Note \"%1\" does not exist. Create it?": "笔记“%1”不存在。是否创建？"
+  },
+  "Create": {
+    "Create": "创建"
+  },
+  "Switch to next vault": {
+    "Switch to next vault": "切换到下一个仓库"
+  },
+  "Pin or unpin note": {
+    "Pin or unpin note": "置顶或取消置顶笔记"
   }
 }

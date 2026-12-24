@@ -877,7 +877,7 @@ Item {
 
                 } else if (link.startsWith("wiki://")) {
                     var target = decodeURIComponent(link.slice(7));
-                    editorRoot.backend.openOrCreateWiki(target, false);
+                    editorRoot.backend.openOrCreateWiki(target, false, false);
                 } else {
                     Qt.openUrlExternally(link);
                 }
@@ -1021,7 +1021,7 @@ Item {
                     y: {
                         var w = editorArea.width;
                         var h = editorArea.contentHeight;
-                        return (w > 0 && h >= 0) ? editorArea.positionToRectangle(modelData).y : 0;
+                        return (w > 0 && h >= 0 && modelData <= editorArea.length) ? editorArea.positionToRectangle(modelData).y : 0;
                     }
                 }
 
@@ -1367,7 +1367,7 @@ Item {
                         var lnk = editorRoot.contextHoveredLink;
                         editorRoot.closeTextContextMenu();
                         if (lnk.startsWith("wiki://"))
-                            editorRoot.backend.openOrCreateWiki(decodeURIComponent(lnk.slice(7)), false);
+                            editorRoot.backend.openOrCreateWiki(decodeURIComponent(lnk.slice(7)), false, false);
                         else
                             Qt.openUrlExternally(lnk);
                     }

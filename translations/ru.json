@@ -343,5 +343,32 @@
   },
   "Window & Interface": {
     "Window & Interface": "Окно и интерфейс"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": "Токены: %Y (год), %m (месяц), %d (день), %H (час), %M (мин), %S (сек). Вложенные хранилища автоматически исключаются из родительских деревьев."
+  },
+  "Add vault": {
+    "Add vault": "Добавить хранилище"
+  },
+  "Multi-vault display mode": {
+    "Multi-vault display mode": "Режим отображения хранилищ"
+  },
+  "Selector": {
+    "Selector": "Селектор"
+  },
+  "Tree": {
+    "Tree": "Дерево"
+  },
+  "Note \"%1\" does not exist. Create it?": {
+    "Note \"%1\" does not exist. Create it?": "Заметка «%1» не существует. Создать её?"
+  },
+  "Create": {
+    "Create": "Создать"
+  },
+  "Switch to next vault": {
+    "Switch to next vault": "Переключиться на следующее хранилище"
+  },
+  "Pin or unpin note": {
+    "Pin or unpin note": "Закрепить или открепить заметку"
   }
 }

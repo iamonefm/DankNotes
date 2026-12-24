@@ -27,82 +27,291 @@ Flickable {
             iconName: "folder_open"
             expanded: true
 
+            // Динамический список хранилищ: Папка | Шаблон имени
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 4
+                spacing: Theme.spacingXS
 
-                StyledText {
-                    text: I18n.trFor("dankNotes", "Notes vault folder (Vault)")
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
-                Rectangle {
+                // Заголовки колонок (один раз сверху)
+                RowLayout {
                     Layout.fillWidth: true
-                    height: 34
-                    radius: Theme.cornerRadius
-                    color: Theme.surfaceContainer
-                    border.color: Theme.outlineVariant
-                    border.width: 1
+                    spacing: Theme.spacingS
 
-                    TextInput {
-                        id: vaultSettingInput
-
-                        anchors.fill: parent
-                        anchors.leftMargin: Theme.spacingM
-                        anchors.rightMargin: Theme.spacingM
-                        verticalAlignment: Text.AlignVCenter
-                        text: settingsRoot.backend.vaultPath
-                        color: Theme.surfaceText
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 44
+                        text: I18n.trFor("dankNotes", "Notes vault folder (Vault)")
                         font.pixelSize: Theme.fontSizeSmall
-                        clip: true
-                        onEditingFinished: settingsRoot.backend.updateSetting("vaultPath", text.trim() || "~/Notes")
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                        elide: Text.ElideRight
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 56
+                        text: I18n.trFor("dankNotes", "Quick note name template (Ctrl+Shift+N)")
+                        font.pixelSize: Theme.fontSizeSmall
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                        elide: Text.ElideRight
+                    }
+
+                    Item {
+                        visible: settingsRoot.backend.vaults.length > 1
+                        width: 28
+                        height: 1
                     }
 
                 }
 
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 4
-
-                StyledText {
-                    text: I18n.trFor("dankNotes", "Quick note name template (Ctrl+Shift+N)")
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.weight: Font.Medium
-                    color: Theme.surfaceText
-                }
-
+                // Единое описание под заголовками
                 StyledText {
                     Layout.fillWidth: true
-                    text: I18n.trFor("dankNotes", "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec)")
+                    text: I18n.trFor("dankNotes", "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.")
                     font.pixelSize: Theme.fontSizeSmall - 1
                     color: Theme.surfaceVariantText
                     wrapMode: Text.WordWrap
                 }
 
+                // Строки хранилищ
+                Repeater {
+                    model: settingsRoot.backend.vaults
+
+                    RowLayout {
+                        id: vaultRow
+
+                        required property var modelData
+                        required property int index
+                        readonly property bool isDuplicatePath: {
+                            var cur = pathInput.text.trim().replace(new RegExp("/+$"), "");
+                            if (!cur)
+                                return false;
+
+                            var list = settingsRoot.backend.vaults;
+                            for (var i = 0; i < list.length; i++) {
+                                if (i !== vaultRow.index) {
+                                    var other = (list[i].path || "").trim().replace(new RegExp("/+$"), "");
+                                    if (other === cur)
+                                        return true;
+
+                                }
+                            }
+                            return false;
+                        }
+
+                        Layout.fillWidth: true
+                        Layout.topMargin: 2
+                        spacing: Theme.spacingS
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 44
+                            height: 34
+                            radius: Theme.cornerRadius
+                            color: Theme.surfaceContainer
+                            border.color: vaultRow.isDuplicatePath ? Theme.error : (vaultRow.index === settingsRoot.backend.activeVaultIndex ? Theme.primary : Theme.outlineVariant)
+                            border.width: 1
+
+                            TextInput {
+                                id: pathInput
+
+                                anchors.fill: parent
+                                anchors.leftMargin: Theme.spacingS + 2
+                                anchors.rightMargin: Theme.spacingS + 2
+                                verticalAlignment: Text.AlignVCenter
+                                text: vaultRow.modelData.path
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onEditingFinished: {
+                                    var clean = text.trim() || "~/Notes";
+                                    text = clean;
+                                    if (!vaultRow.isDuplicatePath) {
+                                        settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
+                                        if (vaultRow.index === settingsRoot.backend.activeVaultIndex)
+                                            settingsRoot.backend.refreshTree();
+
+                                    }
+                                }
+                            }
+
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 56
+                            height: 34
+                            radius: Theme.cornerRadius
+                            color: Theme.surfaceContainer
+                            border.color: Theme.outlineVariant
+                            border.width: 1
+
+                            TextInput {
+                                id: tplInput
+
+                                anchors.fill: parent
+                                anchors.leftMargin: Theme.spacingS + 2
+                                anchors.rightMargin: Theme.spacingS + 2
+                                verticalAlignment: Text.AlignVCenter
+                                text: vaultRow.modelData.template
+                                color: Theme.surfaceText
+                                font.pixelSize: Theme.fontSizeSmall
+                                clip: true
+                                onEditingFinished: {
+                                    var clean = text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S");
+                                    text = clean;
+                                    settingsRoot.backend.updateVaultField(vaultRow.index, "template", clean);
+                                }
+                            }
+
+                        }
+
+                        Rectangle {
+                            visible: settingsRoot.backend.vaults.length > 1
+                            width: 28
+                            height: 34
+                            radius: Theme.cornerRadius
+                            color: delVaultMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer
+                            border.color: Theme.outlineVariant
+                            border.width: 1
+
+                            DIcon {
+                                anchors.centerIn: parent
+                                name: "delete"
+                                size: 15
+                                color: delVaultMouse.containsMouse ? Theme.error : Theme.surfaceVariantText
+                            }
+
+                            MouseArea {
+                                id: delVaultMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    var wasActive = (vaultRow.index === settingsRoot.backend.activeVaultIndex);
+                                    settingsRoot.backend.removeVault(vaultRow.index);
+                                    if (wasActive) {
+                                        settingsRoot.backend.initialTreeApplied = false;
+                                        settingsRoot.backend.refreshTree();
+                                    }
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+
+                // Кнопка добавления нового хранилища
                 Rectangle {
-                    Layout.fillWidth: true
-                    height: 34
+                    Layout.topMargin: 4
+                    height: 30
+                    width: addVaultRow.implicitWidth + Theme.spacingM * 2
                     radius: Theme.cornerRadius
-                    color: Theme.surfaceContainer
+                    color: addVaultMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                     border.color: Theme.outlineVariant
                     border.width: 1
 
-                    TextInput {
-                        id: templateSettingInput
+                    RowLayout {
+                        id: addVaultRow
+
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        DIcon {
+                            name: "add"
+                            size: 15
+                            color: Theme.primary
+                        }
+
+                        StyledText {
+                            text: I18n.trFor("dankNotes", "Add vault")
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: Font.Medium
+                            color: Theme.surfaceText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: addVaultMouse
 
                         anchors.fill: parent
-                        anchors.leftMargin: Theme.spacingM
-                        anchors.rightMargin: Theme.spacingM
-                        verticalAlignment: Text.AlignVCenter
-                        text: settingsRoot.backend.noteNameTemplate
-                        color: Theme.surfaceText
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var nextNum = settingsRoot.backend.vaults.length + 1;
+                            settingsRoot.backend.addVault("~/Notes/Vault" + nextNum, "");
+                        }
+                    }
+
+                }
+
+                // Выбор режима отображения хранилищ (появляется при 2+ хранилищах)
+                ColumnLayout {
+                    visible: settingsRoot.backend.vaults.length > 1
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.spacingS
+                    spacing: 4
+
+                    StyledText {
+                        text: I18n.trFor("dankNotes", "Multi-vault display mode")
                         font.pixelSize: Theme.fontSizeSmall
-                        clip: true
-                        onEditingFinished: settingsRoot.backend.updateSetting("noteNameTemplate", text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S"))
+                        font.weight: Font.Medium
+                        color: Theme.surfaceText
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: Theme.spacingS
+
+                        Repeater {
+                            model: [{
+                                "id": "pill",
+                                "label": I18n.trFor("dankNotes", "Selector")
+                            }, {
+                                "id": "tree_roots",
+                                "label": I18n.trFor("dankNotes", "Tree")
+                            }]
+
+                            Rectangle {
+                                required property var modelData
+                                readonly property bool isSelected: settingsRoot.backend.vaultDisplayMode === modelData.id
+
+                                Layout.fillWidth: true
+                                height: 30
+                                radius: Theme.cornerRadius
+                                color: isSelected ? Theme.primary : (modeMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer)
+                                border.color: isSelected ? Theme.primary : Theme.outlineVariant
+                                border.width: 1
+
+                                StyledText {
+                                    anchors.centerIn: parent
+                                    width: parent.width - 12
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: modelData.label
+                                    font.pixelSize: Theme.fontSizeSmall - 1
+                                    font.weight: isSelected ? Font.Medium : Font.Normal
+                                    color: isSelected ? Theme.onPrimary : Theme.surfaceText
+                                    elide: Text.ElideRight
+                                }
+
+                                MouseArea {
+                                    id: modeMouse
+
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: settingsRoot.backend.updateSetting("vaultDisplayMode", modelData.id)
+                                }
+
+                            }
+
+                        }
+
                     }
 
                 }
@@ -773,6 +982,10 @@ Flickable {
                         "desc": I18n.trFor("dankNotes", "New note or folder (end with /)")
                     }, {
                         "cat": "",
+                        "caps": ["Alt", "P"],
+                        "desc": I18n.trFor("dankNotes", "Pin or unpin note")
+                    }, {
+                        "cat": "",
                         "caps": ["Ctrl", "⇧", "N"],
                         "desc": I18n.trFor("dankNotes", "Quick note from template")
                     }, {
@@ -819,6 +1032,10 @@ Flickable {
                         "cat": "",
                         "caps": ["Alt", I18n.trFor("dankNotes", "Click")],
                         "desc": I18n.trFor("dankNotes", "Follow [[link]] or URL in preview")
+                    }, {
+                        "cat": "",
+                        "caps": ["Alt", "V"],
+                        "desc": I18n.trFor("dankNotes", "Switch to next vault")
                     }]
 
                     ColumnLayout {
@@ -924,9 +1141,7 @@ Flickable {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
-                    settingsRoot.backend.updateSetting("vaultPath", vaultSettingInput.text.trim() || "~/Notes");
                     settingsRoot.backend.updateSetting("customScripts", customScriptsEdit.text);
-                    settingsRoot.backend.updateSetting("noteNameTemplate", templateSettingInput.text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S"));
                     var w = parseInt(panelWidthInput.text);
                     if (!isNaN(w) && w >= 460 && w <= 1600)
                         settingsRoot.backend.updateSetting("panelWidth", w);
@@ -950,8 +1165,8 @@ Flickable {
         }
 
     }
-
     // Переиспользуемая сворачиваемая секция (аккордеон) без варнингов MouseArea в RowLayout
+
     component SettingsSection: Rectangle {
         id: sectionBox
 
@@ -1026,8 +1241,8 @@ Flickable {
         }
 
     }
-
     // Переиспользуемый переключатель с описанием
+
     component SettingToggle: RowLayout {
         id: toggleRow
 

@@ -17,6 +17,7 @@ PluginComponent {
     property bool sidebarVisible: true
     property bool expandedWidthMode: false
     property bool pendingEditorFocus: false
+    property bool suppressNextTreeFocus: false
     property bool commandsMenuOpen: false
     property bool previewMode: false
     property bool initialPreviewApplied: false
@@ -98,6 +99,7 @@ PluginComponent {
             root.backend.moveVisible = false;
             root.backend.renameVisible = false;
             root.backend.confirmDeleteVisible = false;
+            root.backend.confirmCreateVisible = false;
             if (!root.initialPreviewApplied) {
                 root.initialPreviewApplied = true;
                 root.applyPreferredPreviewMode();
@@ -169,6 +171,11 @@ PluginComponent {
         id: vaultBackend
 
         pluginRoot: root
+        onConfirmCreateVisibleChanged: {
+            if (confirmCreateVisible && panelLoader.item && panelLoader.item.cardItem)
+                panelLoader.item.cardItem.forceActiveFocus();
+
+        }
         onNoteLoaded: function(relPath) {
             if (root.pendingEditorFocus) {
                 root.pendingEditorFocus = false;
@@ -184,6 +191,7 @@ PluginComponent {
         onNoteCreated: function(relPath) {
             root.settingsOpen = false;
             root.pendingEditorFocus = false;
+            root.suppressNextTreeFocus = true;
             root.previewMode = false;
             root.backend.updateSetting("lastPreviewMode", false);
             if (panelLoader.item && panelLoader.item.cardItem)
@@ -193,7 +201,11 @@ PluginComponent {
         onTreeSynced: function(index) {
             if (panelLoader.item && panelLoader.item.cardItem) {
                 panelLoader.item.cardItem.selectTreeIndex(index);
-                if (!root.pendingEditorFocus && !root.settingsOpen && root.sidebarVisible)
+                if (root.suppressNextTreeFocus) {
+                    root.suppressNextTreeFocus = false;
+                    return ;
+                }
+                if (!root.pendingEditorFocus && !root.settingsOpen && root.sidebarVisible && !panelLoader.item.cardItem.isEditorFocused())
                     panelLoader.item.cardItem.focusTree();
 
             }
@@ -223,7 +235,6 @@ PluginComponent {
 
             visible: true
             screen: (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null
-            width: root.activePanelWidth
             implicitWidth: root.activePanelWidth
             color: "transparent"
             WlrLayershell.namespace: "dank-notes-drawer"
@@ -231,7 +242,6 @@ PluginComponent {
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
             exclusionMode: root.backend.shiftFocusedWindow ? ExclusionMode.Auto : ExclusionMode.Ignore
             Component.onCompleted: {
-                width = root.activePanelWidth;
                 if (typeof drawerWin.requestActivate === "function")
                     drawerWin.requestActivate();
 
@@ -242,7 +252,6 @@ PluginComponent {
             Connections {
                 function onActivePanelWidthChanged() {
                     drawerWin.implicitWidth = root.activePanelWidth;
-                    drawerWin.width = root.activePanelWidth;
                 }
 
                 target: root
@@ -367,13 +376,16 @@ PluginComponent {
             readonly property bool isWindowActive: Window.active
             property bool findInNoteOpen: false
             property bool pathCopiedHint: false
-            // Состояние единого компактного тултипа шапки
             property string activeTooltipText: ""
             property string activeTooltipShortcut: ""
             property Item activeTooltipTarget: null
 
             signal openFindRequested()
             signal closeFindRequested()
+
+            function isEditorFocused() {
+                return editorAreaItem && editorAreaItem.activeFocus;
+            }
 
             function showHeaderTooltip(targetItem, labelText, shortcutText) {
                 if (!root.backend.showTooltips)
@@ -481,6 +493,9 @@ PluginComponent {
                     } else if (root.backend.confirmDeleteVisible) {
                         root.backend.confirmDeleteVisible = false;
                         Qt.callLater(card.focusTree);
+                    } else if (root.backend.confirmCreateVisible) {
+                        root.backend.confirmCreateVisible = false;
+                        Qt.callLater(card.focusTree);
                     } else if (root.settingsOpen) {
                         root.settingsOpen = false;
                         Qt.callLater(card.focusTree);
@@ -491,6 +506,9 @@ PluginComponent {
                 } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.backend.confirmDeleteVisible) {
                     root.backend.executeConfirmedDelete();
                     Qt.callLater(card.focusTree);
+                    event.accepted = true;
+                } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && root.backend.confirmCreateVisible) {
+                    root.backend.executeConfirmedCreate();
                     event.accepted = true;
                 }
             }
@@ -524,6 +542,30 @@ PluginComponent {
                     if (!card.isWindowActive && !root.activeWindowMode && root.backend.closeOnFocusLost)
                         root.closePanel();
 
+                }
+            }
+
+            Shortcut {
+                sequence: "Alt+V"
+                context: Qt.WindowShortcut
+                onActivated: {
+                    if (!root.settingsOpen)
+                        root.backend.cycleVault();
+
+                }
+            }
+
+            Shortcut {
+                sequence: "Alt+P"
+                context: Qt.WindowShortcut
+                onActivated: {
+                    if (!root.settingsOpen) {
+                        var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                        if (focusedItem && !focusedItem.isDir && focusedItem.relPath)
+                            root.backend.togglePinNote(focusedItem.relPath, focusedItem.vaultIndex);
+                        else if (root.backend.currentRelPath !== "")
+                            root.backend.togglePinNote(root.backend.currentRelPath, root.backend.activeVaultIndex);
+                    }
                 }
             }
 
@@ -705,7 +747,6 @@ PluginComponent {
                     Layout.fillWidth: true
                     spacing: Theme.spacingS
 
-                    // Кнопка «Назад» по истории навигации
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.navHistory.length > 0
                         iconName: "arrow_back"
@@ -714,7 +755,6 @@ PluginComponent {
                         onClicked: root.backend.goBack()
                     }
 
-                    // Кнопка скрытия/показа левой панели
                     HeaderIconButton {
                         visible: !root.settingsOpen
                         iconName: "dock_to_left"
@@ -724,7 +764,6 @@ PluginComponent {
                         onClicked: root.toggleSidebar()
                     }
 
-                    // Быстрая заметка
                     HeaderIconButton {
                         visible: !root.settingsOpen
                         iconName: "note_add"
@@ -734,7 +773,6 @@ PluginComponent {
                         onClicked: root.triggerQuickNote()
                     }
 
-                    // Переименовать
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         iconName: "drive_file_rename_outline"
@@ -743,7 +781,6 @@ PluginComponent {
                         onClicked: root.backend.prepareRename(null)
                     }
 
-                    // Переместить в другую папку
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         iconName: "drive_file_move"
@@ -758,7 +795,6 @@ PluginComponent {
                         }
                     }
 
-                    // Удалить текущую заметку
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         iconName: "delete_outline"
@@ -771,7 +807,6 @@ PluginComponent {
                         }
                     }
 
-                    // Заголовок текущей заметки или экрана настроек (двойной клик копирует полный путь)
                     StyledText {
                         Layout.fillWidth: true
                         Layout.leftMargin: Theme.spacingXS
@@ -790,7 +825,6 @@ PluginComponent {
 
                     }
 
-                    // Индикатор несохранённых изменений (клик сохраняет заметку)
                     Rectangle {
                         id: unsavedBadge
 
@@ -822,7 +856,6 @@ PluginComponent {
 
                     }
 
-                    // Кнопка Поиск внутри заметки
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         iconName: "find_in_page"
@@ -837,7 +870,6 @@ PluginComponent {
                         }
                     }
 
-                    // Кнопка Предпросмотр / Редактирование
                     HeaderIconButton {
                         visible: !root.settingsOpen && root.backend.currentRelPath !== ""
                         iconName: root.previewMode ? "edit" : "visibility"
@@ -847,7 +879,6 @@ PluginComponent {
                         onClicked: root.togglePreview()
                     }
 
-                    // Кнопка Открыть как окно / Вернуть в панель
                     HeaderIconButton {
                         visible: !root.settingsOpen
                         iconName: root.activeWindowMode ? "dock_to_right" : "open_in_new"
@@ -855,7 +886,6 @@ PluginComponent {
                         onClicked: root.toggleWindowMode()
                     }
 
-                    // Кнопка Расширить вид
                     HeaderIconButton {
                         visible: !root.settingsOpen
                         iconName: root.expandedWidthMode ? "close_fullscreen" : "open_in_full"
@@ -865,7 +895,6 @@ PluginComponent {
                         onClicked: root.toggleExpandedWidth()
                     }
 
-                    // Закрыть панель
                     HeaderIconButton {
                         iconName: "close"
                         tooltipLabel: I18n.trFor("dankNotes", "Close")
@@ -1149,6 +1178,86 @@ PluginComponent {
 
                 }
 
+                // 3.5 ИНЛАЙН-ПАНЕЛЬ ПОДТВЕРЖДЕНИЯ СОЗДАНИЯ ЗАМЕТКИ ПО ССЫЛКЕ
+                Rectangle {
+                    visible: root.backend.confirmCreateVisible && !root.settingsOpen
+                    Layout.fillWidth: true
+                    height: 36
+                    radius: Theme.cornerRadius
+                    color: Theme.surfaceContainerHigh
+                    border.color: Theme.primary
+                    border.width: 1
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: Theme.spacingS
+                        anchors.rightMargin: Theme.spacingS
+                        spacing: Theme.spacingS
+
+                        DIcon {
+                            name: "note_add"
+                            size: 15
+                            color: Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Note \"%1\" does not exist. Create it?").arg(root.backend.confirmCreateTarget)
+                            font.pixelSize: Theme.fontSizeSmall
+                            color: Theme.surfaceText
+                            elide: Text.ElideMiddle
+                        }
+
+                        Rectangle {
+                            width: 72
+                            height: 24
+                            radius: Theme.cornerRadius * 0.6
+                            color: Theme.primary
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: I18n.trFor("dankNotes", "Create")
+                                font.pixelSize: Theme.fontSizeSmall - 1
+                                font.weight: Font.Medium
+                                color: Theme.onPrimary
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.backend.executeConfirmedCreate()
+                            }
+
+                        }
+
+                        Rectangle {
+                            width: 64
+                            height: 24
+                            radius: Theme.cornerRadius * 0.6
+                            color: Theme.surfaceContainerHighest
+
+                            StyledText {
+                                anchors.centerIn: parent
+                                text: I18n.trFor("dankNotes", "Cancel")
+                                font.pixelSize: Theme.fontSizeSmall - 1
+                                color: Theme.surfaceText
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    root.backend.confirmCreateVisible = false;
+                                    Qt.callLater(card.focusTree);
+                                }
+                            }
+
+                        }
+
+                    }
+
+                }
+
                 // Разделитель
                 Rectangle {
                     Layout.fillWidth: true
@@ -1224,7 +1333,6 @@ PluginComponent {
                             color: Theme.outlineVariant
                             opacity: 0.4
                         }
-                        // Область редактора / заглушка если заметка не выбрана
 
                         Item {
                             Layout.fillWidth: true
@@ -1324,7 +1432,6 @@ PluginComponent {
                     Layout.fillWidth: true
                     spacing: Theme.spacingXS
 
-                    // Обратные ссылки (Backlinks)
                     RowLayout {
                         visible: !root.settingsOpen && root.backend.backlinksModel.length > 0
                         Layout.fillWidth: true
@@ -1387,7 +1494,6 @@ PluginComponent {
 
                     }
 
-                    // Нижняя строка: Кнопка настроек + Статус (двойной клик копирует полный путь) + Раскрывающееся меню команд
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: Theme.spacingS
@@ -1444,7 +1550,6 @@ PluginComponent {
                             }
 
                         }
-                        // Кнопка раскрывающегося меню пользовательских команд
 
                         Rectangle {
                             id: commandsDropdownBtn
@@ -1558,7 +1663,7 @@ PluginComponent {
                 }
 
             }
-            // Всплывающее меню пользовательских команд (поверх контента, вне ColumnLayout)
+            // Всплывающее меню пользовательских команд
 
             Rectangle {
                 id: commandsPopup
@@ -1624,8 +1729,8 @@ PluginComponent {
                 }
 
             }
-
             // Переиспользуемая кнопка шапки с поддержкой локализованных тултипов
+
             component HeaderIconButton: Rectangle {
                 id: hBtn
 

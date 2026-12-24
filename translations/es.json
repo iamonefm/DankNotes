@@ -343,5 +343,32 @@
   },
   "Window & Interface": {
     "Window & Interface": "Ventana e interfaz"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": "Variables: %Y (año), %m (mes), %d (día), %H (hora), %M (min), %S (seg). Las bóvedas anidadas se excluyen automáticamente de los árboles principales."
+  },
+  "Add vault": {
+    "Add vault": "Añadir bóveda"
+  },
+  "Multi-vault display mode": {
+    "Multi-vault display mode": "Modo de visualización de múltiples bóvedas"
+  },
+  "Selector": {
+    "Selector": "Selector"
+  },
+  "Tree": {
+    "Tree": "Árbol"
+  },
+  "Note \"%1\" does not exist. Create it?": {
+    "Note \"%1\" does not exist. Create it?": "La nota «%1» no existe. ¿Crearla?"
+  },
+  "Create": {
+    "Create": "Crear"
+  },
+  "Switch to next vault": {
+    "Switch to next vault": "Cambiar a la siguiente bóveda"
+  },
+  "Pin or unpin note": {
+    "Pin or unpin note": "Fijar o desfijar nota"
   }
 }

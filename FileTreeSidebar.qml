@@ -9,12 +9,30 @@ ColumnLayout {
 
     required property var backend
     property bool treeFlashActive: false
+    property bool vaultMenuOpen: false
+    property int preSearchVaultIndex: -1
+    property string preSearchRelPath: ""
+    property bool isSearchPreviewing: false
     readonly property var focusedTreeItem: (treeView.activeFocus && treeView.currentIndex >= 0 && treeView.currentIndex < backend.visibleTreeModel.length) ? backend.visibleTreeModel[treeView.currentIndex] : null
 
     signal openNoteInEditor(string relPath, bool hideSidebar)
     signal insertLinkRequested(string relPath)
 
+    function capturePreSearchState() {
+        if (preSearchVaultIndex === -1) {
+            preSearchVaultIndex = sidebar.backend.activeVaultIndex;
+            preSearchRelPath = sidebar.backend.currentRelPath;
+        }
+    }
+
+    function resetPreSearchState() {
+        preSearchVaultIndex = -1;
+        preSearchRelPath = "";
+        isSearchPreviewing = false;
+    }
+
     function focusSearch() {
+        capturePreSearchState();
         searchInput.forceActiveFocus();
         searchInput.selectAll();
     }
@@ -38,16 +56,34 @@ ColumnLayout {
         treeView.positionViewAtIndex(idx, ListView.Contain);
     }
 
+    function previewItem(item) {
+        if (!item || (item.nodeType !== "item" && item.nodeType !== "pinned") || item.isDir)
+            return ;
+
+        var inSearch = (searchInput.text !== "" || sidebar.backend.searchQuery !== "");
+        if (inSearch) {
+            capturePreSearchState();
+            isSearchPreviewing = true;
+            sidebar.backend.isNavigatingBack = true;
+            if (item.vaultIndex !== sidebar.backend.activeVaultIndex)
+                sidebar.backend.switchVaultWhileSearching(item.vaultIndex, item.relPath);
+            else if (item.relPath !== sidebar.backend.currentRelPath)
+                sidebar.backend.loadNote(item.relPath);
+            return ;
+        }
+        if (item.vaultIndex !== sidebar.backend.activeVaultIndex)
+            sidebar.backend.switchVaultQuietly(item.vaultIndex, item.relPath);
+        else if (item.relPath !== sidebar.backend.currentRelPath)
+            sidebar.backend.loadNote(item.relPath);
+    }
+
     function selectNextItem() {
         if (treeView.count <= 0)
             return ;
 
         var nextIdx = Math.min(treeView.count - 1, Math.max(0, treeView.currentIndex + 1));
         selectTreeIndex(nextIdx);
-        var item = sidebar.backend.visibleTreeModel[nextIdx];
-        if (item && !item.isDir && item.relPath !== sidebar.backend.currentRelPath)
-            sidebar.backend.loadNote(item.relPath);
-
+        previewItem(sidebar.backend.visibleTreeModel[nextIdx]);
     }
 
     function selectPrevItem() {
@@ -56,10 +92,41 @@ ColumnLayout {
 
         var prevIdx = Math.max(0, treeView.currentIndex - 1);
         selectTreeIndex(prevIdx);
-        var item = sidebar.backend.visibleTreeModel[prevIdx];
-        if (item && !item.isDir && item.relPath !== sidebar.backend.currentRelPath)
-            sidebar.backend.loadNote(item.relPath);
+        previewItem(sidebar.backend.visibleTreeModel[prevIdx]);
+    }
 
+    function clearSearchIfActive() {
+        if (searchInput.text !== "" || sidebar.backend.searchQuery !== "") {
+            searchDebounceTimer.stop();
+            searchInput.text = "";
+            sidebar.backend.searchQuery = "";
+            sidebar.backend.refreshTree();
+        }
+        resetPreSearchState();
+    }
+
+    function cancelSearchAndRestore() {
+        var restoreV = preSearchVaultIndex;
+        var restorePath = preSearchRelPath;
+        var wasPreviewing = isSearchPreviewing;
+        searchDebounceTimer.stop();
+        searchInput.text = "";
+        sidebar.backend.searchQuery = "";
+        resetPreSearchState();
+        if (wasPreviewing && restoreV >= 0) {
+            sidebar.backend.isNavigatingBack = true;
+            if (restoreV !== sidebar.backend.activeVaultIndex) {
+                sidebar.backend.switchVault(restoreV, restorePath);
+            } else if (restorePath !== "" && restorePath !== sidebar.backend.currentRelPath) {
+                sidebar.backend.loadNote(restorePath);
+                sidebar.backend.refreshTree();
+            } else {
+                sidebar.backend.refreshTree();
+            }
+        } else {
+            sidebar.backend.refreshTree();
+        }
+        focusTree();
     }
 
     spacing: Theme.spacingXS
@@ -78,13 +145,177 @@ ColumnLayout {
         interval: 120
         repeat: false
         onTriggered: {
-            if (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) {
-                var item = sidebar.backend.visibleTreeModel[treeView.currentIndex];
-                if (item && !item.isDir && item.relPath !== sidebar.backend.currentRelPath)
-                    sidebar.backend.loadNote(item.relPath);
+            if (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length)
+                sidebar.previewItem(sidebar.backend.visibleTreeModel[treeView.currentIndex]);
+
+        }
+    }
+
+    Timer {
+        id: searchDebounceTimer
+
+        interval: 150
+        repeat: false
+        onTriggered: sidebar.backend.refreshTree()
+    }
+
+    // Пилюля-переключатель хранилища (в режиме Selector при 2+ хранилищах)
+    ColumnLayout {
+        visible: sidebar.backend.vaults.length > 1 && sidebar.backend.vaultDisplayMode === "pill"
+        Layout.fillWidth: true
+        spacing: 2
+
+        Rectangle {
+            Layout.fillWidth: true
+            height: 26
+            radius: Theme.cornerRadius * 0.75
+            color: vaultPillMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
+            border.color: sidebar.vaultMenuOpen ? Theme.primary : Theme.outlineVariant
+            border.width: 1
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: Theme.spacingXS + 2
+                anchors.rightMargin: Theme.spacingXS
+                spacing: 4
+
+                DIcon {
+                    name: "database"
+                    size: 13
+                    color: Theme.primary
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: sidebar.backend.vaultDisplayName(sidebar.backend.activeVaultIndex)
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                    elide: Text.ElideRight
+                }
+
+                DIcon {
+                    name: sidebar.vaultMenuOpen ? "expand_less" : "expand_more"
+                    size: 14
+                    color: Theme.surfaceVariantText
+                }
+
+                Rectangle {
+                    width: 18
+                    height: 18
+                    radius: 4
+                    color: nextVaultMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                    DIcon {
+                        anchors.centerIn: parent
+                        name: "swap_horiz"
+                        size: 13
+                        color: Theme.surfaceVariantText
+                    }
+
+                    MouseArea {
+                        id: nextVaultMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            sidebar.vaultMenuOpen = false;
+                            sidebar.backend.cycleVault();
+                        }
+                    }
+
+                }
 
             }
+
+            MouseArea {
+                id: vaultPillMouse
+
+                anchors.fill: parent
+                anchors.rightMargin: 22
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: sidebar.vaultMenuOpen = !sidebar.vaultMenuOpen
+            }
+
         }
+
+        // Выпадающий список хранилищ под пилюлей
+        Rectangle {
+            visible: sidebar.vaultMenuOpen
+            Layout.fillWidth: true
+            implicitHeight: vaultMenuCol.implicitHeight + 6
+            radius: Theme.cornerRadius * 0.75
+            color: Theme.surfaceContainerHighest
+            border.color: Theme.outlineVariant
+            border.width: 1
+
+            ColumnLayout {
+                id: vaultMenuCol
+
+                anchors.fill: parent
+                anchors.margins: 3
+                spacing: 2
+
+                Repeater {
+                    model: sidebar.backend.vaults
+
+                    Rectangle {
+                        required property var modelData
+                        required property int index
+                        readonly property bool isCurrent: index === sidebar.backend.activeVaultIndex
+
+                        Layout.fillWidth: true
+                        height: 24
+                        radius: 4
+                        color: isCurrent ? Theme.primary : (vItemMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent")
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 6
+                            anchors.rightMargin: 6
+                            spacing: 5
+
+                            DIcon {
+                                name: isCurrent ? "check" : "database"
+                                size: 12
+                                color: isCurrent ? Theme.onPrimary : Theme.secondary
+                            }
+
+                            StyledText {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                text: sidebar.backend.vaultDisplayName(index)
+                                font.pixelSize: Theme.fontSizeSmall - 1
+                                font.weight: isCurrent ? Font.Medium : Font.Normal
+                                color: isCurrent ? Theme.onPrimary : Theme.surfaceText
+                                elide: Text.ElideRight
+                            }
+
+                        }
+
+                        MouseArea {
+                            id: vItemMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                sidebar.vaultMenuOpen = false;
+                                sidebar.backend.switchVault(index, "");
+                            }
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
     }
 
     // Поиск + Свернуть/Развернуть все папки
@@ -115,26 +346,50 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSizeSmall - 1
                 clip: true
                 text: sidebar.backend.searchQuery
+                onActiveFocusChanged: {
+                    if (activeFocus)
+                        sidebar.capturePreSearchState();
+
+                }
                 onTextChanged: {
                     if (sidebar.backend.searchQuery !== text) {
+                        if (text !== "")
+                            sidebar.capturePreSearchState();
+
                         sidebar.backend.searchQuery = text;
-                        sidebar.backend.refreshTree();
+                        searchDebounceTimer.restart();
                     }
+                }
+                Keys.onEscapePressed: function(event) {
+                    sidebar.cancelSearchAndRestore();
+                    event.accepted = true;
                 }
                 Keys.onDownPressed: {
                     treeView.forceActiveFocus();
-                    if (treeView.count > 0 && treeView.currentIndex < 0)
-                        treeView.currentIndex = 0;
+                    if (treeView.count > 0) {
+                        if (treeView.currentIndex < 0)
+                            treeView.currentIndex = 0;
 
+                        sidebar.previewItem(sidebar.backend.visibleTreeModel[treeView.currentIndex]);
+                    }
                 }
                 Keys.onReturnPressed: {
                     if (treeView.count > 0) {
                         treeView.currentIndex = 0;
                         var first = sidebar.backend.visibleTreeModel[0];
-                        if (first && !first.isDir)
-                            sidebar.openNoteInEditor(first.relPath, false);
-                        else
+                        if (first && (first.nodeType === "item" || first.nodeType === "pinned") && !first.isDir) {
+                            sidebar.resetPreSearchState();
+                            if (first.vaultIndex !== sidebar.backend.activeVaultIndex) {
+                                searchDebounceTimer.stop();
+                                searchInput.text = "";
+                                sidebar.backend.switchVault(first.vaultIndex, first.relPath);
+                            } else {
+                                sidebar.clearSearchIfActive();
+                                sidebar.openNoteInEditor(first.relPath, false);
+                            }
+                        } else {
                             treeView.forceActiveFocus();
+                        }
                     }
                 }
 
@@ -169,11 +424,7 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        searchInput.text = "";
-                        sidebar.backend.searchQuery = "";
-                        sidebar.backend.refreshTree();
-                    }
+                    onClicked: sidebar.cancelSearchAndRestore()
                 }
 
             }
@@ -307,7 +558,7 @@ ColumnLayout {
 
     }
 
-    // Дерево файлов и папок
+    // Дерево файлов, папок, закреплённых заметок и корневых хранилищ
     ListView {
         id: treeView
 
@@ -322,7 +573,7 @@ ColumnLayout {
         onCurrentIndexChanged: {
             if (!sidebar.backend.programmaticTreeSync && activeFocus && currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) {
                 var item = sidebar.backend.visibleTreeModel[currentIndex];
-                if (item && !item.isDir)
+                if (item && (item.nodeType === "item" || item.nodeType === "pinned") && !item.isDir)
                     navPreviewTimer.restart();
 
             }
@@ -330,7 +581,25 @@ ColumnLayout {
         Keys.onUpPressed: decrementCurrentIndex()
         Keys.onDownPressed: incrementCurrentIndex()
         Keys.onPressed: function(event) {
+            if (event.key === Qt.Key_Escape && (searchInput.text !== "" || sidebar.backend.searchQuery !== "")) {
+                sidebar.cancelSearchAndRestore();
+                event.accepted = true;
+                return ;
+            }
+            if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_V) {
+                sidebar.backend.cycleVault();
+                event.accepted = true;
+                return ;
+            }
             var item = (currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[currentIndex] : null;
+            if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_P) {
+                if (item && !item.isDir && item.relPath)
+                    sidebar.backend.togglePinNote(item.relPath, item.vaultIndex);
+                else if (sidebar.backend.currentRelPath !== "")
+                    sidebar.backend.togglePinNote(sidebar.backend.currentRelPath, sidebar.backend.activeVaultIndex);
+                event.accepted = true;
+                return ;
+            }
             if (event.key === Qt.Key_J) {
                 incrementCurrentIndex();
                 event.accepted = true;
@@ -338,24 +607,47 @@ ColumnLayout {
                 decrementCurrentIndex();
                 event.accepted = true;
             } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
-                if (item && item.isDir && !sidebar.backend.collapsedDirs[item.relPath]) {
-                    sidebar.backend.toggleDirCollapse(item.relPath);
+                if (item && item.nodeType === "vault_anchor" && item.isVaultExpanded) {
+                    sidebar.backend.toggleVaultAnchor(item.vaultIndex);
+                } else if (item && item.nodeType === "item" && item.isDir && !sidebar.backend.collapsedDirs[item.relPath]) {
+                    sidebar.backend.toggleDirCollapse(item.relPath, item.vaultIndex);
                 } else if (sidebar.backend.selectedDir !== "") {
                     var idx = sidebar.backend.selectedDir.lastIndexOf("/");
                     sidebar.backend.selectedDir = idx > 0 ? sidebar.backend.selectedDir.slice(0, idx) : "";
                 }
                 event.accepted = true;
             } else if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-                if (item && item.isDir && sidebar.backend.collapsedDirs[item.relPath])
-                    sidebar.backend.toggleDirCollapse(item.relPath);
+                if (item && item.nodeType === "vault_anchor") {
+                    if (!item.isVaultExpanded)
+                        sidebar.backend.toggleVaultAnchor(item.vaultIndex);
 
+                    sidebar.backend.switchVault(item.vaultIndex, "");
+                } else if (item && item.nodeType === "item" && item.isDir && sidebar.backend.collapsedDirs[item.relPath]) {
+                    sidebar.backend.toggleDirCollapse(item.relPath, item.vaultIndex);
+                }
                 event.accepted = true;
             } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 if (item) {
-                    if (item.isDir) {
+                    if (item.nodeType === "vault_anchor") {
+                        if (!item.isVaultExpanded)
+                            sidebar.backend.toggleVaultAnchor(item.vaultIndex);
+
+                        sidebar.backend.switchVault(item.vaultIndex, "");
+                    } else if (item.vaultIndex !== sidebar.backend.activeVaultIndex) {
+                        sidebar.resetPreSearchState();
+                        searchDebounceTimer.stop();
+                        searchInput.text = "";
+                        if (item.isDir) {
+                            sidebar.backend.switchVault(item.vaultIndex, "");
+                            sidebar.backend.selectedDir = item.relPath;
+                        } else {
+                            sidebar.backend.switchVault(item.vaultIndex, item.relPath);
+                        }
+                    } else if (item.isDir) {
                         sidebar.backend.selectedDir = (sidebar.backend.selectedDir === item.relPath) ? "" : item.relPath;
-                        sidebar.backend.toggleDirCollapse(item.relPath);
+                        sidebar.backend.toggleDirCollapse(item.relPath, item.vaultIndex);
                     } else {
+                        sidebar.clearSearchIfActive();
                         sidebar.openNoteInEditor(item.relPath, !!(event.modifiers & Qt.ShiftModifier));
                     }
                 }
@@ -379,24 +671,35 @@ ColumnLayout {
         delegate: Rectangle {
             required property var modelData
             required property int index
-            readonly property bool isNoteSelected: !modelData.isDir && modelData.relPath === sidebar.backend.currentRelPath
-            readonly property bool isDirSelected: modelData.isDir && modelData.relPath === sidebar.backend.selectedDir
-            readonly property bool isDirCollapsed: modelData.isDir && !!sidebar.backend.collapsedDirs[modelData.relPath]
-            readonly property bool isNorgFile: !modelData.isDir && modelData.relPath.toLowerCase().endsWith(".norg")
+            readonly property bool isVaultAnchor: modelData.nodeType === "vault_anchor"
+            readonly property bool isPinnedHeader: modelData.nodeType === "pinned"
+            readonly property bool isActiveVaultRoot: isVaultAnchor && modelData.vaultIndex === sidebar.backend.activeVaultIndex
+            readonly property bool isInActiveVault: modelData.vaultIndex === sidebar.backend.activeVaultIndex
+            readonly property bool isNoteSelected: !isVaultAnchor && isInActiveVault && !modelData.isDir && modelData.relPath === sidebar.backend.currentRelPath
+            readonly property bool isDirSelected: !isVaultAnchor && isInActiveVault && modelData.isDir && modelData.relPath === sidebar.backend.selectedDir
+            readonly property bool isDirCollapsed: !isVaultAnchor && modelData.isDir && !!(sidebar.backend.vaultCollapsedDirs[String(modelData.vaultIndex)] || ({
+            }))[modelData.relPath]
+            readonly property bool isNorgFile: !isVaultAnchor && !modelData.isDir && modelData.relPath.toLowerCase().endsWith(".norg")
+            readonly property bool isItemPinned: !isVaultAnchor && !modelData.isDir && (!!modelData.isPinned || isPinnedHeader)
             readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
+            readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + 8) : 26
 
             width: ListView.view.width
-            height: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + 8) : 26
+            height: baseRowHeight + (modelData.hasDividerAfter ? 6 : 0)
             radius: Theme.cornerRadius * 0.75
-            color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : (nodeMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"))
+            color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected || isActiveVaultRoot) ? Theme.surfaceContainerHighest : (nodeMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"))
 
             RowLayout {
-                anchors.fill: parent
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: baseRowHeight
                 anchors.leftMargin: 4 + (modelData.depth * 12)
                 anchors.rightMargin: Theme.spacingXS
                 spacing: 3
 
                 Item {
+                    visible: !isPinnedHeader
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
                     Layout.topMargin: sidebar.backend.wrapTreeNames ? 3 : 0
                     width: 14
@@ -405,7 +708,7 @@ ColumnLayout {
                     DIcon {
                         visible: modelData.isDir
                         anchors.centerIn: parent
-                        name: isDirCollapsed ? "chevron_right" : "expand_more"
+                        name: isVaultAnchor ? (modelData.isVaultExpanded ? "expand_more" : "chevron_right") : (isDirCollapsed ? "chevron_right" : "expand_more")
                         size: 13
                         color: isFlashing ? Theme.onPrimary : Theme.surfaceVariantText
                     }
@@ -414,7 +717,12 @@ ColumnLayout {
                         visible: modelData.isDir
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: sidebar.backend.toggleDirCollapse(modelData.relPath)
+                        onClicked: {
+                            if (isVaultAnchor)
+                                sidebar.backend.toggleVaultAnchor(modelData.vaultIndex);
+                            else
+                                sidebar.backend.toggleDirCollapse(modelData.relPath, modelData.vaultIndex);
+                        }
                     }
 
                 }
@@ -422,9 +730,10 @@ ColumnLayout {
                 DIcon {
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
                     Layout.topMargin: sidebar.backend.wrapTreeNames ? 6 : 0
-                    name: modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : "article"
+                    Layout.leftMargin: isPinnedHeader ? 4 : 0
+                    name: isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article"))
                     size: 13
-                    color: isFlashing ? Theme.onPrimary : (modelData.isDir ? Theme.primary : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText)))
+                    color: isFlashing ? Theme.onPrimary : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? "#e0af68" : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText)))))
                 }
 
                 StyledText {
@@ -435,13 +744,76 @@ ColumnLayout {
                     Layout.alignment: Qt.AlignVCenter
                     text: modelData.name
                     font.pixelSize: Theme.fontSizeSmall - 1
-                    font.weight: modelData.isDir ? Font.Medium : Font.Normal
-                    color: isFlashing ? Theme.onPrimary : ((isNoteSelected || isDirSelected) ? Theme.surfaceText : Theme.surfaceVariantText)
-                    wrapMode: sidebar.backend.wrapTreeNames ? Text.WordWrap : Text.NoWrap
+                    font.weight: (modelData.isDir || isVaultAnchor || isPinnedHeader) ? Font.Medium : Font.Normal
+                    color: isFlashing ? Theme.onPrimary : ((isNoteSelected || isDirSelected || isActiveVaultRoot) ? Theme.surfaceText : Theme.surfaceVariantText)
+                    wrapMode: sidebar.backend.wrapTreeNames ? Text.Wrap : Text.NoWrap
                     maximumLineCount: sidebar.backend.wrapTreeNames ? 4 : 1
                     elide: sidebar.backend.wrapTreeNames ? Text.ElideNone : Text.ElideRight
                 }
+                // Бейдж хранилища (в результатах глобального поиска или для избранного в мульти-дереве)
 
+                Rectangle {
+                    visible: !!modelData.vaultBadge && modelData.vaultBadge !== ""
+                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 5 : 0
+                    height: 16
+                    width: Math.min(64, badgeTxt.implicitWidth + 8)
+                    radius: 4
+                    color: isFlashing ? Qt.rgba(0, 0, 0, 0.2) : Theme.surfaceContainerHighest
+
+                    StyledText {
+                        id: badgeTxt
+
+                        anchors.centerIn: parent
+                        width: parent.width - 6
+                        horizontalAlignment: Text.AlignHCenter
+                        text: modelData.vaultBadge || ""
+                        font.pixelSize: Theme.fontSizeSmall - 3
+                        color: isFlashing ? Theme.onPrimary : Theme.secondary
+                        elide: Text.ElideRight
+                    }
+
+                }
+                // Кнопка закрепления / открепления заметки при наведении
+
+                Rectangle {
+                    visible: !isVaultAnchor && !modelData.isDir && (nodeMouse.containsMouse || pinBtnMouse.containsMouse)
+                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
+                    width: 18
+                    height: 18
+                    radius: 4
+                    color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                    DIcon {
+                        anchors.centerIn: parent
+                        name: isItemPinned ? "close" : "star"
+                        size: 12
+                        color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : "#e0af68")
+                    }
+
+                    MouseArea {
+                        id: pinBtnMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
+                    }
+
+                }
+
+            }
+
+            Rectangle {
+                visible: !!modelData.hasDividerAfter
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 2
+                height: 1
+                color: Theme.outlineVariant
+                opacity: 0.45
             }
 
             MouseArea {
@@ -449,9 +821,14 @@ ColumnLayout {
 
                 anchors.fill: parent
                 anchors.leftMargin: modelData.isDir ? 18 : 0
+                anchors.rightMargin: (!isVaultAnchor && !modelData.isDir) ? 20 : 0
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: function(mouse) {
+                    if (isVaultAnchor) {
+                        sidebar.backend.switchVault(modelData.vaultIndex, "");
+                        return ;
+                    }
                     if (!modelData.isDir && (mouse.modifiers & Qt.ControlModifier)) {
                         sidebar.insertLinkRequested(modelData.relPath);
                         return ;
@@ -460,19 +837,39 @@ ColumnLayout {
                     treeView.currentIndex = index;
                     sidebar.backend.programmaticTreeSync = false;
                     treeView.forceActiveFocus();
-                    if (modelData.isDir)
+                    if (modelData.vaultIndex !== sidebar.backend.activeVaultIndex) {
+                        sidebar.resetPreSearchState();
+                        searchDebounceTimer.stop();
+                        searchInput.text = "";
+                        if (modelData.isDir) {
+                            sidebar.backend.switchVault(modelData.vaultIndex, "");
+                            sidebar.backend.selectedDir = modelData.relPath;
+                        } else {
+                            sidebar.backend.switchVault(modelData.vaultIndex, modelData.relPath);
+                        }
+                        return ;
+                    }
+                    if (modelData.isDir) {
                         sidebar.backend.selectedDir = (sidebar.backend.selectedDir === modelData.relPath) ? "" : modelData.relPath;
-                    else
+                    } else {
+                        sidebar.clearSearchIfActive();
                         sidebar.backend.loadNote(modelData.relPath);
+                    }
                 }
                 onDoubleClicked: function(mouse) {
                     if (mouse.modifiers & Qt.ControlModifier)
                         return ;
 
-                    if (modelData.isDir)
-                        sidebar.backend.toggleDirCollapse(modelData.relPath);
-                    else
+                    if (isVaultAnchor) {
+                        sidebar.backend.toggleVaultAnchor(modelData.vaultIndex);
+                        return ;
+                    }
+                    if (modelData.isDir) {
+                        sidebar.backend.toggleDirCollapse(modelData.relPath, modelData.vaultIndex);
+                    } else {
+                        sidebar.clearSearchIfActive();
                         sidebar.openNoteInEditor(modelData.relPath, true);
+                    }
                 }
             }
 

@@ -343,5 +343,32 @@
   },
   "Window & Interface": {
     "Window & Interface": "Fenster & Oberfläche"
+  },
+  "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": {
+    "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.": "Platzhalter: %Y (Jahr), %m (Monat), %d (Tag), %H (Std.), %M (Min.), %S (Sek.). Verschachtelte Vaults werden automatisch aus übergeordneten Bäumen ausgeschlossen."
+  },
+  "Add vault": {
+    "Add vault": "Vault hinzufügen"
+  },
+  "Multi-vault display mode": {
+    "Multi-vault display mode": "Anzeigemodus für mehrere Vaults"
+  },
+  "Selector": {
+    "Selector": "Auswahl"
+  },
+  "Tree": {
+    "Tree": "Baum"
+  },
+  "Note \"%1\" does not exist. Create it?": {
+    "Note \"%1\" does not exist. Create it?": "Notiz „%1“ existiert nicht. Erstellen?"
+  },
+  "Create": {
+    "Create": "Erstellen"
+  },
+  "Switch to next vault": {
+    "Switch to next vault": "Zum nächsten Vault wechseln"
+  },
+  "Pin or unpin note": {
+    "Pin or unpin note": "Notiz anheften oder lösen"
   }
 }
