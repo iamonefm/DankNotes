@@ -54,6 +54,7 @@ Item {
     property int contextSelStart: 0
     property int contextSelEnd: 0
     property string contextHoveredLink: ""
+    property real contextClickY: 0
 
     signal previewToggleRequested()
     signal editModeRequested()
@@ -247,10 +248,9 @@ Item {
         contextHoveredLink = hoveredLink || "";
         contextFormatExpanded = false;
         var pt = activeEdit.mapToItem(editorRoot, mouseX, mouseY);
-        var menuW = 236;
-        var approxH = isPreview ? 180 : 280;
+        var menuW = 248;
         contextMenuX = Math.max(8, Math.min(pt.x, editorRoot.width - menuW - 8));
-        contextMenuY = Math.max(8, Math.min(pt.y, editorRoot.height - approxH - 8));
+        contextClickY = pt.y;
         contextMenuVisible = true;
     }
 
@@ -1309,568 +1309,588 @@ Item {
     Rectangle {
         id: textContextMenu
 
+        readonly property real maxMenuHeight: Math.max(120, editorRoot.height - 16)
+        readonly property real desiredHeight: ctxCol.implicitHeight + 12
+
         visible: editorRoot.contextMenuVisible
-        z: 25
+        z: 30
         x: editorRoot.contextMenuX
-        y: editorRoot.contextMenuY
-        width: 236
-        height: ctxCol.implicitHeight + 12
+        y: Math.max(8, Math.min(editorRoot.contextClickY, editorRoot.height - height - 8))
+        width: 248
+        height: Math.min(maxMenuHeight, desiredHeight)
         radius: Theme.cornerRadius
-        color: Theme.surfaceContainerHighest
+        color: "#181926"
         border.color: Theme.primary
-        border.width: 1
+        border.width: 1.5
+        clip: true
 
-        Column {
-            id: ctxCol
+        // Непрозрачная подложка внутри рамки (anchors.margins: 1.5 не перекрывает border!)
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 1.5
+            radius: Math.max(0, parent.radius - 1.5)
+            color: Theme.surfaceContainer
+            opacity: 0.96
+        }
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: parent.top
+        Flickable {
+            anchors.fill: parent
             anchors.margins: 6
-            spacing: 2
-
-            Rectangle {
-                visible: editorRoot.contextHoveredLink !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxOpenLinkMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "open_in_new"
-                        size: 14
-                        color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Open link")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxOpenLinkMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var lnk = editorRoot.contextHoveredLink;
-                        editorRoot.closeTextContextMenu();
-                        if (lnk.startsWith("wiki://"))
-                            editorRoot.backend.openOrCreateWiki(decodeURIComponent(lnk.slice(7)), false, false);
-                        else
-                            Qt.openUrlExternally(lnk);
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxCutMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "content_cut"
-                        size: 14
-                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Cut")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        text: "Ctrl+X"
-                        font.pixelSize: Theme.fontSizeSmall - 2
-                        color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxCutMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        editorArea.cut();
-                        editorRoot.closeTextContextMenu();
-                        editorArea.forceActiveFocus();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxCopyMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "content_copy"
-                        size: 14
-                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Copy")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        text: "Ctrl+C"
-                        font.pixelSize: Theme.fontSizeSmall - 2
-                        color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxCopyMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (editorRoot.previewMode)
-                            previewText.copy();
-                        else
-                            editorArea.copy();
-                        editorRoot.closeTextContextMenu();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: !editorRoot.previewMode
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxPasteMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "content_paste"
-                        size: 14
-                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Paste")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        text: "Ctrl+V"
-                        font.pixelSize: Theme.fontSizeSmall - 2
-                        color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxPasteMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        editorArea.paste();
-                        editorRoot.closeTextContextMenu();
-                        editorArea.forceActiveFocus();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: !editorRoot.previewMode
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxDateMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "event"
-                        size: 14
-                        color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Insert date and time")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxDateMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm");
-                        var pos = editorArea.cursorPosition;
-                        editorArea.insert(pos, stamp);
-                        editorArea.cursorPosition = pos + stamp.length;
-                        editorRoot.closeTextContextMenu();
-                        editorArea.forceActiveFocus();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxSelAllMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "select_all"
-                        size: 14
-                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Select all")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                    StyledText {
-                        text: "Ctrl+A"
-                        font.pixelSize: Theme.fontSizeSmall - 2
-                        color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxSelAllMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        if (editorRoot.previewMode) {
-                            previewText.selectAll();
-                            previewText.forceActiveFocus();
-                        } else {
-                            editorArea.selectAll();
-                            editorArea.forceActiveFocus();
-                        }
-                        editorRoot.closeTextContextMenu();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 1
-                color: Theme.outlineVariant
-                opacity: 0.4
-            }
-
-            Rectangle {
-                visible: editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxFindNoteMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "find_in_page"
-                        size: 14
-                        color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Find in note")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxFindNoteMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var q = editorRoot.contextSelectedText.split("\n")[0];
-                        editorRoot.closeTextContextMenu();
-                        editorRoot.findQuery = q;
-                        editorRoot.openFindBar();
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxFindVaultMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "search"
-                        size: 14
-                        color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Search in vault")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxFindVaultMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var q = editorRoot.contextSelectedText.split("\n")[0].trim();
-                        editorRoot.closeTextContextMenu();
-                        editorRoot.searchInVaultRequested(q);
-                    }
-                }
-
-            }
-
-            Rectangle {
-                visible: editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxExtractMouse.containsMouse ? Theme.primary : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "note_add"
-                        size: 14
-                        color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Extract to new note")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxExtractMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: editorRoot.extractSelectionToNewNote()
-                }
-
-            }
-
-            Rectangle {
-                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
-                width: parent.width
-                height: 28
-                radius: Theme.cornerRadius * 0.6
-                color: ctxFmtHeaderMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
-
-                    DIcon {
-                        name: "format_bold"
-                        size: 14
-                        color: Theme.primary
-                    }
-
-                    StyledText {
-                        Layout.fillWidth: true
-                        text: I18n.trFor("dankNotes", "Formatting")
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        font.weight: Font.Medium
-                        color: Theme.surfaceText
-                    }
-
-                    DIcon {
-                        name: editorRoot.contextFormatExpanded ? "expand_less" : "expand_more"
-                        size: 14
-                        color: Theme.surfaceVariantText
-                    }
-
-                }
-
-                MouseArea {
-                    id: ctxFmtHeaderMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: editorRoot.contextFormatExpanded = !editorRoot.contextFormatExpanded
-                }
-
-            }
+            clip: true
+            contentWidth: width
+            contentHeight: ctxCol.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
 
             Column {
-                visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== "" && editorRoot.contextFormatExpanded
+                id: ctxCol
+
                 width: parent.width
                 spacing: 2
 
-                Repeater {
-                    model: [{
-                        "kind": "bold",
-                        "icon": "format_bold",
-                        "label": I18n.trFor("dankNotes", "Bold")
-                    }, {
-                        "kind": "italic",
-                        "icon": "format_italic",
-                        "label": I18n.trFor("dankNotes", "Italic")
-                    }, {
-                        "kind": "code",
-                        "icon": "code",
-                        "label": I18n.trFor("dankNotes", "Monospace code")
-                    }, {
-                        "kind": "quote",
-                        "icon": "format_quote",
-                        "label": I18n.trFor("dankNotes", "Quote")
-                    }, {
-                        "kind": "task",
-                        "icon": "check_box",
-                        "label": I18n.trFor("dankNotes", "Task list")
-                    }, {
-                        "kind": "wikilink",
-                        "icon": "link",
-                        "label": I18n.trFor("dankNotes", "Format as [[link]]")
-                    }]
+                Rectangle {
+                    visible: editorRoot.contextHoveredLink !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxOpenLinkMouse.containsMouse ? Theme.primary : "transparent"
 
-                    Rectangle {
-                        required property var modelData
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
 
-                        width: parent.width
-                        height: 26
-                        radius: Theme.cornerRadius * 0.6
-                        color: fmtItemMouse.containsMouse ? Theme.primary : "transparent"
-
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 20
-                            anchors.rightMargin: 8
-                            spacing: 8
-
-                            DIcon {
-                                name: modelData.icon
-                                size: 13
-                                color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
-                            }
-
-                            StyledText {
-                                Layout.fillWidth: true
-                                text: modelData.label
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
-                            }
-
+                        DIcon {
+                            name: "open_in_new"
+                            size: 14
+                            color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.primary
                         }
 
-                        MouseArea {
-                            id: fmtItemMouse
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Open link")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxOpenLinkMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
 
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: editorRoot.applyContextFormat(modelData.kind)
+                    }
+
+                    MouseArea {
+                        id: ctxOpenLinkMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var lnk = editorRoot.contextHoveredLink;
+                            editorRoot.closeTextContextMenu();
+                            if (lnk.startsWith("wiki://"))
+                                editorRoot.backend.openOrCreateWiki(decodeURIComponent(lnk.slice(7)), false, false);
+                            else
+                                Qt.openUrlExternally(lnk);
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxCutMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "content_cut"
+                            size: 14
+                            color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Cut")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            text: "Ctrl+X"
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: ctxCutMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxCutMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            editorArea.cut();
+                            editorRoot.closeTextContextMenu();
+                            editorArea.forceActiveFocus();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxCopyMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "content_copy"
+                            size: 14
+                            color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Copy")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            text: "Ctrl+C"
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: ctxCopyMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxCopyMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (editorRoot.previewMode)
+                                previewText.copy();
+                            else
+                                editorArea.copy();
+                            editorRoot.closeTextContextMenu();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: !editorRoot.previewMode
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxPasteMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "content_paste"
+                            size: 14
+                            color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Paste")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            text: "Ctrl+V"
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: ctxPasteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxPasteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            editorArea.paste();
+                            editorRoot.closeTextContextMenu();
+                            editorArea.forceActiveFocus();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: !editorRoot.previewMode
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxDateMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "event"
+                            size: 14
+                            color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Insert date and time")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxDateMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxDateMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var stamp = Qt.formatDateTime(new Date(), "yyyy-MM-dd HH:mm");
+                            var pos = editorArea.cursorPosition;
+                            editorArea.insert(pos, stamp);
+                            editorArea.cursorPosition = pos + stamp.length;
+                            editorRoot.closeTextContextMenu();
+                            editorArea.forceActiveFocus();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxSelAllMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "select_all"
+                            size: 14
+                            color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Select all")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        StyledText {
+                            text: "Ctrl+A"
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: ctxSelAllMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxSelAllMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (editorRoot.previewMode) {
+                                previewText.selectAll();
+                                previewText.forceActiveFocus();
+                            } else {
+                                editorArea.selectAll();
+                                editorArea.forceActiveFocus();
+                            }
+                            editorRoot.closeTextContextMenu();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 1
+                    color: Theme.outlineVariant
+                    opacity: 0.5
+                }
+
+                Rectangle {
+                    visible: editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxFindNoteMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "find_in_page"
+                            size: 14
+                            color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Find in note")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxFindNoteMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxFindNoteMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var q = editorRoot.contextSelectedText.split("\n")[0];
+                            editorRoot.closeTextContextMenu();
+                            editorRoot.findQuery = q;
+                            editorRoot.openFindBar();
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxFindVaultMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "search"
+                            size: 14
+                            color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Search in vault")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxFindVaultMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxFindVaultMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            var q = editorRoot.contextSelectedText.split("\n")[0].trim();
+                            editorRoot.closeTextContextMenu();
+                            editorRoot.searchInVaultRequested(q);
+                        }
+                    }
+
+                }
+
+                Rectangle {
+                    visible: editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxExtractMouse.containsMouse ? Theme.primary : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "note_add"
+                            size: 14
+                            color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Extract to new note")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: ctxExtractMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxExtractMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: editorRoot.extractSelectionToNewNote()
+                    }
+
+                }
+
+                Rectangle {
+                    visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== ""
+                    width: parent.width
+                    height: 28
+                    radius: Theme.cornerRadius * 0.6
+                    color: ctxFmtHeaderMouse.containsMouse ? Theme.primary : Theme.surfaceContainerHigh
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        DIcon {
+                            name: "format_bold"
+                            size: 14
+                            color: ctxFmtHeaderMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            text: I18n.trFor("dankNotes", "Formatting")
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            font.weight: Font.Medium
+                            color: ctxFmtHeaderMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                        }
+
+                        DIcon {
+                            name: editorRoot.contextFormatExpanded ? "expand_less" : "expand_more"
+                            size: 14
+                            color: ctxFmtHeaderMouse.containsMouse ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                    }
+
+                    MouseArea {
+                        id: ctxFmtHeaderMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: editorRoot.contextFormatExpanded = !editorRoot.contextFormatExpanded
+                    }
+
+                }
+
+                Column {
+                    visible: !editorRoot.previewMode && editorRoot.contextSelectedText !== "" && editorRoot.contextFormatExpanded
+                    width: parent.width
+                    spacing: 2
+
+                    Repeater {
+                        model: [{
+                            "kind": "bold",
+                            "icon": "format_bold",
+                            "label": I18n.trFor("dankNotes", "Bold")
+                        }, {
+                            "kind": "italic",
+                            "icon": "format_italic",
+                            "label": I18n.trFor("dankNotes", "Italic")
+                        }, {
+                            "kind": "code",
+                            "icon": "code",
+                            "label": I18n.trFor("dankNotes", "Monospace code")
+                        }, {
+                            "kind": "quote",
+                            "icon": "format_quote",
+                            "label": I18n.trFor("dankNotes", "Quote")
+                        }, {
+                            "kind": "task",
+                            "icon": "check_box",
+                            "label": I18n.trFor("dankNotes", "Task list")
+                        }, {
+                            "kind": "wikilink",
+                            "icon": "link",
+                            "label": I18n.trFor("dankNotes", "Format as [[link]]")
+                        }]
+
+                        Rectangle {
+                            required property var modelData
+
+                            width: parent.width
+                            height: 27
+                            radius: Theme.cornerRadius * 0.6
+                            color: fmtItemMouse.containsMouse ? Theme.primary : "transparent"
+
+                            RowLayout {
+                                anchors.fill: parent
+                                anchors.leftMargin: 18
+                                anchors.rightMargin: 8
+                                spacing: 8
+
+                                DIcon {
+                                    name: modelData.icon
+                                    size: 13
+                                    color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.primary
+                                }
+
+                                StyledText {
+                                    Layout.fillWidth: true
+                                    text: modelData.label
+                                    font.pixelSize: Theme.fontSizeSmall - 1
+                                    color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
+                                }
+
+                            }
+
+                            MouseArea {
+                                id: fmtItemMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: editorRoot.applyContextFormat(modelData.kind)
+                            }
+
                         }
 
                     }
