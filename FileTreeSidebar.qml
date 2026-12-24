@@ -698,6 +698,7 @@ ColumnLayout {
                 anchors.rightMargin: Theme.spacingXS
                 spacing: 3
 
+                // Левый слот: стрелка раскрытия (для папок/хранилищ) или звезда/крестик закрепления (для заметок при наведении)
                 Item {
                     visible: !isPinnedHeader
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
@@ -711,6 +712,32 @@ ColumnLayout {
                         name: isVaultAnchor ? (modelData.isVaultExpanded ? "expand_more" : "chevron_right") : (isDirCollapsed ? "chevron_right" : "expand_more")
                         size: 13
                         color: isFlashing ? Theme.onPrimary : Theme.surfaceVariantText
+                    }
+
+                    Rectangle {
+                        visible: !isVaultAnchor && !modelData.isDir && (nodeMouse.containsMouse || pinBtnMouse.containsMouse)
+                        anchors.centerIn: parent
+                        width: 16
+                        height: 16
+                        radius: 4
+                        color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                        DIcon {
+                            anchors.centerIn: parent
+                            name: isItemPinned ? "close" : "star"
+                            size: 12
+                            color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : "#e0af68")
+                        }
+
+                        MouseArea {
+                            id: pinBtnMouse
+
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
+                        }
+
                     }
 
                     MouseArea {
@@ -727,13 +754,31 @@ ColumnLayout {
 
                 }
 
-                DIcon {
+                // Иконка узла (для закреплённых в шапке при наведении превращается в кнопку открепления)
+                Item {
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
-                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 6 : 0
-                    Layout.leftMargin: isPinnedHeader ? 4 : 0
-                    name: isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article"))
-                    size: 13
-                    color: isFlashing ? Theme.onPrimary : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? "#e0af68" : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText)))))
+                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
+                    Layout.leftMargin: isPinnedHeader ? 3 : 0
+                    width: 16
+                    height: 18
+
+                    DIcon {
+                        anchors.centerIn: parent
+                        name: isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? "close" : (isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article")))
+                        size: 13
+                        color: isFlashing ? Theme.onPrimary : (isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? "#e0af68" : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText))))))
+                    }
+
+                    MouseArea {
+                        id: headerUnpinMouse
+
+                        visible: isPinnedHeader
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
+                    }
+
                 }
 
                 StyledText {
@@ -774,34 +819,6 @@ ColumnLayout {
                     }
 
                 }
-                // Кнопка закрепления / открепления заметки при наведении
-
-                Rectangle {
-                    visible: !isVaultAnchor && !modelData.isDir && (nodeMouse.containsMouse || pinBtnMouse.containsMouse)
-                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
-                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
-                    width: 18
-                    height: 18
-                    radius: 4
-                    color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
-
-                    DIcon {
-                        anchors.centerIn: parent
-                        name: isItemPinned ? "close" : "star"
-                        size: 12
-                        color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : "#e0af68")
-                    }
-
-                    MouseArea {
-                        id: pinBtnMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
-                    }
-
-                }
 
             }
 
@@ -820,8 +837,8 @@ ColumnLayout {
                 id: nodeMouse
 
                 anchors.fill: parent
-                anchors.leftMargin: modelData.isDir ? 18 : 0
-                anchors.rightMargin: (!isVaultAnchor && !modelData.isDir) ? 20 : 0
+                anchors.leftMargin: isPinnedHeader ? 22 : (18 + (modelData.depth * 12))
+                anchors.rightMargin: 0
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: function(mouse) {
