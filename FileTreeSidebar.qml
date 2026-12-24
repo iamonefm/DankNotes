@@ -499,6 +499,10 @@ ColumnLayout {
                 onAccepted: {
                     var val = text.trim();
                     if (val !== "") {
+                        var cur = (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[treeView.currentIndex] : null;
+                        if (cur && cur.vaultIndex !== undefined && cur.vaultIndex !== sidebar.backend.activeVaultIndex)
+                            sidebar.backend.switchVault(cur.vaultIndex, "");
+
                         if (val.endsWith("/"))
                             sidebar.backend.createFolder(val.slice(0, -1));
                         else

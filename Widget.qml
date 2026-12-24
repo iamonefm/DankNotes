@@ -80,7 +80,17 @@ PluginComponent {
         }
     }
 
+    function syncActiveVaultToTreeCursor() {
+        if (panelLoader.item && panelLoader.item.cardItem) {
+            var focusedItem = panelLoader.item.cardItem.currentFocusedTreeItem();
+            if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
+                root.backend.switchVault(focusedItem.vaultIndex, "");
+
+        }
+    }
+
     function triggerQuickNote() {
+        syncActiveVaultToTreeCursor();
         settingsOpen = false;
         root.previewMode = false;
         root.backend.updateSetting("lastPreviewMode", false);
@@ -437,6 +447,10 @@ PluginComponent {
 
             }
 
+            function currentFocusedTreeItem() {
+                return sidebarItem ? sidebarItem.focusedTreeItem : null;
+            }
+
             function stepTreeNext() {
                 if (sidebarItem && root.sidebarVisible)
                     sidebarItem.selectNextItem();
@@ -646,6 +660,7 @@ PluginComponent {
                 sequence: "Ctrl+N"
                 context: Qt.WindowShortcut
                 onActivated: {
+                    root.syncActiveVaultToTreeCursor();
                     root.settingsOpen = false;
                     root.sidebarVisible = true;
                     Qt.callLater(function() {
