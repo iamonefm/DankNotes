@@ -18,6 +18,8 @@ Item {
     property string searchQuery: ""
     property bool initialTreeApplied: false
     property bool programmaticTreeSync: false
+    property int currentTreeIndex: -1
+    property var pinnedAnchorTarget: null
     property string selectedDir: ""
     property int scanningVaultIndex: 0
     property bool isGlobalSearchScan: false
@@ -272,6 +274,19 @@ Item {
         }
         Qt.callLater(function() {
             var list = visibleTreeModel;
+            var anchor = treeEngine.pinnedAnchorTarget;
+            // 1. Если навигация идёт по блоку закреплённых заметок — держим курсор строго в нём
+            if (anchor && anchor.vaultIndex === vIdx && anchor.relPath === relPath) {
+                for (var p = 0; p < list.length; p++) {
+                    if (list[p].nodeType === "pinned" && list[p].vaultIndex === vIdx && list[p].relPath === relPath) {
+                        programmaticTreeSync = true;
+                        treeSynced(p);
+                        programmaticTreeSync = false;
+                        return ;
+                    }
+                }
+            }
+            // 2. Во всех остальных случаях синхронизируем только с основным деревом (nodeType === "item")
             for (var j = 0; j < list.length; j++) {
                 if (list[j].nodeType === "item" && list[j].vaultIndex === vIdx && !list[j].isDir && list[j].relPath === relPath) {
                     programmaticTreeSync = true;

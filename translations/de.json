@@ -370,5 +370,8 @@
   },
   "Pin or unpin note": {
     "Pin or unpin note": "Notiz anheften oder lösen"
+  },
+  "Jump to pinned notes (in tree)": {
+    "Jump to pinned notes (in tree)": "Zu angehefteten Notizen springen (im Baum)"
   }
 }

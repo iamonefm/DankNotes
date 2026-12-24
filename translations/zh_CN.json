@@ -370,5 +370,8 @@
   },
   "Pin or unpin note": {
     "Pin or unpin note": "置顶或取消置顶笔记"
+  },
+  "Jump to pinned notes (in tree)": {
+    "Jump to pinned notes (in tree)": "跳转到置顶笔记（文件树中）"
   }
 }

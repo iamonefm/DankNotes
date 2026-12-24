@@ -42,6 +42,17 @@ ColumnLayout {
         newNoteInput.forceActiveFocus();
     }
 
+    function focusPinnedArea() {
+        if (treeView.count <= 0)
+            return ;
+
+        treeView.currentIndex = 0;
+        treeView.positionViewAtBeginning();
+        treeView.forceActiveFocus();
+        sidebar.treeFlashActive = true;
+        treeFlashTimer.restart();
+    }
+
     function focusTree() {
         if (treeView.count > 0 && treeView.currentIndex < 0)
             treeView.currentIndex = 0;
@@ -71,6 +82,13 @@ ColumnLayout {
                 sidebar.backend.loadNote(item.relPath);
             return ;
         }
+        if (item.nodeType === "pinned")
+            sidebar.backend.pinnedAnchorTarget = {
+            "vaultIndex": item.vaultIndex,
+            "relPath": item.relPath
+        };
+        else
+            sidebar.backend.pinnedAnchorTarget = null;
         if (item.vaultIndex !== sidebar.backend.activeVaultIndex)
             sidebar.backend.switchVaultQuietly(item.vaultIndex, item.relPath);
         else if (item.relPath !== sidebar.backend.currentRelPath)
@@ -571,6 +589,7 @@ ColumnLayout {
         model: sidebar.backend.visibleTreeModel
         highlightFollowsCurrentItem: true
         onCurrentIndexChanged: {
+            sidebar.backend.currentTreeIndex = currentIndex;
             if (!sidebar.backend.programmaticTreeSync && activeFocus && currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) {
                 var item = sidebar.backend.visibleTreeModel[currentIndex];
                 if (item && (item.nodeType === "item" || item.nodeType === "pinned") && !item.isDir)
@@ -578,7 +597,14 @@ ColumnLayout {
 
             }
         }
-        Keys.onUpPressed: decrementCurrentIndex()
+        Keys.onUpPressed: function(event) {
+            if (event.modifiers & Qt.AltModifier) {
+                sidebar.focusPinnedArea();
+                event.accepted = true;
+            } else {
+                decrementCurrentIndex();
+            }
+        }
         Keys.onDownPressed: incrementCurrentIndex()
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape && (searchInput.text !== "" || sidebar.backend.searchQuery !== "")) {
@@ -588,6 +614,11 @@ ColumnLayout {
             }
             if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_V) {
                 sidebar.backend.cycleVault();
+                event.accepted = true;
+                return ;
+            }
+            if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_Up) {
+                sidebar.focusPinnedArea();
                 event.accepted = true;
                 return ;
             }
@@ -663,9 +694,8 @@ ColumnLayout {
 
         highlight: Rectangle {
             radius: Theme.cornerRadius * 0.75
-            color: Qt.rgba(1, 1, 1, 0.04)
-            border.color: treeView.activeFocus ? Theme.primary : "transparent"
-            border.width: 1
+            color: treeView.activeFocus ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+            border.width: 0
         }
 
         delegate: Rectangle {
@@ -681,13 +711,27 @@ ColumnLayout {
             }))[modelData.relPath]
             readonly property bool isNorgFile: !isVaultAnchor && !modelData.isDir && modelData.relPath.toLowerCase().endsWith(".norg")
             readonly property bool isItemPinned: !isVaultAnchor && !modelData.isDir && (!!modelData.isPinned || isPinnedHeader)
+            readonly property bool isKeyboardCursor: treeView.activeFocus && index === treeView.currentIndex
             readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
             readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + 8) : 26
 
             width: ListView.view.width
             height: baseRowHeight + (modelData.hasDividerAfter ? 6 : 0)
             radius: Theme.cornerRadius * 0.75
-            color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected || isActiveVaultRoot) ? Theme.surfaceContainerHighest : (nodeMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent"))
+            color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : ((isKeyboardCursor || nodeMouse.containsMouse) ? Theme.surfaceContainerHigh : "transparent"))
+
+            // Левый акцентный индикатор текущего курсора клавиатуры
+            Rectangle {
+                visible: isKeyboardCursor && !isFlashing
+                anchors.left: parent.left
+                anchors.leftMargin: 2
+                anchors.top: parent.top
+                anchors.topMargin: 5
+                height: baseRowHeight - 10
+                width: 2.5
+                radius: 1.5
+                color: Theme.primary
+            }
 
             RowLayout {
                 anchors.top: parent.top
@@ -842,6 +886,10 @@ ColumnLayout {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: function(mouse) {
+                    sidebar.backend.pinnedAnchorTarget = (modelData.nodeType === "pinned") ? {
+                        "vaultIndex": modelData.vaultIndex,
+                        "relPath": modelData.relPath
+                    } : null;
                     if (isVaultAnchor) {
                         sidebar.backend.switchVault(modelData.vaultIndex, "");
                         return ;

@@ -370,5 +370,8 @@
   },
   "Pin or unpin note": {
     "Pin or unpin note": "Fijar o desfijar nota"
+  },
+  "Jump to pinned notes (in tree)": {
+    "Jump to pinned notes (in tree)": "Ir a notas fijadas (en el árbol)"
   }
 }

@@ -982,6 +982,10 @@ Flickable {
                         "desc": I18n.trFor("dankNotes", "New note or folder (end with /)")
                     }, {
                         "cat": "",
+                        "caps": ["Alt", "↑"],
+                        "desc": I18n.trFor("dankNotes", "Jump to pinned notes (in tree)")
+                    }, {
+                        "cat": "",
                         "caps": ["Alt", "P"],
                         "desc": I18n.trFor("dankNotes", "Pin or unpin note")
                     }, {

@@ -46,6 +46,8 @@ Item {
     property alias initialTreeApplied: treeEngine.initialTreeApplied
     property alias programmaticTreeSync: treeEngine.programmaticTreeSync
     property alias selectedDir: treeEngine.selectedDir
+    property alias currentTreeIndex: treeEngine.currentTreeIndex
+    property alias pinnedAnchorTarget: treeEngine.pinnedAnchorTarget
     readonly property var visibleTreeModel: treeEngine.visibleTreeModel
     readonly property bool hasAnyExpandedDir: treeEngine.hasAnyExpandedDir
     // Заметки и файловые операции (прокси из VaultNoteIO)
