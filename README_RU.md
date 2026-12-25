@@ -62,7 +62,7 @@
 1. Склонируйте или скопируйте папку плагина в директорию плагинов DMS:
 
    ```bash
-   git clone https://github.com ~/.config/dms/plugins/DankNotes
+   git clone https://github.com/iamonefm/DankNotes ~/.config/dms/plugins/DankNotes
    ```
 
 2. Загрузите плагин через IPC или перезапустите DMS:

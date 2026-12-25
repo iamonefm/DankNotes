@@ -164,7 +164,7 @@ Item {
         renameType = moveType;
         renameOldPath = moveOldPath;
         renamePendingPath = nextPath;
-        renameProc.command = ["sh", "-c", 'VAULT="$1"; OLD="$VAULT/$2"; NEW="$VAULT/$3"; mkdir -p "$(dirname "$NEW")" && mv -n "$OLD" "$NEW"', "sh", settingsStore.resolvedVaultDir, moveOldPath, nextPath];
+        renameProc.command = ["sh", "-c", 'VAULT="$1"; OLD="$VAULT/$2"; NEW="$VAULT/$3"; [ ! -e "$NEW" ] && mkdir -p "$(dirname "$NEW")" && mv "$OLD" "$NEW"', "sh", settingsStore.resolvedVaultDir, renameOldPath, nextPath];
         renameProc.running = true;
     }
 
@@ -182,7 +182,7 @@ Item {
             nextPath += extMatch ? extMatch.at(0) : (settingsStore.enableNorg ? ".norg" : ".md");
         }
         renamePendingPath = nextPath;
-        renameProc.command = ["sh", "-c", 'VAULT="$1"; OLD="$VAULT/$2"; NEW="$VAULT/$3"; mkdir -p "$(dirname "$NEW")" && mv -n "$OLD" "$NEW"', "sh", settingsStore.resolvedVaultDir, renameOldPath, nextPath];
+        renameProc.command = ["sh", "-c", 'VAULT="$1"; OLD="$VAULT/$2"; NEW="$VAULT/$3"; [ ! -e "$NEW" ] && mkdir -p "$(dirname "$NEW")" && mv "$OLD" "$NEW"', "sh", settingsStore.resolvedVaultDir, renameOldPath, nextPath];
         renameProc.running = true;
     }
 

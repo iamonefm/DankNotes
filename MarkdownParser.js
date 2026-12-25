@@ -3,12 +3,13 @@
 function renderMarkdownHtml(md, enableNorg, palette) {
   var p = palette || {};
   var cCodeBg = p.codeBg || "transparent";
-  var cPrimary = p.primary || "#7aa2f7";
-  var cSecondary = p.secondary || p.primary || "#bb9af7";
-  var cSuccess = p.success || p.primary || "#9ece6a";
-  var cWarning = p.warning || p.primary || "#e0af68";
-  var cError = p.error || p.primary || "#f7768e";
-  var cMuted = p.muted || "#7f849c";
+  var cPrimary = p.primary || "currentColor";
+  var cSecondary = p.secondary || cPrimary;
+  var cSuccess = p.success || cPrimary;
+  var cWarning = p.warning || cPrimary;
+  var cError = p.error || cPrimary;
+  var cMuted = p.muted || "currentColor";
+
   var emptyLabel = p.emptyText || "Empty note...";
 
   if (!md) return "<span style='color:" + cMuted + ";'>" + emptyLabel + "</span>";
@@ -151,8 +152,9 @@ function renderMarkdownHtml(md, enableNorg, palette) {
 function formatInline(s, enableNorg, palette) {
   var p = palette || {};
   var cCodeBg = p.codeBg || "transparent";
-  var cPrimary = p.primary || "#7aa2f7";
-  var cSecondary = p.secondary || p.primary || "#bb9af7";
+  var cPrimary = p.primary || cPrimary;
+  var cSecondary = p.secondary || cPrimary;
+
 
   var bt = String.fromCharCode(96);
   var bs = String.fromCharCode(92);

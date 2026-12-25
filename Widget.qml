@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
+import qs.Services
 import qs.Widgets
 
 PluginComponent {
@@ -23,7 +24,8 @@ PluginComponent {
     property bool initialPreviewApplied: false
     property bool activeWindowMode: false
     readonly property int activePanelWidth: {
-        var scrW = (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].width : 1920;
+        var focusedScr = CompositorService.getFocusedScreen();
+        var scrW = focusedScr ? focusedScr.width : ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].width : 1920);
         var baseW = root.activeWindowMode ? root.backend.windowWidth : root.backend.panelWidth;
         return expandedWidthMode ? Math.max(baseW, Math.floor(scrW * 0.8)) : baseW;
     }
@@ -243,7 +245,7 @@ PluginComponent {
             property alias cardItem: drawerCardLoader.item
 
             visible: true
-            screen: (Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null
+            screen: CompositorService.getFocusedScreen() || ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0] : null)
             implicitWidth: root.activePanelWidth
             color: "transparent"
             WlrLayershell.namespace: "dank-notes-drawer"

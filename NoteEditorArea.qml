@@ -383,7 +383,7 @@ Item {
         }
         closeTextContextMenu();
         var body = lines.length > 1 ? lines.slice(1).join("\n").trim() : "";
-        backend.openOrCreateWiki(rawTitle, true, false, body);
+        backend.openOrCreateWiki(rawTitle, true, true, body);
     }
 
     function insertWikiLinkForPath(relPath) {
@@ -855,7 +855,16 @@ Item {
             wrapMode: TextEdit.WordWrap
             color: Theme.surfaceText
             font.pixelSize: Math.max(9, Math.round(Theme.fontSizeMedium * (editorRoot.backend.previewZoom / 100)))
-            text: MdParser.renderMarkdownHtml(editorRoot.backend.currentContent, editorRoot.backend.enableNorg)
+            text: MdParser.renderMarkdownHtml(editorRoot.backend.currentContent, editorRoot.backend.enableNorg, {
+                "codeBg": String(Theme.surfaceContainerHigh),
+                "primary": String(Theme.primary),
+                "secondary": String(Theme.secondary),
+                "success": String(Theme.success || Theme.primary),
+                "warning": String(Theme.warning || Theme.primary),
+                "error": String(Theme.error),
+                "muted": String(Theme.surfaceVariantText),
+                "emptyText": I18n.trFor("dankNotes", "Empty note...")
+            })
             onLinkActivated: function(link) {
                 if (!link)
                     return ;

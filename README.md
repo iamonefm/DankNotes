@@ -62,7 +62,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, multiple vaults, pinn
 1. Clone or copy the plugin folder into your DMS plugins directory:
 
    ```bash
-   git clone https://github.com ~/.config/dms/plugins/DankNotes
+   git clone https://github.com/iamonefm/DankNotes ~/.config/dms/plugins/DankNotes
    ```
 
 2. Load the plugin via IPC or restart DMS:
