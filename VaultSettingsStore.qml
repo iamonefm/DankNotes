@@ -3,8 +3,6 @@ import Quickshell
 import qs.Common
 
 Item {
-    // Режим отображения нескольких хранилищ (для Этапа 2: pill, pill_anchors, anchors, tree_roots)
-
     id: store
 
     required property var pluginRoot
@@ -12,7 +10,6 @@ Item {
     })
     readonly property string defaultCustomScripts: [I18n.trFor("dankNotes", "Copy to clipboard (wl-copy)") + ' | wl-copy < "$FILE"', I18n.trFor("dankNotes", "Open in Nvim") + ' | foot nvim "$FILE"', 'Git Sync | git -C "$VAULT" add -A && git -C "$VAULT" commit -m "notes sync"'].join("\n")
     readonly property string defaultNoteTemplate: I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S")
-    // Нормализованный массив хранилищ с автомиграцией со старых vaultPath / noteNameTemplate
     readonly property var vaults: {
         var raw = getSetting("vaults", null);
         var res = new Array();
@@ -101,7 +98,6 @@ Item {
     }
     readonly property string rawCustomScripts: getSetting("customScripts", defaultCustomScripts)
     readonly property string resolvedVaultDir: resolvePath(vaultPath)
-    // Полные пути всех настроенных хранилищ (для вычитания вложенных папок)
     readonly property var allResolvedVaultDirs: {
         var arr = new Array();
         for (var i = 0; i < vaults.length; i++) {
@@ -193,7 +189,6 @@ Item {
     }
 
     function updateSetting(key, val) {
-        // Перенаправляем устаревшие одиночные ключи в активное хранилище
         if (key === "vaultPath") {
             updateVaultField(activeVaultIndex, "path", val);
             return ;

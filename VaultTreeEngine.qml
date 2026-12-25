@@ -42,7 +42,6 @@ Item {
     }
     readonly property var visibleTreeModel: {
         var vaultsCount = settingsStore.vaults.length;
-        // Режим поиска (глобальный по всем хранилищам при vaultsCount > 1)
         if (searchQuery.trim() !== "") {
             if (vaultsCount > 1)
                 return globalSearchResults;
@@ -67,11 +66,9 @@ Item {
         var pinnedHeader = buildPinnedHeaderItems();
         var mode = settingsStore.vaultDisplayMode;
         var activeIdx = settingsStore.activeVaultIndex;
-        // Режим 1: Селектор (закреплённые сверху + активное хранилище)
         if (vaultsCount <= 1 || mode === "pill")
             return pinnedHeader.concat(buildFilteredForVault(activeIdx, treeModel));
 
-        // Режим 2: Дерево (закреплённые сверху + корневые узлы хранилищ)
         var res = pinnedHeader.slice();
         for (var r = 0; r < vaultsCount; r++) {
             var isExpanded = settingsStore.isVaultExpanded(r);
@@ -191,7 +188,6 @@ Item {
                 var rel = pins[p];
                 var dispName = nameMap[rel];
                 if (!dispName) {
-                    // Если кэш соседнего хранилища ещё не загружен, извлекаем имя из пути
                     var base = rel.split("/").pop();
                     dispName = base.replace(new RegExp("\\.(md|norg)$", "i"), "");
                 }
@@ -275,7 +271,6 @@ Item {
         Qt.callLater(function() {
             var list = visibleTreeModel;
             var anchor = treeEngine.pinnedAnchorTarget;
-            // 1. Если навигация идёт по блоку закреплённых заметок — держим курсор строго в нём
             if (anchor && anchor.vaultIndex === vIdx && anchor.relPath === relPath) {
                 for (var p = 0; p < list.length; p++) {
                     if (list[p].nodeType === "pinned" && list[p].vaultIndex === vIdx && list[p].relPath === relPath) {
@@ -286,7 +281,6 @@ Item {
                     }
                 }
             }
-            // 2. Во всех остальных случаях синхронизируем только с основным деревом (nodeType === "item")
             for (var j = 0; j < list.length; j++) {
                 if (list[j].nodeType === "item" && list[j].vaultIndex === vIdx && !list[j].isDir && list[j].relPath === relPath) {
                     programmaticTreeSync = true;

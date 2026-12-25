@@ -1324,7 +1324,6 @@ Item {
         border.width: 1.5
         clip: true
 
-        // Непрозрачная подложка внутри рамки (anchors.margins: 1.5 не перекрывает border!)
         Rectangle {
             anchors.fill: parent
             anchors.margins: 1.5

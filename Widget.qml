@@ -234,7 +234,6 @@ PluginComponent {
         sourceComponent: root.activeWindowMode ? windowModeComponent : drawerModeComponent
     }
 
-    // Режим 1: Выезжающая боковая панель (wlr-layer-shell)
     Component {
         id: drawerModeComponent
 
@@ -285,7 +284,6 @@ PluginComponent {
 
     }
 
-    // Режим 2: Отдельное окно композитора (штатный DFloatingWindow из DMS)
     Component {
         id: windowModeComponent
 
@@ -375,7 +373,6 @@ PluginComponent {
 
     }
 
-    // Общий интерфейс карточки для обоих режимов
     Component {
         id: notesCardComponent
 
@@ -757,7 +754,6 @@ PluginComponent {
                 anchors.margins: Theme.spacingM
                 spacing: Theme.spacingS
 
-                // 1. ВЕРХНЯЯ ШАПКА (Header)
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.spacingS
@@ -918,7 +914,6 @@ PluginComponent {
 
                 }
 
-                // 2. ИНЛАЙН-ПАНЕЛЬ ПЕРЕИМЕНОВАНИЯ (F2)
                 Rectangle {
                     visible: root.backend.renameVisible && !root.settingsOpen
                     Layout.fillWidth: true
@@ -1004,7 +999,6 @@ PluginComponent {
 
                 }
 
-                // 2.5 ИНЛАЙН-ПАНЕЛЬ ПЕРЕМЕЩЕНИЯ В ПАПКУ
                 Rectangle {
                     visible: root.backend.moveVisible === true && !root.settingsOpen
                     Layout.fillWidth: true
@@ -1110,7 +1104,6 @@ PluginComponent {
 
                 }
 
-                // 3. ИНЛАЙН-ПАНЕЛЬ ПОДТВЕРЖДЕНИЯ УДАЛЕНИЯ
                 Rectangle {
                     visible: root.backend.confirmDeleteVisible && !root.settingsOpen
                     Layout.fillWidth: true
@@ -1193,7 +1186,6 @@ PluginComponent {
 
                 }
 
-                // 3.5 ИНЛАЙН-ПАНЕЛЬ ПОДТВЕРЖДЕНИЯ СОЗДАНИЯ ЗАМЕТКИ ПО ССЫЛКЕ
                 Rectangle {
                     visible: root.backend.confirmCreateVisible && !root.settingsOpen
                     Layout.fillWidth: true
@@ -1273,7 +1265,6 @@ PluginComponent {
 
                 }
 
-                // Разделитель
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
@@ -1281,7 +1272,6 @@ PluginComponent {
                     opacity: 0.4
                 }
 
-                // 4. ОСНОВНАЯ РАБОЧАЯ ОБЛАСТЬ (Настройки ИЛИ Сайдбар + Редактор)
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -1435,7 +1425,6 @@ PluginComponent {
 
                 }
 
-                // 5. ФУТЕР: Обратные ссылки (Backlinks) + Настройки + Статистика + Скрывающееся меню команд
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
@@ -1612,7 +1601,6 @@ PluginComponent {
                 }
 
             }
-            // Компактная всплывающая подсказка для кнопок шапки
 
             Rectangle {
                 id: headerTooltipOverlay
@@ -1678,7 +1666,6 @@ PluginComponent {
                 }
 
             }
-            // Всплывающее меню пользовательских команд
 
             Rectangle {
                 id: commandsPopup
@@ -1744,7 +1731,6 @@ PluginComponent {
                 }
 
             }
-            // Переиспользуемая кнопка шапки с поддержкой локализованных тултипов
 
             component HeaderIconButton: Rectangle {
                 id: hBtn
@@ -1791,7 +1777,6 @@ PluginComponent {
 
     }
 
-    // Кнопка в верхней/боковой панели (Bar Pill), если виджет добавлен на бар
     horizontalBarPill: Component {
         Row {
             spacing: Theme.spacingXS

@@ -177,7 +177,6 @@ ColumnLayout {
         onTriggered: sidebar.backend.refreshTree()
     }
 
-    // Пилюля-переключатель хранилища (в режиме Selector при 2+ хранилищах)
     ColumnLayout {
         visible: sidebar.backend.vaults.length > 1 && sidebar.backend.vaultDisplayMode === "pill"
         Layout.fillWidth: true
@@ -260,7 +259,6 @@ ColumnLayout {
 
         }
 
-        // Выпадающий список хранилищ под пилюлей
         Rectangle {
             visible: sidebar.vaultMenuOpen
             Layout.fillWidth: true
@@ -336,7 +334,6 @@ ColumnLayout {
 
     }
 
-    // Поиск + Свернуть/Развернуть все папки
     Rectangle {
         Layout.fillWidth: true
         height: 28
@@ -475,7 +472,6 @@ ColumnLayout {
 
     }
 
-    // Поле создания файла или папки + кнопки
     Rectangle {
         Layout.fillWidth: true
         height: 28
@@ -580,7 +576,6 @@ ColumnLayout {
 
     }
 
-    // Дерево файлов, папок, закреплённых заметок и корневых хранилищ
     ListView {
         id: treeView
 
@@ -724,7 +719,6 @@ ColumnLayout {
             radius: Theme.cornerRadius * 0.75
             color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : ((isKeyboardCursor || nodeMouse.containsMouse) ? Theme.surfaceContainerHigh : "transparent"))
 
-            // Левый акцентный индикатор текущего курсора клавиатуры
             Rectangle {
                 visible: isKeyboardCursor && !isFlashing
                 anchors.left: parent.left
@@ -746,7 +740,6 @@ ColumnLayout {
                 anchors.rightMargin: Theme.spacingXS
                 spacing: 3
 
-                // Левый слот: стрелка раскрытия (для папок/хранилищ) или звезда/крестик закрепления (для заметок при наведении)
                 Item {
                     visible: !isPinnedHeader
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
@@ -802,7 +795,6 @@ ColumnLayout {
 
                 }
 
-                // Иконка узла (для закреплённых в шапке при наведении превращается в кнопку открепления)
                 Item {
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
                     Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
@@ -843,7 +835,6 @@ ColumnLayout {
                     maximumLineCount: sidebar.backend.wrapTreeNames ? 4 : 1
                     elide: sidebar.backend.wrapTreeNames ? Text.ElideNone : Text.ElideRight
                 }
-                // Бейдж хранилища (в результатах глобального поиска или для избранного в мульти-дереве)
 
                 Rectangle {
                     visible: !!modelData.vaultBadge && modelData.vaultBadge !== ""
@@ -953,7 +944,6 @@ ColumnLayout {
 
     }
 
-    // Облако тегов (в нижней части боковой панели)
     Rectangle {
         visible: sidebar.backend.tagsModel.length > 0
         Layout.fillWidth: true

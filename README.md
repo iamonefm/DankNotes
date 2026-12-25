@@ -53,7 +53,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, multiple vaults, pinn
 
 * **DankMaterialShell (DMS)** / Quickshell (Qt 6.8+)
 * **Python 3** (used for scanning vault trees, global search, and resolving backlinks)
-* Any Wayland compositor supporting `wlr-layer-shell` and `xdg-shell` (Niri, Hyprland, Sway, River, etc.)
+* **Tested compositor:** Niri (Wayland). Uses standard `wlr-layer-shell` and `xdg-shell` protocols, so it should also work on Hyprland, Sway, and other Wayland compositors (not yet tested outside Niri).
 
 ---
 
@@ -115,14 +115,14 @@ In **Side Drawer (`wlr-layer-shell`)** mode, screen edge placement and active wi
   }
   ```
 
-* **Hyprland (`~/.config/hypr/hyprland.conf`)**:
+* **Hyprland (untested)(`~/.config/hypr/hyprland.conf`)**:
 
   ```ini
   windowrulev2 = float, title:^(DankNotes)$
   windowrulev2 = move 100%-w-16 48, title:^(DankNotes)$
   ```
 
-* **Sway (`~/.config/sway/config`)**:
+* **Sway (untested)(`~/.config/sway/config`)**:
 
   ```swayconfig
   for_window [title="^DankNotes$"] floating enable

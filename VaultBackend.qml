@@ -4,7 +4,6 @@ Item {
     id: backend
 
     required property var pluginRoot
-    // Настройки и хранилища (прокси из VaultSettingsStore)
     property alias localOverrides: settingsStore.localOverrides
     readonly property string defaultCustomScripts: settingsStore.defaultCustomScripts
     readonly property var vaults: settingsStore.vaults
@@ -34,7 +33,6 @@ Item {
     readonly property string rawCustomScripts: settingsStore.rawCustomScripts
     readonly property string resolvedVaultDir: settingsStore.resolvedVaultDir
     readonly property var parsedCustomScripts: settingsStore.parsedCustomScripts
-    // Дерево и бэклинки (прокси из VaultTreeEngine)
     readonly property var availableDirs: treeEngine.availableDirs
     property alias treeModel: treeEngine.treeModel
     property alias vaultTreesCache: treeEngine.vaultTreesCache
@@ -50,7 +48,6 @@ Item {
     property alias pinnedAnchorTarget: treeEngine.pinnedAnchorTarget
     readonly property var visibleTreeModel: treeEngine.visibleTreeModel
     readonly property bool hasAnyExpandedDir: treeEngine.hasAnyExpandedDir
-    // Заметки и файловые операции (прокси из VaultNoteIO)
     property alias currentRelPath: noteIO.currentRelPath
     property alias currentTitle: noteIO.currentTitle
     property alias currentContent: noteIO.currentContent
@@ -77,7 +74,6 @@ Item {
     signal treeSynced(int index)
     signal renameRequested(string initialText, int selectStart)
 
-    // Настройки и управление списком хранилищ
     function getSetting(key, fallback) {
         return settingsStore.getSetting(key, fallback);
     }
@@ -110,7 +106,6 @@ Item {
         settingsStore.togglePinNote(relPath, vaultIdx);
     }
 
-    // Переключение хранилищ и управление корнями в дереве
     function switchVault(idx, targetNoteRelPath) {
         if (idx < 0 || idx >= settingsStore.vaults.length)
             return ;
@@ -208,7 +203,6 @@ Item {
         switchVault(nextIdx, "");
     }
 
-    // Дерево и бэклинки
     function applyFolderStateForNote(relPath) {
         treeEngine.applyFolderStateForNote(relPath);
     }
@@ -233,7 +227,6 @@ Item {
         treeEngine.refreshBacklinks();
     }
 
-    // Файловые операции
     function flushOnClose() {
         noteIO.flushOnClose();
     }

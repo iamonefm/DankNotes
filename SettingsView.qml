@@ -21,18 +21,15 @@ Flickable {
         width: parent.width
         spacing: Theme.spacingS
 
-        // 1. ХРАНИЛИЩЕ И ФАЙЛЫ
         SettingsSection {
             title: I18n.trFor("dankNotes", "General & Storage")
             iconName: "folder_open"
             expanded: true
 
-            // Динамический список хранилищ: Папка | Шаблон имени
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: Theme.spacingXS
 
-                // Заголовки колонок (один раз сверху)
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.spacingS
@@ -65,7 +62,6 @@ Flickable {
 
                 }
 
-                // Единое описание под заголовками
                 StyledText {
                     Layout.fillWidth: true
                     text: I18n.trFor("dankNotes", "Tokens: %Y (year), %m (month), %d (day), %H (hour), %M (min), %S (sec). Nested vaults are automatically excluded from parent trees.")
@@ -74,7 +70,6 @@ Flickable {
                     wrapMode: Text.WordWrap
                 }
 
-                // Строки хранилищ
                 Repeater {
                     model: settingsRoot.backend.vaults
 
@@ -205,7 +200,6 @@ Flickable {
 
                 }
 
-                // Кнопка добавления нового хранилища
                 Rectangle {
                     Layout.topMargin: 4
                     height: 30
@@ -250,7 +244,6 @@ Flickable {
 
                 }
 
-                // Выбор режима отображения хранилищ (появляется при 2+ хранилищах)
                 ColumnLayout {
                     visible: settingsRoot.backend.vaults.length > 1
                     Layout.fillWidth: true
@@ -337,7 +330,6 @@ Flickable {
 
         }
 
-        // 2. РЕДАКТОР И ПРЕДПРОСМОТР
         SettingsSection {
             title: I18n.trFor("dankNotes", "Editor & Preview")
             iconName: "edit_note"
@@ -590,7 +582,6 @@ Flickable {
 
         }
 
-        // 3. ОКНО И ИНТЕРФЕЙС
         SettingsSection {
             title: I18n.trFor("dankNotes", "Window & Interface")
             iconName: "web_asset"
@@ -881,7 +872,6 @@ Flickable {
 
         }
 
-        // 4. ПОЛЬЗОВАТЕЛЬСКИЕ КОМАНДЫ
         SettingsSection {
             title: I18n.trFor("dankNotes", "Custom commands (Name | command)")
             iconName: "terminal"
@@ -929,7 +919,6 @@ Flickable {
 
         }
 
-        // 5. СПРАВОЧНИК ГОРЯЧИХ КЛАВИШ
         SettingsSection {
             title: I18n.trFor("dankNotes", "Keyboard shortcuts")
             iconName: "keyboard"
@@ -1121,7 +1110,6 @@ Flickable {
 
         }
 
-        // КНОПКА «ГОТОВО»
         Rectangle {
             Layout.alignment: Qt.AlignRight
             Layout.topMargin: Theme.spacingXS
@@ -1169,7 +1157,6 @@ Flickable {
         }
 
     }
-    // Переиспользуемая сворачиваемая секция (аккордеон) без варнингов MouseArea в RowLayout
 
     component SettingsSection: Rectangle {
         id: sectionBox
@@ -1245,7 +1232,6 @@ Flickable {
         }
 
     }
-    // Переиспользуемый переключатель с описанием
 
     component SettingToggle: RowLayout {
         id: toggleRow
