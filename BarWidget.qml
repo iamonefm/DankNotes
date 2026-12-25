@@ -19,7 +19,7 @@ PluginComponent {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "edit_note"
                 size: Math.max(22, Theme.barIconSize(barRoot.barThickness, 2))
-                color: Theme.surfaceText
+                color: Theme.widgetIconColor
             }
 
         }
@@ -34,7 +34,7 @@ PluginComponent {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: "edit_note"
                 size: Math.max(22, Theme.barIconSize(barRoot.barThickness, 2))
-                color: Theme.surfaceText
+                color: Theme.widgetIconColor
             }
 
         }

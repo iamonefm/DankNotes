@@ -283,8 +283,8 @@ Item {
         noteIO.saveCurrentNote();
     }
 
-    function openOrCreateWiki(name, useSelectedDir, allowCreate) {
-        noteIO.openOrCreateWiki(name, useSelectedDir, allowCreate);
+    function openOrCreateWiki(name, useSelectedDir, allowCreate, initialBody) {
+        noteIO.openOrCreateWiki(name, useSelectedDir, allowCreate, initialBody);
     }
 
     function executeConfirmedCreate() {

@@ -227,12 +227,6 @@
   "Format as [[link]]": {
     "Format as [[link]]": "Formatear como [[enlace]]"
   },
-  "Copy to clipboard (wl-copy)": {
-    "Copy to clipboard (wl-copy)": "Copiar al portapapeles (wl-copy)"
-  },
-  "Open in Nvim": {
-    "Open in Nvim": "Abrir en Nvim"
-  },
   "DankNotes Settings": {
     "DankNotes Settings": "Configuración de DankNotes"
   },
@@ -373,5 +367,14 @@
   },
   "Jump to pinned notes (in tree)": {
     "Jump to pinned notes (in tree)": "Ir a notas fijadas (en el árbol)"
+  },
+  "Empty note...": {
+    "Empty note...": "Nota vacía..."
+  },
+  "Copy note to clipboard": {
+    "Copy note to clipboard": "Copiar nota al portapapeles"
+  },
+  "Copy file path": {
+    "Copy file path": "Copiar ruta del archivo"
   }
 }

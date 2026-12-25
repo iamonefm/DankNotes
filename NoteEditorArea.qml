@@ -175,10 +175,9 @@ Item {
             var prevLineStart = txt.lastIndexOf("\n", blockStart - 2) + 1;
             var prevLine = txt.slice(prevLineStart, blockStart - 1);
             var movingBlock = txt.slice(blockStart, blockEnd);
-            var nextText = txt.slice(0, prevLineStart) + movingBlock + "\n" + prevLine + txt.slice(blockEnd);
             var shift = -(prevLine.length + 1);
-            editorArea.text = nextText;
-            backend.markDirty(nextText);
+            editorArea.remove(prevLineStart, blockEnd);
+            editorArea.insert(prevLineStart, movingBlock + "\n" + prevLine);
             if (hasSelection)
                 editorArea.select(selStart + shift, selEnd + shift);
             else
@@ -193,10 +192,9 @@ Item {
 
             var nextLine = txt.slice(blockEnd + 1, nextLineEnd);
             var movingBlock = txt.slice(blockStart, blockEnd);
-            var nextText = txt.slice(0, blockStart) + nextLine + "\n" + movingBlock + txt.slice(nextLineEnd);
             var shift = nextLine.length + 1;
-            editorArea.text = nextText;
-            backend.markDirty(nextText);
+            editorArea.remove(blockStart, nextLineEnd);
+            editorArea.insert(blockStart, nextLine + "\n" + movingBlock);
             if (hasSelection)
                 editorArea.select(selStart + shift, selEnd + shift);
             else
@@ -335,13 +333,13 @@ Item {
             return false;
 
         var before = editorArea.text.slice(0, pos);
-        var triggerRe = new RegExp('(?:^|\s)((?:\\|@|/)(?:date|datetime|time|now|дата|время))$', 'i');
+        var triggerRe = /(?:^|\s)([@/](?:date|datetime|time|now|дата|время))$/i;
         var m = before.match(triggerRe);
         if (!m)
             return false;
 
         var token = m[1].toLowerCase();
-        var cleanKey = token.replace(new RegExp('^(?:\\|@|/)'), "");
+        var cleanKey = token.replace(/^[@/]/, "");
         var now = new Date();
         var replacement = "";
         if (cleanKey === "date" || cleanKey === "дата")
@@ -367,9 +365,8 @@ Item {
 
         var lb = String.fromCharCode(91);
         var rb = String.fromCharCode(93);
-        var bs = String.fromCharCode(92);
         var lines = raw.split("\n");
-        var stripRe = new RegExp('^[#*\-\s' + bs + lb + bs + rb + '>|]+');
+        var stripRe = /^[#*\-\s\[\]>|]+/;
         var rawTitle = lines[0].replace(stripRe, "").trim();
         if (!rawTitle)
             rawTitle = I18n.trFor("dankNotes", "Note_") + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
@@ -377,7 +374,7 @@ Item {
         if (rawTitle.length > 50)
             rawTitle = rawTitle.slice(0, 50).trim();
 
-        rawTitle = rawTitle.replace(new RegExp('[/\\:*?"<>|]', 'g'), "_");
+        rawTitle = rawTitle.replace(/[\/\\:*?"<>|]/g, "_");
         var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
         var linkText = isNorg ? ("{:$" + "/" + rawTitle + ":}" + lb + rawTitle + rb) : (lb + lb + rawTitle + rb + rb);
         if (!previewMode) {
@@ -385,15 +382,8 @@ Item {
             editorArea.insert(contextSelStart, linkText);
         }
         closeTextContextMenu();
-        backend.openOrCreateWiki(rawTitle, true);
-        if (lines.length > 1) {
-            var body = lines.slice(1).join("\n").trim();
-            if (body)
-                Qt.callLater(function() {
-                backend.markDirty(backend.currentContent + "\n" + body + "\n");
-            });
-
-        }
+        var body = lines.length > 1 ? lines.slice(1).join("\n").trim() : "";
+        backend.openOrCreateWiki(rawTitle, true, false, body);
     }
 
     function insertWikiLinkForPath(relPath) {
@@ -1319,7 +1309,7 @@ Item {
         width: 248
         height: Math.min(maxMenuHeight, desiredHeight)
         radius: Theme.cornerRadius
-        color: "#181926"
+        color: Theme.surfaceContainerHighest
         border.color: Theme.primary
         border.width: 1.5
         clip: true

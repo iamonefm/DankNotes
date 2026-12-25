@@ -227,12 +227,6 @@
   "Format as [[link]]": {
     "Format as [[link]]": "格式化为 [[链接]]"
   },
-  "Copy to clipboard (wl-copy)": {
-    "Copy to clipboard (wl-copy)": "复制到剪贴板 (wl-copy)"
-  },
-  "Open in Nvim": {
-    "Open in Nvim": "在 Nvim 中打开"
-  },
   "DankNotes Settings": {
     "DankNotes Settings": "DankNotes 设置"
   },
@@ -373,5 +367,14 @@
   },
   "Jump to pinned notes (in tree)": {
     "Jump to pinned notes (in tree)": "跳转到置顶笔记（文件树中）"
+  },
+  "Empty note...": {
+    "Empty note...": "空笔记..."
+  },
+  "Copy note to clipboard": {
+    "Copy note to clipboard": "复制笔记到剪贴板"
+  },
+  "Copy file path": {
+    "Copy file path": "复制文件路径"
   }
 }

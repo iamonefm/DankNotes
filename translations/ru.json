@@ -227,12 +227,6 @@
   "Format as [[link]]": {
     "Format as [[link]]": "Оформить как [[ссылку]]"
   },
-  "Copy to clipboard (wl-copy)": {
-    "Copy to clipboard (wl-copy)": "В буфер (wl-copy)"
-  },
-  "Open in Nvim": {
-    "Open in Nvim": "Открыть в Nvim"
-  },
   "DankNotes Settings": {
     "DankNotes Settings": "Настройки DankNotes"
   },
@@ -373,5 +367,14 @@
   },
   "Jump to pinned notes (in tree)": {
     "Jump to pinned notes (in tree)": "Перейти к закреплённым заметкам (в дереве)"
+  },
+  "Empty note...": {
+    "Empty note...": "Пустая заметка..."
+  },
+  "Copy note to clipboard": {
+    "Copy note to clipboard": "Скопировать заметку в буфер"
+  },
+  "Copy file path": {
+    "Copy file path": "Скопировать путь к файлу"
   }
 }

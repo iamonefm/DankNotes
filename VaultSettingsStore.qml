@@ -8,7 +8,7 @@ Item {
     required property var pluginRoot
     property var localOverrides: ({
     })
-    readonly property string defaultCustomScripts: [I18n.trFor("dankNotes", "Copy to clipboard (wl-copy)") + ' | wl-copy < "$FILE"', I18n.trFor("dankNotes", "Open in Nvim") + ' | foot nvim "$FILE"', 'Git Sync | git -C "$VAULT" add -A && git -C "$VAULT" commit -m "notes sync"'].join("\n")
+    readonly property string defaultCustomScripts: [I18n.trFor("dankNotes", "Copy note to clipboard") + ' | dms cl copy < "$FILE"', I18n.trFor("dankNotes", "Copy file path") + ' | printf "%s" "$FILE" | dms cl copy'].join("\n")
     readonly property string defaultNoteTemplate: I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S")
     readonly property var vaults: {
         var raw = getSetting("vaults", null);

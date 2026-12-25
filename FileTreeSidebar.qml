@@ -693,7 +693,7 @@ ColumnLayout {
 
         highlight: Rectangle {
             radius: Theme.cornerRadius * 0.75
-            color: treeView.activeFocus ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+            color: treeView.activeFocus ? Theme.withAlpha(Theme.surfaceText, 0.05) : "transparent"
             border.width: 0
         }
 
@@ -767,7 +767,7 @@ ColumnLayout {
                             anchors.centerIn: parent
                             name: isItemPinned ? "close" : "star"
                             size: 12
-                            color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : "#e0af68")
+                            color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : (Theme.warning || Theme.primary))
                         }
 
                         MouseArea {
@@ -806,7 +806,7 @@ ColumnLayout {
                         anchors.centerIn: parent
                         name: isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? "close" : (isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article")))
                         size: 13
-                        color: isFlashing ? Theme.onPrimary : (isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? "#e0af68" : (isNoteSelected ? Theme.primary : (isNorgFile ? "#bb9af7" : Theme.surfaceVariantText))))))
+                        color: isFlashing ? Theme.onPrimary : (isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? (Theme.warning || Theme.primary) : (isNoteSelected ? Theme.primary : (isNorgFile ? Theme.secondary : Theme.surfaceVariantText))))))
                     }
 
                     MouseArea {
@@ -843,7 +843,7 @@ ColumnLayout {
                     height: 16
                     width: Math.min(64, badgeTxt.implicitWidth + 8)
                     radius: 4
-                    color: isFlashing ? Qt.rgba(0, 0, 0, 0.2) : Theme.surfaceContainerHighest
+                    color: isFlashing ? Theme.withAlpha(Theme.onPrimary, 0.2) : Theme.surfaceContainerHighest
 
                     StyledText {
                         id: badgeTxt

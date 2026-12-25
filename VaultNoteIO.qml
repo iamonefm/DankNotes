@@ -36,9 +36,11 @@ Item {
 
     function flushOnClose() {
         autosaveTimer.stop();
-        if (settingsStore.saveOnClose && currentRelPath !== "" && isDirty)
-            Quickshell.execDetached(["sh", "-c", 'VAULT="$1"; FILE="$VAULT/$2"; mkdir -p "$(dirname "$FILE")" && printf "%s" "$3" > "$FILE"', "sh", settingsStore.resolvedVaultDir, currentRelPath, currentContent]);
-
+        if (settingsStore.saveOnClose && currentRelPath !== "" && isDirty) {
+            noteFileWriter.path = settingsStore.resolvedVaultDir + "/" + currentRelPath;
+            noteFileWriter.setText(currentContent);
+            isDirty = false;
+        }
     }
 
     function markDirty(newText) {
@@ -213,8 +215,9 @@ Item {
             return ;
 
         autosaveTimer.stop();
-        writeProc.command = ["sh", "-c", 'VAULT="$1"; FILE="$VAULT/$2"; mkdir -p "$(dirname "$FILE")" && printf "%s" "$3" > "$FILE"', "sh", settingsStore.resolvedVaultDir, currentRelPath, currentContent];
-        writeProc.running = true;
+        noteFileWriter.path = settingsStore.resolvedVaultDir + "/" + currentRelPath;
+        noteFileWriter.setText(currentContent);
+        isDirty = false;
     }
 
     function executeConfirmedCreate() {
@@ -228,8 +231,9 @@ Item {
 
     }
 
-    function openOrCreateWiki(name, useSelectedDir, allowCreate) {
+    function openOrCreateWiki(name, useSelectedDir, allowCreate, initialBody) {
         var canCreate = (allowCreate === undefined) ? true : !!allowCreate;
+        var extraBody = (initialBody === undefined || initialBody === null) ? "" : String(initialBody);
         var cleanName = name.trim();
         var urlRe = new RegExp("^https?://", "i");
         if (urlRe.test(cleanName)) {
@@ -250,8 +254,8 @@ Item {
         if (canCreate && treeEngine.selectedDir && treeEngine.collapsedDirs[treeEngine.selectedDir])
             treeEngine.toggleDirCollapse(treeEngine.selectedDir);
 
-        var pyCreate = ["import os, sys, json", "args = iter(sys.argv)", "next(args)", "vault = next(args)", "target = next(args)", "norg_flag = next(args)", "all_vaults_raw = next(args)", "allow_flag = next(args)", "norg = (norg_flag == '1')", "allow_create = (allow_flag == '1')", "os.makedirs(vault, exist_ok=True)", "vault_real = os.path.realpath(vault)", "excluded_roots = set()", "try:", "    for v in json.loads(all_vaults_raw):", "        vr = os.path.realpath(v)", "        if vr != vault_real:", "            excluded_roots.add(vr)", "except Exception:", "    pass", "exts = ('.norg', '.md') if norg else ('.md',)", "def resolve_path():", "    low = target.lower()", "    if low.endswith('.md') or low.endswith('.norg'):", "        p = os.path.join(vault, target)", "        if os.path.isfile(p): return target", "    for ext in exts:", "        cand = os.path.join(vault, target + ext)", "        if os.path.isfile(cand): return target + ext", "    if '/' not in target:", "        want = target.lower()", "        for r, dirs, files in os.walk(vault):", "            dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded_roots]", "            for fn in files:", "                fn_low = fn.lower()", "                if fn_low in (want + '.norg', want + '.md') or fn_low == want:", "                    return os.path.relpath(os.path.join(r, fn), vault).replace(chr(92), '/')", "    if low.endswith('.md') or low.endswith('.norg'): return target", "    return target + '.md'", "rel = resolve_path()", "full = os.path.join(vault, rel)", "base = os.path.basename(rel)", "title = base[:-5] if base.lower().endswith('.norg') else (base[:-3] if base.lower().endswith('.md') else base)", "if not os.path.exists(full):", "    if not allow_create:", "        print(json.dumps({'missing': True, 'relPath': rel, 'title': title}, ensure_ascii=False))", "        sys.exit(0)", "    os.makedirs(os.path.dirname(full), exist_ok=True)", "    init_txt = ('* ' + title + chr(10) + '---' + chr(10)) if rel.lower().endswith('.norg') else ('# ' + title + chr(10) + '---' + chr(10))", "    with open(full, 'w', encoding='utf-8') as f: f.write(init_txt)", "with open(full, 'r', encoding='utf-8', errors='replace') as f: content = f.read()", "print(json.dumps({'relPath': rel, 'title': title, 'content': content}, ensure_ascii=False))"].join("\n");
-        createProc.command = ["python3", "-c", pyCreate, settingsStore.resolvedVaultDir, target, settingsStore.enableNorg ? "1" : "0", JSON.stringify(settingsStore.allResolvedVaultDirs), canCreate ? "1" : "0"];
+        var pyCreate = ["import os, sys, json", "args = iter(sys.argv)", "next(args)", "vault = next(args)", "target = next(args)", "norg_flag = next(args)", "all_vaults_raw = next(args)", "allow_flag = next(args)", "extra_body = next(args)", "norg = (norg_flag == '1')", "allow_create = (allow_flag == '1')", "os.makedirs(vault, exist_ok=True)", "vault_real = os.path.realpath(vault)", "excluded_roots = set()", "try:", "    for v in json.loads(all_vaults_raw):", "        vr = os.path.realpath(v)", "        if vr != vault_real:", "            excluded_roots.add(vr)", "except Exception:", "    pass", "exts = ('.norg', '.md') if norg else ('.md',)", "def resolve_path():", "    low = target.lower()", "    if low.endswith('.md') or low.endswith('.norg'):", "        p = os.path.join(vault, target)", "        if os.path.isfile(p): return target", "    for ext in exts:", "        cand = os.path.join(vault, target + ext)", "        if os.path.isfile(cand): return target + ext", "    if '/' not in target:", "        want = target.lower()", "        for r, dirs, files in os.walk(vault):", "            dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded_roots]", "            for fn in files:", "                fn_low = fn.lower()", "                if fn_low in (want + '.norg', want + '.md') or fn_low == want:", "                    return os.path.relpath(os.path.join(r, fn), vault).replace(chr(92), '/')", "    if low.endswith('.md') or low.endswith('.norg'): return target", "    return target + '.md'", "rel = resolve_path()", "full = os.path.join(vault, rel)", "base = os.path.basename(rel)", "title = base[:-5] if base.lower().endswith('.norg') else (base[:-3] if base.lower().endswith('.md') else base)", "if not os.path.exists(full):", "    if not allow_create:", "        print(json.dumps({'missing': True, 'relPath': rel, 'title': title}, ensure_ascii=False))", "        sys.exit(0)", "    os.makedirs(os.path.dirname(full), exist_ok=True)", "    init_txt = ('* ' + title + chr(10) + '---' + chr(10)) if rel.lower().endswith('.norg') else ('# ' + title + chr(10) + '---' + chr(10))", "    if extra_body:", "        init_txt += extra_body + chr(10)", "    with open(full, 'w', encoding='utf-8') as f: f.write(init_txt)", "elif extra_body:", "    with open(full, 'a', encoding='utf-8') as f: f.write(chr(10) + extra_body + chr(10))", "with open(full, 'r', encoding='utf-8', errors='replace') as f: content = f.read()", "print(json.dumps({'relPath': rel, 'title': title, 'content': content}, ensure_ascii=False))"].join("\n");
+        createProc.command = ["python3", "-c", pyCreate, settingsStore.resolvedVaultDir, target, settingsStore.enableNorg ? "1" : "0", JSON.stringify(settingsStore.allResolvedVaultDirs), canCreate ? "1" : "0", extraBody];
         createProc.running = true;
     }
 
@@ -315,7 +319,7 @@ Item {
                 treeEngine.selectedDir = "";
 
         }
-        deleteProc.command = ["rm", "-rf", settingsStore.resolvedVaultDir + "/" + target];
+        deleteProc.command = ["dms", "trash", "put", settingsStore.resolvedVaultDir + "/" + target];
         deleteProc.running = true;
     }
 
@@ -345,10 +349,29 @@ Item {
 
     }
 
-    Process {
-        id: writeProc
+    FileView {
+        id: noteFileWriter
 
-        onExited: noteIO.isDirty = false
+        blockLoading: true
+        atomicWrites: true
+        onSaveFailed: {
+            if (noteIO.currentRelPath !== "") {
+                fallbackMkdirProc.command = ["mkdir", "-p", (settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath).replace(/\/[^\/]+$/, "")];
+                fallbackMkdirProc.running = true;
+            }
+        }
+    }
+
+    Process {
+        id: fallbackMkdirProc
+
+        onExited: function(exitCode) {
+            if (exitCode === 0 && noteIO.currentRelPath !== "") {
+                noteFileWriter.path = settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath;
+                noteFileWriter.setText(noteIO.currentContent);
+                noteIO.isDirty = false;
+            }
+        }
     }
 
     Process {

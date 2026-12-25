@@ -1,7 +1,17 @@
 .pragma library
 
-function renderMarkdownHtml(md, enableNorg) {
-  if (!md) return "<span style='color:#7f849c;'>Пустая заметка...</span>";
+function renderMarkdownHtml(md, enableNorg, palette) {
+  var p = palette || {};
+  var cCodeBg = p.codeBg || "transparent";
+  var cPrimary = p.primary || "#7aa2f7";
+  var cSecondary = p.secondary || p.primary || "#bb9af7";
+  var cSuccess = p.success || p.primary || "#9ece6a";
+  var cWarning = p.warning || p.primary || "#e0af68";
+  var cError = p.error || p.primary || "#f7768e";
+  var cMuted = p.muted || "#7f849c";
+  var emptyLabel = p.emptyText || "Empty note...";
+
+  if (!md) return "<span style='color:" + cMuted + ";'>" + emptyLabel + "</span>";
   var isNorg = !!enableNorg;
   var fence = String.fromCharCode(96, 96, 96);
   var bs = String.fromCharCode(92);
@@ -16,8 +26,6 @@ function renderMarkdownHtml(md, enableNorg) {
   var rb = String.fromCharCode(93);
   var mdTodoRe = new RegExp("^(" + bs + "s*)-" + bs + "s+" + bs + lb + "(" + lb + " xX" + rb + ")" + bs + rb + bs + "s+(.*)$");
 
-
-
   var norgHeaderRe = new RegExp("^(" + bs + st + "{1,4})" + bs + "s+(.*)$");
   var norgTodoRe = new RegExp("^(-+)" + bs + "s+" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");
   var norgStatusPrefixRe = new RegExp("^" + bs + "(([ xX" + bs + "-!?])" + bs + ")" + bs + "s+(.*)$");
@@ -26,27 +34,27 @@ function renderMarkdownHtml(md, enableNorg) {
 
   function renderNorgTaskIcon(state, lineIdx) {
     if (state === "x" || state === "X")
-      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#9ece6a;'>☑</a>";
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:" + cSuccess + ";'>☑</a>";
     if (state === "-")
-      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#e0af68;'>◐</a>";
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:" + cWarning + ";'>◐</a>";
     if (state === "!")
-      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#f7768e;'>⚠</a>";
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:" + cError + ";'>⚠</a>";
     if (state === "?")
-      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#bb9af7;'>❓</a>";
-    return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:#7aa2f7;'>☐</a>";
+      return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:" + cSecondary + ";'>❓</a>";
+    return "<a href='task://" + lineIdx + "' style='text-decoration:none;color:" + cPrimary + ";'>☐</a>";
   }
 
   function renderNorgHeader(tag, rawText, lineIdx) {
     var m = rawText.match(norgStatusPrefixRe);
     if (m) {
       var taskState = m[1];
-      var body = formatInline(m[2], true);
+      var body = formatInline(m[2], true, p);
       var icon = renderNorgTaskIcon(taskState, lineIdx);
       if (taskState === "x" || taskState === "X")
         return "<" + tag + ">" + icon + " <s>" + body + "</s></" + tag + ">";
       return "<" + tag + ">" + icon + " " + body + "</" + tag + ">";
     }
-    return "<" + tag + ">" + formatInline(rawText, true) + "</" + tag + ">";
+    return "<" + tag + ">" + formatInline(rawText, true, p) + "</" + tag + ">";
   }
 
   for (var i = 0; i < lines.length; i++) {
@@ -57,7 +65,7 @@ function renderMarkdownHtml(md, enableNorg) {
 
     if (!inCode && isFenceStart) {
       inCode = true;
-      out.push("<pre style='background:#1e2030;padding:8px;border-radius:6px;font-family:monospace;'>");
+      out.push("<pre style='background:" + cCodeBg + ";padding:8px;border-radius:6px;font-family:monospace;'>");
       continue;
     } else if (inCode && isFenceEnd) {
       inCode = false;
@@ -86,30 +94,30 @@ function renderMarkdownHtml(md, enableNorg) {
     if (hrRe.test(trimmed)) {
       out.push("<hr/>");
     } else if (esc.startsWith("### ")) {
-      out.push("<h3>" + formatInline(esc.slice(4), isNorg) + "</h3>");
+      out.push("<h3>" + formatInline(esc.slice(4), isNorg, p) + "</h3>");
     } else if (norgHeaderMatch && norgHeaderMatch[1].length >= 3) {
       out.push(renderNorgHeader("h3", norgHeaderMatch[2], i));
     } else if (esc.startsWith("## ")) {
-      out.push("<h2>" + formatInline(esc.slice(3), isNorg) + "</h2>");
+      out.push("<h2>" + formatInline(esc.slice(3), isNorg, p) + "</h2>");
     } else if (norgHeaderMatch && norgHeaderMatch[1].length === 2) {
       out.push(renderNorgHeader("h2", norgHeaderMatch[2], i));
     } else if (esc.startsWith("# ")) {
-      out.push("<h1>" + formatInline(esc.slice(2), isNorg) + "</h1>");
+      out.push("<h1>" + formatInline(esc.slice(2), isNorg, p) + "</h1>");
     } else if (norgHeaderMatch && norgHeaderMatch[1].length === 1) {
       out.push(renderNorgHeader("h1", norgHeaderMatch[2], i));
     } else if (mdTodoMatch) {
       var mdPad = mdTodoMatch[1].length * 8;
       var mdState = mdTodoMatch[2];
-      var mdBody = formatInline(mdTodoMatch[3], isNorg);
+      var mdBody = formatInline(mdTodoMatch[3], isNorg, p);
       if (mdState === "x" || mdState === "X") {
-        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:#9ece6a;'>☑</a> <s>" + mdBody + "</s></div>");
+        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:" + cSuccess + ";'>☑</a> <s>" + mdBody + "</s></div>");
       } else {
-        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:#7aa2f7;'>☐</a> " + mdBody + "</div>");
+        out.push("<div style='margin-left:" + mdPad + "px;'><a href='task://" + i + "' style='text-decoration:none;color:" + cPrimary + ";'>☐</a> " + mdBody + "</div>");
       }
     } else if (norgTodoMatch) {
       var pad = norgTodoMatch[1].length * 10;
       var state = norgTodoMatch[2];
-      var body = formatInline(norgTodoMatch[3], isNorg);
+      var body = formatInline(norgTodoMatch[3], isNorg, p);
       var icon = renderNorgTaskIcon(state, i);
       if (state === "x" || state === "X") {
         out.push("<div style='margin-left:" + pad + "px;'>" + icon + " <s>" + body + "</s></div>");
@@ -120,27 +128,32 @@ function renderMarkdownHtml(md, enableNorg) {
       }
     } else if (norgBulletMatch) {
       var bPad = norgBulletMatch[1].length * 10;
-      out.push("<div style='margin-left:" + bPad + "px;'>• " + formatInline(norgBulletMatch[2], isNorg) + "</div>");
+      out.push("<div style='margin-left:" + bPad + "px;'>• " + formatInline(norgBulletMatch[2], isNorg, p) + "</div>");
     } else if (norgNumMatch) {
       var nPad = norgNumMatch[1].length * 10;
-      out.push("<div style='margin-left:" + nPad + "px;'>▪ " + formatInline(norgNumMatch[2], isNorg) + "</div>");
+      out.push("<div style='margin-left:" + nPad + "px;'>▪ " + formatInline(norgNumMatch[2], isNorg, p) + "</div>");
     } else if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-      out.push("<div>• " + formatInline(trimmed.slice(2), isNorg) + "</div>");
+      out.push("<div>• " + formatInline(trimmed.slice(2), isNorg, p) + "</div>");
     } else if (numMatch) {
-      out.push("<div>" + numMatch[1] + ". " + formatInline(numMatch[2], isNorg) + "</div>");
+      out.push("<div>" + numMatch[1] + ". " + formatInline(numMatch[2], isNorg, p) + "</div>");
     } else if (trimmed.startsWith("&gt; ")) {
-      out.push("<blockquote style='border-left:3px solid #7aa2f7;padding-left:8px;color:#a9b1d6;'>" + formatInline(trimmed.slice(5), isNorg) + "</blockquote>");
+      out.push("<blockquote style='border-left:3px solid " + cPrimary + ";padding-left:8px;color:" + cMuted + ";'>" + formatInline(trimmed.slice(5), isNorg, p) + "</blockquote>");
     } else if (trimmed === "") {
       out.push("<br/>");
     } else {
-      out.push("<div>" + formatInline(esc, isNorg) + "</div>");
+      out.push("<div>" + formatInline(esc, isNorg, p) + "</div>");
     }
   }
   if (inCode) out.push("</pre>");
   return out.join("");
 }
 
-function formatInline(s, enableNorg) {
+function formatInline(s, enableNorg, palette) {
+  var p = palette || {};
+  var cCodeBg = p.codeBg || "transparent";
+  var cPrimary = p.primary || "#7aa2f7";
+  var cSecondary = p.secondary || p.primary || "#bb9af7";
+
   var bt = String.fromCharCode(96);
   var bs = String.fromCharCode(92);
   var st = String.fromCharCode(42);
@@ -152,7 +165,7 @@ function formatInline(s, enableNorg) {
   var strikeRe = new RegExp("~~([^~]+)~~", "g");
   var urlCheckRe = new RegExp("^https?://", "i");
 
-  s = s.replace(codeRe, "<code style='background:#1e2030;padding:1px 4px;border-radius:3px;font-family:monospace;'>$1</code>");
+  s = s.replace(codeRe, "<code style='background:" + cCodeBg + ";padding:1px 4px;border-radius:3px;font-family:monospace;'>$1</code>");
   s = s.replace(boldRe, "<b>$1</b>");
 
   if (enableNorg) {
@@ -171,33 +184,32 @@ function formatInline(s, enableNorg) {
     s = s.replace(norgLinkRe, function (m, rawTarget, label) {
       var target = rawTarget.replace(rootPrefixRe, "").trim();
       var text = (label && label.trim()) ? label.trim() : target;
-      return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:#bb9af7;text-decoration:none;'>" + text + "</a>";
+      return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:" + cSecondary + ";text-decoration:none;'>" + text + "</a>";
     });
     s = s.replace(norgExtRe, function (m, url, label) {
       var text = (label && label.trim()) ? label.trim() : url;
-      return "<a href='" + url + "' style='color:#7aa2f7;'>" + text + "</a>";
+      return "<a href='" + url + "' style='color:" + cPrimary + ";'>" + text + "</a>";
     });
   } else {
     s = s.replace(italicRe, "<i>$1</i>");
   }
 
   s = s.replace(strikeRe, "<s>$1</s>");
-
   var wikiRe = new RegExp(bs + "[" + bs + "[([^" + bs + "]]+)" + bs + "]" + bs + "]", "g");
   s = s.replace(wikiRe, function (m, inner) {
     var parts = inner.split("|");
     var target = parts[0].trim();
     var label = parts.length > 1 ? parts[1].trim() : target;
     if (urlCheckRe.test(target)) {
-      return "<a href='" + target + "' style='color:#7aa2f7;'>" + label + "</a>";
+      return "<a href='" + target + "' style='color:" + cPrimary + ";'>" + label + "</a>";
     }
-    return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:#7aa2f7;text-decoration:none;'>" + label + "</a>";
+    return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:" + cPrimary + ";text-decoration:none;'>" + label + "</a>";
   });
 
   var mdLinkRe = new RegExp(bs + "[([^" + bs + "]]+)" + bs + "]" + bs + "((https?://[^)" + bs + "s]+)" + bs + ")", "gi");
-  var plainUrlRe = new RegExp("(^|[" + bs + "s(>])(https?://[^" + bs + "s<)\"']+)", "gi");
-  s = s.replace(mdLinkRe, "<a href='$2' style='color:#7aa2f7;'>$1</a>");
-  s = s.replace(plainUrlRe, "$1<a href='$2' style='color:#7aa2f7;'>$2</a>");
+  var plainUrlRe = new RegExp("(^|[" + bs + "s(>])(https?://[^" + bs + "s<)" + String.fromCharCode(34) + "']+)", "gi");
+  s = s.replace(mdLinkRe, "<a href='$2' style='color:" + cPrimary + ";'>$1</a>");
+  s = s.replace(plainUrlRe, "$1<a href='$2' style='color:" + cPrimary + ";'>$2</a>");
   return s;
 }
 
