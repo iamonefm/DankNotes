@@ -53,7 +53,7 @@
 
 * **DankMaterialShell (DMS)** / Quickshell (Qt 6.8+)
 * **Python 3** (используется для сканирования деревьев хранилищ, глобального поиска и поиска обратных ссылок)
-* **Проверенный композитор:** Niri (Wayland). Используются стандартные протоколы `wlr-layer-shell` и `xdg-shell`, поэтому плагин должен работать в Hyprland, Sway и других композиторах Wayland (пока не тестировалось за пределами Niri).
+* **Композиторы Wayland:** Построен на стандартных API DMS/Quickshell (CompositorService, wlr-layer-shell, xdg-shell) для Niri, Hyprland, Sway и River (основная разработка и тестирование выполнены в Niri).
 
 ---
 

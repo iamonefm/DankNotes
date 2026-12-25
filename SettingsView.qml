@@ -122,11 +122,22 @@ Flickable {
                                 onEditingFinished: {
                                     var clean = text.trim() || "~/Notes";
                                     text = clean;
-                                    if (!vaultRow.isDuplicatePath) {
-                                        settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
-                                        if (vaultRow.index === settingsRoot.backend.activeVaultIndex)
-                                            settingsRoot.backend.refreshTree();
+                                    if (!vaultRow.isDuplicatePath && clean !== vaultRow.modelData.path) {
+                                        if (vaultRow.index === settingsRoot.backend.activeVaultIndex) {
+                                            if (settingsRoot.backend.isDirty && settingsRoot.backend.saveOnClose)
+                                                settingsRoot.backend.saveCurrentNote();
 
+                                            settingsRoot.backend.currentRelPath = "";
+                                            settingsRoot.backend.currentTitle = "";
+                                            settingsRoot.backend.currentContent = "";
+                                            settingsRoot.backend.isDirty = false;
+                                            settingsRoot.backend.navHistory = new Array();
+                                            settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
+                                            settingsRoot.backend.initialTreeApplied = false;
+                                            settingsRoot.backend.refreshTree();
+                                        } else {
+                                            settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
+                                        }
                                     }
                                 }
                             }
@@ -186,6 +197,16 @@ Flickable {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     var wasActive = (vaultRow.index === settingsRoot.backend.activeVaultIndex);
+                                    if (wasActive) {
+                                        if (settingsRoot.backend.isDirty && settingsRoot.backend.saveOnClose)
+                                            settingsRoot.backend.saveCurrentNote();
+
+                                        settingsRoot.backend.currentRelPath = "";
+                                        settingsRoot.backend.currentTitle = "";
+                                        settingsRoot.backend.currentContent = "";
+                                        settingsRoot.backend.isDirty = false;
+                                        settingsRoot.backend.navHistory = new Array();
+                                    }
                                     settingsRoot.backend.removeVault(vaultRow.index);
                                     if (wasActive) {
                                         settingsRoot.backend.initialTreeApplied = false;

@@ -437,7 +437,7 @@ Item {
             var afterNorg = linePrefix.slice(norgIdx + 2);
             if (afterNorg.indexOf("}") === -1) {
                 linkTriggerStart = lastNl + 1 + norgIdx;
-                linkQuery = afterNorg.replace(new RegExp("^$/"), "");
+                linkQuery = afterNorg.replace(/^\$\//, "");
                 isNorgTrigger = true;
                 linkPopupVisible = true;
                 linkPopupList.currentIndex = 0;

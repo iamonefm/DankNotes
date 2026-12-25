@@ -53,7 +53,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, multiple vaults, pinn
 
 * **DankMaterialShell (DMS)** / Quickshell (Qt 6.8+)
 * **Python 3** (used for scanning vault trees, global search, and resolving backlinks)
-* **Tested compositor:** Niri (Wayland). Uses standard `wlr-layer-shell` and `xdg-shell` protocols, so it should also work on Hyprland, Sway, and other Wayland compositors (not yet tested outside Niri).
+* **Wayland compositors:** Built on standard DMS/Quickshell APIs (CompositorService, wlr-layer-shell, xdg-shell) for Niri, Hyprland, Sway, and River (primarily developed and tested on Niri).
 
 ---
 
