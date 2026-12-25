@@ -247,7 +247,7 @@ Item {
         contextFormatExpanded = false;
         var pt = activeEdit.mapToItem(editorRoot, mouseX, mouseY);
         var menuW = 248;
-        contextMenuX = Math.max(8, Math.min(pt.x, editorRoot.width - menuW - 8));
+        contextMenuX = Math.max(Theme.spacingS, Math.min(pt.x, editorRoot.width - menuW - Theme.spacingS));
         contextClickY = pt.y;
         contextMenuVisible = true;
     }
@@ -665,11 +665,11 @@ Item {
             anchors.fill: parent
             anchors.leftMargin: Theme.spacingS
             anchors.rightMargin: Theme.spacingXS
-            spacing: 4
+            spacing: Theme.spacingXS
 
             DIcon {
                 name: "search"
-                size: 14
+                size: Theme.iconSizeSmall - 2
                 color: Theme.primary
             }
 
@@ -729,20 +729,20 @@ Item {
                 visible: editorRoot.findQuery !== ""
                 text: editorRoot.findMatches.length > 0 ? ((editorRoot.currentMatchIndex + 1) + " / " + editorRoot.findMatches.length) : "0 / 0"
                 font.pixelSize: Theme.fontSizeSmall - 2
-                font.family: "monospace"
+                font.family: Theme.monoFontFamily || "monospace"
                 color: editorRoot.findMatches.length > 0 ? Theme.surfaceVariantText : Theme.error
             }
 
             Rectangle {
                 width: 22
                 height: 22
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: prevMatchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "keyboard_arrow_up"
-                    size: 15
+                    size: Theme.iconSizeSmall - 1
                     color: Theme.surfaceText
                 }
 
@@ -760,13 +760,13 @@ Item {
             Rectangle {
                 width: 22
                 height: 22
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: nextMatchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "keyboard_arrow_down"
-                    size: 15
+                    size: Theme.iconSizeSmall - 1
                     color: Theme.surfaceText
                 }
 
@@ -784,13 +784,13 @@ Item {
             Rectangle {
                 width: 22
                 height: 22
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: closeFindMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "close"
-                    size: 14
+                    size: Theme.iconSizeSmall - 2
                     color: Theme.surfaceVariantText
                 }
 
@@ -834,13 +834,13 @@ Item {
 
         visible: editorRoot.previewMode
         anchors.top: editorRoot.findBarVisible ? findBar.bottom : parent.top
-        anchors.topMargin: editorRoot.findBarVisible ? 6 : 0
+        anchors.topMargin: editorRoot.findBarVisible ? Theme.spacingXS + 2 : 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         clip: true
         contentWidth: width
-        contentHeight: previewText.implicitHeight + 24
+        contentHeight: previewText.implicitHeight + Theme.spacingL
 
         TextEdit {
             id: previewText
@@ -997,7 +997,7 @@ Item {
         anchors.bottom: parent.bottom
         clip: true
         contentWidth: width
-        contentHeight: Math.max(height, editorArea.contentHeight + 28)
+        contentHeight: Math.max(height, editorArea.contentHeight + Theme.spacingL + Theme.spacingXS)
 
         Item {
             id: gutterCol
@@ -1040,7 +1040,7 @@ Item {
             selectionColor: Theme.primary
             selectedTextColor: Theme.onPrimary
             font.pixelSize: editorRoot.backend.editorFontSize
-            font.family: "monospace"
+            font.family: Theme.monoFontFamily || "monospace"
             wrapMode: TextEdit.WordWrap
             selectByMouse: true
             Component.onCompleted: editorRoot.rebuildLineOffsets()
@@ -1222,13 +1222,13 @@ Item {
             return Math.max(8, belowY);
         }
 
-        ListView {
+        DListView {
             id: linkPopupList
 
             anchors.fill: parent
-            anchors.margins: 4
+            anchors.margins: Theme.spacingXS
             clip: true
-            spacing: 2
+            spacing: Theme.spacingXS * 0.5
             model: editorRoot.linkSuggestions
 
             delegate: Rectangle {
@@ -1331,9 +1331,9 @@ Item {
             opacity: 0.96
         }
 
-        Flickable {
+        DFlickable {
             anchors.fill: parent
-            anchors.margins: 6
+            anchors.margins: Theme.spacingXS + 2
             clip: true
             contentWidth: width
             contentHeight: ctxCol.implicitHeight

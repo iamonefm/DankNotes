@@ -4,7 +4,7 @@ import qs.Common
 import qs.DCommon.Widgets
 import qs.Widgets
 
-Flickable {
+DFlickable {
     id: settingsRoot
 
     required property var backend
@@ -13,7 +13,7 @@ Flickable {
 
     clip: true
     contentWidth: width
-    contentHeight: settingsCol.implicitHeight + 20
+    contentHeight: settingsCol.implicitHeight + Theme.spacingL
 
     ColumnLayout {
         id: settingsCol
@@ -56,7 +56,7 @@ Flickable {
 
                     Item {
                         visible: settingsRoot.backend.vaults.length > 1
-                        width: 28
+                        width: 32
                         height: 1
                     }
 
@@ -96,86 +96,59 @@ Flickable {
                         }
 
                         Layout.fillWidth: true
-                        Layout.topMargin: 2
+                        Layout.topMargin: Theme.spacingXS * 0.5
                         spacing: Theme.spacingS
 
-                        Rectangle {
+                        DTextField {
+                            id: pathInput
+
                             Layout.fillWidth: true
                             Layout.preferredWidth: 44
-                            height: 34
-                            radius: Theme.cornerRadius
-                            color: Theme.surfaceContainer
-                            border.color: vaultRow.isDuplicatePath ? Theme.error : (vaultRow.index === settingsRoot.backend.activeVaultIndex ? Theme.primary : Theme.outlineVariant)
-                            border.width: 1
+                            implicitHeight: 34
+                            text: vaultRow.modelData.path
+                            placeholderText: "~/Notes"
+                            textColor: vaultRow.isDuplicatePath ? Theme.error : Theme.surfaceText
+                            onEditingFinished: {
+                                var clean = text.trim() || "~/Notes";
+                                text = clean;
+                                if (!vaultRow.isDuplicatePath && clean !== vaultRow.modelData.path) {
+                                    if (vaultRow.index === settingsRoot.backend.activeVaultIndex) {
+                                        if (settingsRoot.backend.isDirty && settingsRoot.backend.saveOnClose)
+                                            settingsRoot.backend.saveCurrentNote();
 
-                            TextInput {
-                                id: pathInput
-
-                                anchors.fill: parent
-                                anchors.leftMargin: Theme.spacingS + 2
-                                anchors.rightMargin: Theme.spacingS + 2
-                                verticalAlignment: Text.AlignVCenter
-                                text: vaultRow.modelData.path
-                                color: Theme.surfaceText
-                                font.pixelSize: Theme.fontSizeSmall
-                                clip: true
-                                onEditingFinished: {
-                                    var clean = text.trim() || "~/Notes";
-                                    text = clean;
-                                    if (!vaultRow.isDuplicatePath && clean !== vaultRow.modelData.path) {
-                                        if (vaultRow.index === settingsRoot.backend.activeVaultIndex) {
-                                            if (settingsRoot.backend.isDirty && settingsRoot.backend.saveOnClose)
-                                                settingsRoot.backend.saveCurrentNote();
-
-                                            settingsRoot.backend.currentRelPath = "";
-                                            settingsRoot.backend.currentTitle = "";
-                                            settingsRoot.backend.currentContent = "";
-                                            settingsRoot.backend.isDirty = false;
-                                            settingsRoot.backend.navHistory = new Array();
-                                            settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
-                                            settingsRoot.backend.initialTreeApplied = false;
-                                            settingsRoot.backend.refreshTree();
-                                        } else {
-                                            settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
-                                        }
+                                        settingsRoot.backend.currentRelPath = "";
+                                        settingsRoot.backend.currentTitle = "";
+                                        settingsRoot.backend.currentContent = "";
+                                        settingsRoot.backend.isDirty = false;
+                                        settingsRoot.backend.navHistory = new Array();
+                                        settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
+                                        settingsRoot.backend.initialTreeApplied = false;
+                                        settingsRoot.backend.refreshTree();
+                                    } else {
+                                        settingsRoot.backend.updateVaultField(vaultRow.index, "path", clean);
                                     }
                                 }
                             }
-
                         }
 
-                        Rectangle {
+                        DTextField {
+                            id: tplInput
+
                             Layout.fillWidth: true
                             Layout.preferredWidth: 56
-                            height: 34
-                            radius: Theme.cornerRadius
-                            color: Theme.surfaceContainer
-                            border.color: Theme.outlineVariant
-                            border.width: 1
-
-                            TextInput {
-                                id: tplInput
-
-                                anchors.fill: parent
-                                anchors.leftMargin: Theme.spacingS + 2
-                                anchors.rightMargin: Theme.spacingS + 2
-                                verticalAlignment: Text.AlignVCenter
-                                text: vaultRow.modelData.template
-                                color: Theme.surfaceText
-                                font.pixelSize: Theme.fontSizeSmall
-                                clip: true
-                                onEditingFinished: {
-                                    var clean = text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S");
-                                    text = clean;
-                                    settingsRoot.backend.updateVaultField(vaultRow.index, "template", clean);
-                                }
+                            implicitHeight: 34
+                            text: vaultRow.modelData.template
+                            placeholderText: I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S")
+                            onEditingFinished: {
+                                var clean = text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S");
+                                text = clean;
+                                settingsRoot.backend.updateVaultField(vaultRow.index, "template", clean);
                             }
-
                         }
 
                         Rectangle {
                             visible: settingsRoot.backend.vaults.length > 1
-                            width: 28
+                            width: 32
                             height: 34
                             radius: Theme.cornerRadius
                             color: delVaultMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer
@@ -185,7 +158,7 @@ Flickable {
                             DIcon {
                                 anchors.centerIn: parent
                                 name: "delete"
-                                size: 15
+                                size: Theme.iconSizeSmall
                                 color: delVaultMouse.containsMouse ? Theme.error : Theme.surfaceVariantText
                             }
 
@@ -221,55 +194,22 @@ Flickable {
 
                 }
 
-                Rectangle {
-                    Layout.topMargin: 4
-                    height: 30
-                    width: addVaultRow.implicitWidth + Theme.spacingM * 2
-                    radius: Theme.cornerRadius
-                    color: addVaultMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer
-                    border.color: Theme.outlineVariant
-                    border.width: 1
-
-                    RowLayout {
-                        id: addVaultRow
-
-                        anchors.centerIn: parent
-                        spacing: 6
-
-                        DIcon {
-                            name: "add"
-                            size: 15
-                            color: Theme.primary
-                        }
-
-                        StyledText {
-                            text: I18n.trFor("dankNotes", "Add vault")
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.weight: Font.Medium
-                            color: Theme.surfaceText
-                        }
-
+                DButton {
+                    Layout.topMargin: Theme.spacingXS
+                    implicitHeight: 32
+                    text: I18n.trFor("dankNotes", "Add vault")
+                    iconName: "add"
+                    onClicked: {
+                        var nextNum = settingsRoot.backend.vaults.length + 1;
+                        settingsRoot.backend.addVault("~/Notes/Vault" + nextNum, "");
                     }
-
-                    MouseArea {
-                        id: addVaultMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            var nextNum = settingsRoot.backend.vaults.length + 1;
-                            settingsRoot.backend.addVault("~/Notes/Vault" + nextNum, "");
-                        }
-                    }
-
                 }
 
                 ColumnLayout {
                     visible: settingsRoot.backend.vaults.length > 1
                     Layout.fillWidth: true
                     Layout.topMargin: Theme.spacingS
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         text: I18n.trFor("dankNotes", "Multi-vault display mode")
@@ -291,37 +231,16 @@ Flickable {
                                 "label": I18n.trFor("dankNotes", "Tree")
                             }]
 
-                            Rectangle {
+                            DButton {
                                 required property var modelData
                                 readonly property bool isSelected: settingsRoot.backend.vaultDisplayMode === modelData.id
 
                                 Layout.fillWidth: true
-                                height: 30
-                                radius: Theme.cornerRadius
-                                color: isSelected ? Theme.primary : (modeMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer)
-                                border.color: isSelected ? Theme.primary : Theme.outlineVariant
-                                border.width: 1
-
-                                StyledText {
-                                    anchors.centerIn: parent
-                                    width: parent.width - 12
-                                    horizontalAlignment: Text.AlignHCenter
-                                    text: modelData.label
-                                    font.pixelSize: Theme.fontSizeSmall - 1
-                                    font.weight: isSelected ? Font.Medium : Font.Normal
-                                    color: isSelected ? Theme.onPrimary : Theme.surfaceText
-                                    elide: Text.ElideRight
-                                }
-
-                                MouseArea {
-                                    id: modeMouse
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: settingsRoot.backend.updateSetting("vaultDisplayMode", modelData.id)
-                                }
-
+                                implicitHeight: 32
+                                text: modelData.label
+                                backgroundColor: isSelected ? Theme.primary : Theme.surfaceContainer
+                                textColor: isSelected ? Theme.onPrimary : Theme.surfaceText
+                                onClicked: settingsRoot.backend.updateSetting("vaultDisplayMode", modelData.id)
                             }
 
                         }
@@ -369,7 +288,7 @@ Flickable {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         text: I18n.trFor("dankNotes", "Editor font size (px)")
@@ -388,14 +307,14 @@ Flickable {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 4
+                            anchors.leftMargin: Theme.spacingXS + 2
+                            anchors.rightMargin: Theme.spacingXS + 2
+                            spacing: Theme.spacingXS
 
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: fontMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -452,7 +371,7 @@ Flickable {
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: fontPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -485,7 +404,7 @@ Flickable {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         text: I18n.trFor("dankNotes", "Preview zoom (%)")
@@ -504,14 +423,14 @@ Flickable {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 4
+                            anchors.leftMargin: Theme.spacingXS + 2
+                            anchors.rightMargin: Theme.spacingXS + 2
+                            spacing: Theme.spacingXS
 
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: zoomMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -568,7 +487,7 @@ Flickable {
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: zoomPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -659,7 +578,7 @@ Flickable {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         text: I18n.trFor("dankNotes", "Panel width (px)")
@@ -678,14 +597,14 @@ Flickable {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 4
+                            anchors.leftMargin: Theme.spacingXS + 2
+                            anchors.rightMargin: Theme.spacingXS + 2
+                            spacing: Theme.spacingXS
 
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: panelMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -742,7 +661,7 @@ Flickable {
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: panelPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -775,7 +694,7 @@ Flickable {
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     StyledText {
                         text: I18n.trFor("dankNotes", "File tree width (px)")
@@ -794,14 +713,14 @@ Flickable {
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 4
+                            anchors.leftMargin: Theme.spacingXS + 2
+                            anchors.rightMargin: Theme.spacingXS + 2
+                            spacing: Theme.spacingXS
 
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: sideMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -858,7 +777,7 @@ Flickable {
                             Rectangle {
                                 width: 24
                                 height: 24
-                                radius: 6
+                                radius: Theme.cornerRadius * 0.75
                                 color: sidePlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                                 StyledText {
@@ -914,7 +833,7 @@ Flickable {
                 border.color: Theme.outlineVariant
                 border.width: 1
 
-                Flickable {
+                DFlickable {
                     anchors.fill: parent
                     anchors.margins: Theme.spacingS
                     clip: true
@@ -928,7 +847,7 @@ Flickable {
                         text: settingsRoot.backend.rawCustomScripts
                         color: Theme.surfaceText
                         font.pixelSize: Theme.fontSizeSmall - 1
-                        font.family: "monospace"
+                        font.family: Theme.monoFontFamily || "monospace"
                         wrapMode: TextEdit.NoWrap
                         selectByMouse: true
                         onTextChanged: settingsRoot.backend.updateSetting("customScripts", text)
@@ -947,7 +866,7 @@ Flickable {
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 6
+                spacing: Theme.spacingXS
 
                 Repeater {
                     model: [{
@@ -1057,7 +976,7 @@ Flickable {
                         required property int index
 
                         Layout.fillWidth: true
-                        spacing: 4
+                        spacing: Theme.spacingXS
 
                         StyledText {
                             visible: modelData.cat !== ""
@@ -1079,7 +998,7 @@ Flickable {
                                 Row {
                                     anchors.right: parent.right
                                     anchors.verticalCenter: parent.verticalCenter
-                                    spacing: 3
+                                    spacing: Theme.spacingXS * 0.75
 
                                     Repeater {
                                         model: modelData.caps
@@ -1089,7 +1008,7 @@ Flickable {
 
                                             height: 22
                                             width: Math.max(22, keyCapTxt.implicitWidth + 10)
-                                            radius: 4
+                                            radius: Theme.cornerRadius * 0.5
                                             color: Theme.surfaceContainerHighest
                                             border.color: Theme.outlineVariant
                                             border.width: 1
@@ -1100,7 +1019,7 @@ Flickable {
                                                 anchors.centerIn: parent
                                                 text: modelData
                                                 font.pixelSize: Theme.fontSizeSmall - 2
-                                                font.family: "monospace"
+                                                font.family: Theme.monoFontFamily || "monospace"
                                                 font.weight: Font.Medium
                                                 color: Theme.surfaceText
                                             }
@@ -1131,50 +1050,34 @@ Flickable {
 
         }
 
-        Rectangle {
+        DButton {
             Layout.alignment: Qt.AlignRight
             Layout.topMargin: Theme.spacingXS
-            width: 120
-            height: 34
-            radius: Theme.cornerRadius
-            color: backBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.primary
+            implicitWidth: 120
+            implicitHeight: 34
+            text: I18n.trFor("dankNotes", "Done")
+            backgroundColor: Theme.primary
+            textColor: Theme.onPrimary
+            onClicked: {
+                settingsRoot.backend.updateSetting("customScripts", customScriptsEdit.text);
+                var w = parseInt(panelWidthInput.text);
+                if (!isNaN(w) && w >= 460 && w <= 1600)
+                    settingsRoot.backend.updateSetting("panelWidth", w);
 
-            StyledText {
-                anchors.centerIn: parent
-                text: I18n.trFor("dankNotes", "Done")
-                font.pixelSize: Theme.fontSizeSmall
-                font.weight: Font.Medium
-                color: Theme.onPrimary
+                var sw = parseInt(sidebarWidthInput.text);
+                if (!isNaN(sw) && sw >= 60 && sw <= 450)
+                    settingsRoot.backend.updateSetting("sidebarWidth", sw);
+
+                var fs = parseInt(editorFontInput.text);
+                if (!isNaN(fs) && fs >= 10 && fs <= 32)
+                    settingsRoot.backend.updateSetting("editorFontSize", fs);
+
+                var zm = parseInt(previewZoomInput.text);
+                if (!isNaN(zm) && zm >= 50 && zm <= 250)
+                    settingsRoot.backend.updateSetting("previewZoom", zm);
+
+                settingsRoot.closeRequested();
             }
-
-            MouseArea {
-                id: backBtnMouse
-
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    settingsRoot.backend.updateSetting("customScripts", customScriptsEdit.text);
-                    var w = parseInt(panelWidthInput.text);
-                    if (!isNaN(w) && w >= 460 && w <= 1600)
-                        settingsRoot.backend.updateSetting("panelWidth", w);
-
-                    var sw = parseInt(sidebarWidthInput.text);
-                    if (!isNaN(sw) && sw >= 60 && sw <= 450)
-                        settingsRoot.backend.updateSetting("sidebarWidth", sw);
-
-                    var fs = parseInt(editorFontInput.text);
-                    if (!isNaN(fs) && fs >= 10 && fs <= 32)
-                        settingsRoot.backend.updateSetting("editorFontSize", fs);
-
-                    var zm = parseInt(previewZoomInput.text);
-                    if (!isNaN(zm) && zm >= 50 && zm <= 250)
-                        settingsRoot.backend.updateSetting("previewZoom", zm);
-
-                    settingsRoot.closeRequested();
-                }
-            }
-
         }
 
     }
@@ -1214,7 +1117,7 @@ Flickable {
                     DIcon {
                         visible: sectionBox.iconName !== ""
                         name: sectionBox.iconName
-                        size: 16
+                        size: Theme.iconSizeSmall
                         color: Theme.primary
                     }
 
@@ -1228,7 +1131,7 @@ Flickable {
 
                     DIcon {
                         name: sectionBox.expanded ? "expand_less" : "expand_more"
-                        size: 16
+                        size: Theme.iconSizeSmall
                         color: Theme.surfaceVariantText
                     }
 
@@ -1270,7 +1173,7 @@ Flickable {
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: Theme.spacingXS * 0.5
 
             StyledText {
                 text: toggleRow.title
@@ -1289,29 +1192,9 @@ Flickable {
 
         }
 
-        Rectangle {
-            width: 46
-            height: 26
-            radius: 13
-            color: toggleRow.checked ? Theme.primary : Theme.surfaceContainerHighest
-            border.color: Theme.outlineVariant
-            border.width: 1
-
-            Rectangle {
-                width: 20
-                height: 20
-                radius: 10
-                anchors.verticalCenter: parent.verticalCenter
-                x: toggleRow.checked ? parent.width - width - 3 : 3
-                color: toggleRow.checked ? Theme.onPrimary : Theme.surfaceText
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: toggleRow.toggled()
-            }
-
+        DToggle {
+            checked: toggleRow.checked
+            onToggled: toggleRow.toggled()
         }
 
     }

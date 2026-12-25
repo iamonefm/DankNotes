@@ -18,7 +18,7 @@ PluginComponent {
             DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "edit_note"
-                size: Math.max(22, Theme.barIconSize(barRoot.barThickness, 2))
+                size: barRoot.iconSize
                 color: Theme.widgetIconColor
             }
 
@@ -33,7 +33,7 @@ PluginComponent {
             DIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: "edit_note"
-                size: Math.max(22, Theme.barIconSize(barRoot.barThickness, 2))
+                size: barRoot.iconSize
                 color: Theme.widgetIconColor
             }
 

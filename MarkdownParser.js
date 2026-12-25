@@ -150,9 +150,17 @@ function renderMarkdownHtml(md, enableNorg, palette) {
 }
 
 function formatInline(s, enableNorg, palette) {
+
+  function unescapeHtml(str) {
+    return str
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">");
+  }
+
   var p = palette || {};
   var cCodeBg = p.codeBg || "transparent";
-  var cPrimary = p.primary || cPrimary;
+  var cPrimary = p.primary || "currentColor";
   var cSecondary = p.secondary || cPrimary;
 
 
@@ -186,11 +194,12 @@ function formatInline(s, enableNorg, palette) {
     s = s.replace(norgLinkRe, function (m, rawTarget, label) {
       var target = rawTarget.replace(rootPrefixRe, "").trim();
       var text = (label && label.trim()) ? label.trim() : target;
-      return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:" + cSecondary + ";text-decoration:none;'>" + text + "</a>";
+      return "<a href='wiki://" + encodeURIComponent(unescapeHtml(target)) + "' style='color:" + cSecondary + ";text-decoration:none;'>" + text + "</a>";
     });
     s = s.replace(norgExtRe, function (m, url, label) {
       var text = (label && label.trim()) ? label.trim() : url;
-      return "<a href='" + url + "' style='color:" + cPrimary + ";'>" + text + "</a>";
+      return "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
+
     });
   } else {
     s = s.replace(italicRe, "<i>$1</i>");
@@ -203,15 +212,23 @@ function formatInline(s, enableNorg, palette) {
     var target = parts[0].trim();
     var label = parts.length > 1 ? parts[1].trim() : target;
     if (urlCheckRe.test(target)) {
-      return "<a href='" + target + "' style='color:" + cPrimary + ";'>" + label + "</a>";
+      return "<a href='" + unescapeHtml(target) + "' style='color:" + cPrimary + ";'>" + label + "</a>";
     }
-    return "<a href='wiki://" + encodeURIComponent(target) + "' style='color:" + cPrimary + ";text-decoration:none;'>" + label + "</a>";
+    return "<a href='wiki://" + encodeURIComponent(unescapeHtml(target)) + "' style='color:" + cPrimary + ";text-decoration:none;'>" + label + "</a>";
   });
+
 
   var mdLinkRe = new RegExp(bs + "[([^" + bs + "]]+)" + bs + "]" + bs + "((https?://[^)" + bs + "s]+)" + bs + ")", "gi");
   var plainUrlRe = new RegExp("(^|[" + bs + "s(>])(https?://[^" + bs + "s<)" + String.fromCharCode(34) + "']+)", "gi");
-  s = s.replace(mdLinkRe, "<a href='$2' style='color:" + cPrimary + ";'>$1</a>");
-  s = s.replace(plainUrlRe, "$1<a href='$2' style='color:" + cPrimary + ";'>$2</a>");
+
+  s = s.replace(mdLinkRe, function (m, text, url) {
+    return "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
+  });
+  s = s.replace(plainUrlRe, function (m, prefix, url) {
+    return prefix + "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + url + "</a>";
+  });
+
+
+
   return s;
 }
-

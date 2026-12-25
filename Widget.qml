@@ -121,9 +121,6 @@ PluginComponent {
             root.backend.refreshTree();
         }
     }
-    pillClickAction: () => {
-        root.togglePanel();
-    }
 
     Connections {
         function onWindowModeChanged() {
@@ -623,7 +620,7 @@ PluginComponent {
                 sequence: "Ctrl+Shift+M"
                 context: Qt.WindowShortcut
                 onActivated: {
-                    if (!root.settingsOpen) {
+                    if (!root.settingsOpen && root.backend.availableDirs.length > 1) {
                         var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
                         root.backend.prepareMove(focusedItem);
                     }
@@ -634,7 +631,21 @@ PluginComponent {
                 sequence: "Ctrl+Shift+Delete"
                 context: Qt.WindowShortcut
                 onActivated: {
-                    if (!root.settingsOpen && root.backend.currentRelPath !== "") {
+                    if (root.settingsOpen)
+                        return ;
+
+                    var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                    if (focusedItem && focusedItem.nodeType === "item" && focusedItem.isDir) {
+                        if (focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
+                            root.backend.switchVault(focusedItem.vaultIndex, "");
+
+                        root.backend.selectedDir = focusedItem.relPath;
+                        root.backend.askDeleteFolder();
+                        card.forceActiveFocus();
+                    } else if (root.backend.selectedDir !== "" && sidebarItem && sidebarItem.activeFocus) {
+                        root.backend.askDeleteFolder();
+                        card.forceActiveFocus();
+                    } else if (root.backend.currentRelPath !== "") {
                         root.backend.askDeleteNote();
                         card.forceActiveFocus();
                     }
@@ -795,7 +806,7 @@ PluginComponent {
                     }
 
                     HeaderIconButton {
-                        visible: !root.settingsOpen && root.backend.currentRelPath !== ""
+                        visible: !root.settingsOpen && root.backend.currentRelPath !== "" && root.backend.availableDirs.length > 1
                         iconName: "drive_file_move"
                         active: root.backend.moveVisible
                         tooltipLabel: I18n.trFor("dankNotes", "Move to folder")
@@ -951,50 +962,25 @@ PluginComponent {
                             }
                         }
 
-                        Rectangle {
-                            width: 64
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.primary
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "OK")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                font.weight: Font.Medium
-                                color: Theme.onPrimary
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.backend.executeRename(renameInput.text)
-                            }
-
+                        DButton {
+                            implicitWidth: 64
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "OK")
+                            backgroundColor: Theme.primary
+                            textColor: Theme.onPrimary
+                            onClicked: root.backend.executeRename(renameInput.text)
                         }
 
-                        Rectangle {
-                            width: 64
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.surfaceContainerHighest
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Cancel")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: Theme.surfaceText
+                        DButton {
+                            implicitWidth: 64
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Cancel")
+                            backgroundColor: Theme.surfaceContainerHighest
+                            textColor: Theme.surfaceText
+                            onClicked: {
+                                root.backend.renameVisible = false;
+                                Qt.callLater(card.focusTree);
                             }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.backend.renameVisible = false;
-                                    Qt.callLater(card.focusTree);
-                                }
-                            }
-
                         }
 
                     }
@@ -1028,7 +1014,7 @@ PluginComponent {
                             color: Theme.surfaceVariantText
                         }
 
-                        Flickable {
+                        DFlickable {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
@@ -1039,7 +1025,7 @@ PluginComponent {
                                 id: moveDirsRow
 
                                 anchors.verticalCenter: parent.verticalCenter
-                                spacing: 6
+                                spacing: Theme.spacingXS + 2
 
                                 Repeater {
                                     model: root.backend.availableDirs
@@ -1078,28 +1064,16 @@ PluginComponent {
 
                         }
 
-                        Rectangle {
-                            width: 64
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.surfaceContainerHighest
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Cancel")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: Theme.surfaceText
+                        DButton {
+                            implicitWidth: 64
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Cancel")
+                            backgroundColor: Theme.surfaceContainerHighest
+                            textColor: Theme.surfaceText
+                            onClicked: {
+                                root.backend.moveVisible = false;
+                                Qt.callLater(card.focusTree);
                             }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.backend.moveVisible = false;
-                                    Qt.callLater(card.focusTree);
-                                }
-                            }
-
                         }
 
                     }
@@ -1135,53 +1109,28 @@ PluginComponent {
                             elide: Text.ElideMiddle
                         }
 
-                        Rectangle {
-                            width: 72
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.error
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Delete")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                font.weight: Font.Medium
-                                color: Theme.onError
+                        DButton {
+                            implicitWidth: 72
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Delete")
+                            backgroundColor: Theme.error
+                            textColor: Theme.onError
+                            onClicked: {
+                                root.backend.executeConfirmedDelete();
+                                Qt.callLater(card.focusTree);
                             }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.backend.executeConfirmedDelete();
-                                    Qt.callLater(card.focusTree);
-                                }
-                            }
-
                         }
 
-                        Rectangle {
-                            width: 64
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.surfaceContainerHighest
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Cancel")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: Theme.surfaceText
+                        DButton {
+                            implicitWidth: 64
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Cancel")
+                            backgroundColor: Theme.surfaceContainerHighest
+                            textColor: Theme.surfaceText
+                            onClicked: {
+                                root.backend.confirmDeleteVisible = false;
+                                Qt.callLater(card.focusTree);
                             }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.backend.confirmDeleteVisible = false;
-                                    Qt.callLater(card.focusTree);
-                                }
-                            }
-
                         }
 
                     }
@@ -1217,50 +1166,25 @@ PluginComponent {
                             elide: Text.ElideMiddle
                         }
 
-                        Rectangle {
-                            width: 72
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.primary
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Create")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                font.weight: Font.Medium
-                                color: Theme.onPrimary
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.backend.executeConfirmedCreate()
-                            }
-
+                        DButton {
+                            implicitWidth: 72
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Create")
+                            backgroundColor: Theme.primary
+                            textColor: Theme.onPrimary
+                            onClicked: root.backend.executeConfirmedCreate()
                         }
 
-                        Rectangle {
-                            width: 64
-                            height: 24
-                            radius: Theme.cornerRadius * 0.6
-                            color: Theme.surfaceContainerHighest
-
-                            StyledText {
-                                anchors.centerIn: parent
-                                text: I18n.trFor("dankNotes", "Cancel")
-                                font.pixelSize: Theme.fontSizeSmall - 1
-                                color: Theme.surfaceText
+                        DButton {
+                            implicitWidth: 64
+                            implicitHeight: 24
+                            text: I18n.trFor("dankNotes", "Cancel")
+                            backgroundColor: Theme.surfaceContainerHighest
+                            textColor: Theme.surfaceText
+                            onClicked: {
+                                root.backend.confirmCreateVisible = false;
+                                Qt.callLater(card.focusTree);
                             }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    root.backend.confirmCreateVisible = false;
-                                    Qt.callLater(card.focusTree);
-                                }
-                            }
-
                         }
 
                     }
@@ -1449,7 +1373,7 @@ PluginComponent {
                             color: Theme.surfaceVariantText
                         }
 
-                        Flickable {
+                        DFlickable {
                             Layout.fillWidth: true
                             height: 22
                             clip: true
@@ -1459,7 +1383,7 @@ PluginComponent {
                             Row {
                                 id: backlinksRow
 
-                                spacing: 4
+                                spacing: Theme.spacingXS
 
                                 Repeater {
                                     model: root.backend.backlinksModel
@@ -1570,7 +1494,7 @@ PluginComponent {
                                 id: cmdMenuBtnRow
 
                                 anchors.centerIn: parent
-                                spacing: 4
+                                spacing: Theme.spacingXS
 
                                 StyledText {
                                     text: I18n.trFor("dankNotes", "Commands")
@@ -1690,7 +1614,7 @@ PluginComponent {
 
                     anchors.fill: parent
                     anchors.margins: 7
-                    spacing: 4
+                    spacing: Theme.spacingXS
 
                     Repeater {
                         model: root.backend.parsedCustomScripts
@@ -1773,36 +1697,6 @@ PluginComponent {
                     onClicked: hBtn.clicked()
                 }
 
-            }
-
-        }
-
-    }
-
-    horizontalBarPill: Component {
-        Row {
-            spacing: Theme.spacingXS
-
-            DIcon {
-                anchors.verticalCenter: parent.verticalCenter
-                name: "edit_note"
-                size: Theme.barIconSize(root.barThickness, -2)
-                color: root.panelVisible ? Theme.primary : Theme.surfaceText
-            }
-
-        }
-
-    }
-
-    verticalBarPill: Component {
-        Column {
-            spacing: Theme.spacingXS
-
-            DIcon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                name: "edit_note"
-                size: Theme.barIconSize(root.barThickness, -2)
-                color: root.panelVisible ? Theme.primary : Theme.surfaceText
             }
 
         }

@@ -180,7 +180,7 @@ ColumnLayout {
     ColumnLayout {
         visible: sidebar.backend.vaults.length > 1 && sidebar.backend.vaultDisplayMode === "pill"
         Layout.fillWidth: true
-        spacing: 2
+        spacing: Theme.spacingXS * 0.5
 
         Rectangle {
             Layout.fillWidth: true
@@ -194,11 +194,11 @@ ColumnLayout {
                 anchors.fill: parent
                 anchors.leftMargin: Theme.spacingXS + 2
                 anchors.rightMargin: Theme.spacingXS
-                spacing: 4
+                spacing: Theme.spacingXS
 
                 DIcon {
                     name: "database"
-                    size: 13
+                    size: Theme.iconSizeSmall - 3
                     color: Theme.primary
                 }
 
@@ -214,20 +214,20 @@ ColumnLayout {
 
                 DIcon {
                     name: sidebar.vaultMenuOpen ? "expand_less" : "expand_more"
-                    size: 14
+                    size: Theme.iconSizeSmall - 2
                     color: Theme.surfaceVariantText
                 }
 
                 Rectangle {
                     width: 18
                     height: 18
-                    radius: 4
+                    radius: Theme.cornerRadius * 0.5
                     color: nextVaultMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                     DIcon {
                         anchors.centerIn: parent
                         name: "swap_horiz"
-                        size: 13
+                        size: Theme.iconSizeSmall - 3
                         color: Theme.surfaceVariantText
                     }
 
@@ -262,7 +262,7 @@ ColumnLayout {
         Rectangle {
             visible: sidebar.vaultMenuOpen
             Layout.fillWidth: true
-            implicitHeight: vaultMenuCol.implicitHeight + 6
+            implicitHeight: vaultMenuCol.implicitHeight + Theme.spacingXS + 2
             radius: Theme.cornerRadius * 0.75
             color: Theme.surfaceContainerHighest
             border.color: Theme.outlineVariant
@@ -272,8 +272,8 @@ ColumnLayout {
                 id: vaultMenuCol
 
                 anchors.fill: parent
-                anchors.margins: 3
-                spacing: 2
+                anchors.margins: Theme.spacingXS * 0.75
+                spacing: Theme.spacingXS * 0.5
 
                 Repeater {
                     model: sidebar.backend.vaults
@@ -285,18 +285,18 @@ ColumnLayout {
 
                         Layout.fillWidth: true
                         height: 24
-                        radius: 4
+                        radius: Theme.cornerRadius * 0.5
                         color: isCurrent ? Theme.primary : (vItemMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent")
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 6
-                            anchors.rightMargin: 6
-                            spacing: 5
+                            anchors.leftMargin: Theme.spacingXS + 2
+                            anchors.rightMargin: Theme.spacingXS + 2
+                            spacing: Theme.spacingXS
 
                             DIcon {
                                 name: isCurrent ? "check" : "database"
-                                size: 12
+                                size: Theme.iconSizeSmall - 4
                                 color: isCurrent ? Theme.onPrimary : Theme.secondary
                             }
 
@@ -344,11 +344,11 @@ ColumnLayout {
             anchors.fill: parent
             anchors.leftMargin: Theme.spacingXS + 2
             anchors.rightMargin: Theme.spacingXS
-            spacing: 2
+            spacing: Theme.spacingXS * 0.5
 
             DIcon {
                 name: "search"
-                size: 13
+                size: Theme.iconSizeSmall - 3
                 color: Theme.surfaceVariantText
             }
 
@@ -423,13 +423,13 @@ ColumnLayout {
                 visible: searchInput.text !== ""
                 width: 18
                 height: 18
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: clearSearchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "close"
-                    size: 12
+                    size: Theme.iconSizeSmall - 4
                     color: Theme.surfaceVariantText
                 }
 
@@ -447,13 +447,13 @@ ColumnLayout {
             Rectangle {
                 width: 20
                 height: 20
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: collapseAllMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: sidebar.backend.hasAnyExpandedDir ? "unfold_less" : "unfold_more"
-                    size: 14
+                    size: Theme.iconSizeSmall - 2
                     color: Theme.surfaceVariantText
                 }
 
@@ -482,7 +482,7 @@ ColumnLayout {
             anchors.fill: parent
             anchors.leftMargin: Theme.spacingXS + 2
             anchors.rightMargin: Theme.spacingXS
-            spacing: 2
+            spacing: Theme.spacingXS * 0.5
 
             TextInput {
                 id: newNoteInput
@@ -521,13 +521,13 @@ ColumnLayout {
             Rectangle {
                 width: 20
                 height: 20
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: mkdirBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "create_new_folder"
-                    size: 13
+                    size: Theme.iconSizeSmall - 3
                     color: Theme.primary
                 }
 
@@ -551,13 +551,13 @@ ColumnLayout {
                 visible: sidebar.backend.selectedDir !== ""
                 width: 20
                 height: 20
-                radius: 4
+                radius: Theme.cornerRadius * 0.5
                 color: rmdirBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                 DIcon {
                     anchors.centerIn: parent
                     name: "folder_delete"
-                    size: 13
+                    size: Theme.iconSizeSmall - 3
                     color: Theme.error
                 }
 
@@ -576,13 +576,13 @@ ColumnLayout {
 
     }
 
-    ListView {
+    DListView {
         id: treeView
 
         Layout.fillWidth: true
         Layout.fillHeight: true
         clip: true
-        spacing: 2
+        spacing: Theme.spacingXS * 0.5
         focus: true
         keyNavigationEnabled: true
         model: sidebar.backend.visibleTreeModel
@@ -591,9 +591,14 @@ ColumnLayout {
             sidebar.backend.currentTreeIndex = currentIndex;
             if (!sidebar.backend.programmaticTreeSync && activeFocus && currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) {
                 var item = sidebar.backend.visibleTreeModel[currentIndex];
-                if (item && (item.nodeType === "item" || item.nodeType === "pinned") && !item.isDir)
-                    navPreviewTimer.restart();
-
+                if (item) {
+                    if (item.nodeType === "item" && item.isDir) {
+                        sidebar.backend.selectedDir = item.relPath;
+                    } else if (item.nodeType === "item" || item.nodeType === "pinned") {
+                        sidebar.backend.selectedDir = "";
+                        navPreviewTimer.restart();
+                    }
+                }
             }
         }
         Keys.onUpPressed: function(event) {
@@ -712,7 +717,7 @@ ColumnLayout {
             readonly property bool isItemPinned: !isVaultAnchor && !modelData.isDir && (!!modelData.isPinned || isPinnedHeader)
             readonly property bool isKeyboardCursor: treeView.activeFocus && index === treeView.currentIndex
             readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
-            readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + 8) : 26
+            readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + Theme.spacingS) : 26
 
             width: ListView.view.width
             height: baseRowHeight + (modelData.hasDividerAfter ? 6 : 0)
@@ -736,9 +741,9 @@ ColumnLayout {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 height: baseRowHeight
-                anchors.leftMargin: 4 + (modelData.depth * 12)
+                anchors.leftMargin: Theme.spacingXS + (modelData.depth * 12)
                 anchors.rightMargin: Theme.spacingXS
-                spacing: 3
+                spacing: Theme.spacingXS * 0.75
 
                 Item {
                     visible: !isPinnedHeader
@@ -751,7 +756,7 @@ ColumnLayout {
                         visible: modelData.isDir
                         anchors.centerIn: parent
                         name: isVaultAnchor ? (modelData.isVaultExpanded ? "expand_more" : "chevron_right") : (isDirCollapsed ? "chevron_right" : "expand_more")
-                        size: 13
+                        size: Theme.iconSizeSmall - 3
                         color: isFlashing ? Theme.onPrimary : Theme.surfaceVariantText
                     }
 
@@ -760,13 +765,13 @@ ColumnLayout {
                         anchors.centerIn: parent
                         width: 16
                         height: 16
-                        radius: 4
+                        radius: Theme.cornerRadius * 0.5
                         color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
                         DIcon {
                             anchors.centerIn: parent
                             name: isItemPinned ? "close" : "star"
-                            size: 12
+                            size: Theme.iconSizeSmall - 4
                             color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : (Theme.warning || Theme.primary))
                         }
 
@@ -805,7 +810,7 @@ ColumnLayout {
                     DIcon {
                         anchors.centerIn: parent
                         name: isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? "close" : (isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article")))
-                        size: 13
+                        size: Theme.iconSizeSmall - 3
                         color: isFlashing ? Theme.onPrimary : (isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? (Theme.warning || Theme.primary) : (isNoteSelected ? Theme.primary : (isNorgFile ? Theme.secondary : Theme.surfaceVariantText))))))
                     }
 
@@ -841,15 +846,15 @@ ColumnLayout {
                     Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
                     Layout.topMargin: sidebar.backend.wrapTreeNames ? 5 : 0
                     height: 16
-                    width: Math.min(64, badgeTxt.implicitWidth + 8)
-                    radius: 4
+                    width: Math.min(64, badgeTxt.implicitWidth + Theme.spacingS)
+                    radius: Theme.cornerRadius * 0.5
                     color: isFlashing ? Theme.withAlpha(Theme.onPrimary, 0.2) : Theme.surfaceContainerHighest
 
                     StyledText {
                         id: badgeTxt
 
                         anchors.centerIn: parent
-                        width: parent.width - 6
+                        width: parent.width - Theme.spacingXS - 2
                         horizontalAlignment: Text.AlignHCenter
                         text: modelData.vaultBadge || ""
                         font.pixelSize: Theme.fontSizeSmall - 3
@@ -912,6 +917,7 @@ ColumnLayout {
                     if (modelData.isDir) {
                         sidebar.backend.selectedDir = (sidebar.backend.selectedDir === modelData.relPath) ? "" : modelData.relPath;
                     } else {
+                        sidebar.backend.selectedDir = "";
                         sidebar.clearSearchIfActive();
                         sidebar.backend.loadNote(modelData.relPath);
                     }
@@ -952,7 +958,7 @@ ColumnLayout {
         opacity: 0.4
     }
 
-    Flickable {
+    DFlickable {
         visible: sidebar.backend.tagsModel.length > 0
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(68, tagFlow.implicitHeight)
@@ -964,7 +970,7 @@ ColumnLayout {
             id: tagFlow
 
             width: parent.width
-            spacing: 4
+            spacing: Theme.spacingXS
 
             Repeater {
                 model: sidebar.backend.tagsModel
@@ -974,7 +980,7 @@ ColumnLayout {
                     readonly property bool isActiveTag: sidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()
 
                     height: 20
-                    width: tagLabel.implicitWidth + 10
+                    width: tagLabel.implicitWidth + Theme.spacingS + 2
                     radius: Theme.cornerRadius * 0.5
                     color: isActiveTag ? Theme.primary : (tagMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
 
