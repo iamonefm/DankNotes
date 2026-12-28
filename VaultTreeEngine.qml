@@ -6,6 +6,7 @@ Item {
     id: treeEngine
 
     property var queuedScanRequest: null
+    property string queuedBacklinksRelPath: ""
     required property var settingsStore
     required property var noteIO
     property var treeModel: new Array()
@@ -373,10 +374,15 @@ Item {
     function refreshBacklinks() {
         var curRel = noteIO.currentRelPath;
         if (!curRel) {
+            queuedBacklinksRelPath = "";
             backlinksModel = new Array();
             return ;
         }
-        var pyBacklinks = ["import os, sys, json, re", "args = iter(sys.argv)", "next(args)", "vault = next(args)", "cur_rel = next(args)", "norg_flag = next(args)", "all_vaults_raw = next(args)", "norg = (norg_flag == '1')", "vault_real = os.path.realpath(vault)", "excluded_roots = set()", "try:", "    for v in json.loads(all_vaults_raw):", "        vr = os.path.realpath(v)", "        if vr != vault_real:", "            excluded_roots.add(vr)", "except Exception:", "    pass", "exts = ('.md', '.norg') if norg else ('.md',)", "def strip_ext(p):", "    return p[:-5] if p.lower().endswith('.norg') else (p[:-3] if p.lower().endswith('.md') else p)", "cur_clean = strip_ext(cur_rel).lower()", "cur_base = os.path.basename(cur_clean)", "bs = chr(92)", "wiki_re = re.compile(bs + '[' + bs + '[([^' + bs + ']]+)' + bs + ']' + bs + ']')", "norg_re = re.compile(bs + '{:([^:}]+):' + bs + '}')", "res = list()", "for r, dirs, files in os.walk(vault):", "    dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded_roots]", "    for fn in sorted(files):", "        if not fn.lower().endswith(exts): continue", "        full = os.path.join(r, fn)", "        rel = os.path.relpath(full, vault).replace(chr(92), '/')", "        if rel == cur_rel: continue", "        try:", "            with open(full, 'r', encoding='utf-8', errors='ignore') as f:", "                txt = f.read()", "        except Exception:", "            continue", "        matched = False", "        for m in wiki_re.finditer(txt):", "            t = strip_ext(m.group(1).split('|').pop(0).strip()).lower()", "            if t == cur_clean or ('/' not in t and t == cur_base):", "                matched = True; break", "        if not matched and norg:", "            for m in norg_re.finditer(txt):", "                raw_t = m.group(1).strip()", "                if raw_t.startswith('$/'): raw_t = raw_t[2:]", "                t = strip_ext(raw_t).lower()", "                if t == cur_clean or ('/' not in t and t == cur_base):", "                    matched = True; break", "        if matched:", "            res.append({'name': os.path.basename(strip_ext(rel)), 'relPath': rel})", "print(json.dumps(res, ensure_ascii=False))"].join("\n");
+        if (backlinksProc.running) {
+            queuedBacklinksRelPath = curRel;
+            return ;
+        }
+        var pyBacklinks = ["import os, sys, json, re", "args = iter(sys.argv)", "next(args)", "vault = next(args)", "cur_rel = next(args)", "norg_flag = next(args)", "all_vaults_raw = next(args)", "norg = (norg_flag == '1')", "vault_real = os.path.realpath(vault)", "excluded_roots = set()", "try:", "    for v in json.loads(all_vaults_raw):", "        vr = os.path.realpath(v)", "        if vr != vault_real:", "            excluded_roots.add(vr)", "except Exception:", "    pass", "exts = ('.md', '.norg') if norg else ('.md',)", "def strip_ext(p):", "    return p[:-5] if p.lower().endswith('.norg') else (p[:-3] if p.lower().endswith('.md') else p)", "cur_clean = strip_ext(cur_rel).lower()", "cur_base = os.path.basename(cur_clean)", "bs = chr(92)", "wiki_re = re.compile(bs + '[' + bs + '[([^' + bs + ']]+)' + bs + ']' + bs + ']')", "norg_re = re.compile(bs + '{:([^:}]+):' + bs + '}')", "res = list()", "for r, dirs, files in os.walk(vault):", "    dirs[:] = [d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded_roots]", "    for fn in sorted(files):", "        if not fn.lower().endswith(exts): continue", "        full = os.path.join(r, fn)", "        rel = os.path.relpath(full, vault).replace(chr(92), '/')", "        if rel == cur_rel: continue", "        try:", "            with open(full, 'r', encoding='utf-8', errors='ignore') as f:", "                txt = f.read()", "        except Exception:", "            continue", "        matched = False", "        for m in wiki_re.finditer(txt):", "            t = strip_ext(m.group(1).split('|').pop(0).strip()).lower()", "            if t == cur_clean or ('/' not in t and t == cur_base):", "                matched = True; break", "        if not matched and norg:", "            for m in norg_re.finditer(txt):", "                raw_t = m.group(1).strip()", "                if raw_t.startswith('$/'): raw_t = raw_t[2:]", "                t = strip_ext(raw_t).lower()", "                if t == cur_clean or ('/' not in t and t == cur_base):", "                    matched = True; break", "        if matched:", "            res.append({'name': os.path.basename(strip_ext(rel)), 'relPath': rel})", "print(json.dumps({'relPath': cur_rel, 'items': res}, ensure_ascii=False))"].join("\n");
         backlinksProc.command = ["python3", "-c", pyBacklinks, settingsStore.resolvedVaultDir, curRel, settingsStore.enableNorg ? "1" : "0", JSON.stringify(settingsStore.allResolvedVaultDirs)];
         backlinksProc.running = true;
     }
@@ -481,14 +487,28 @@ Item {
             onStreamFinished: {
                 try {
                     var parsed = JSON.parse(this.text);
-                    if (Array.isArray(parsed))
-                        treeEngine.backlinksModel = parsed;
+                    if (parsed && parsed.relPath === noteIO.currentRelPath && Array.isArray(parsed.items))
+                        treeEngine.backlinksModel = parsed.items;
 
                 } catch (e) {
                 }
             }
         }
 
+    }
+
+    Connections {
+        function onRunningChanged() {
+            if (!backlinksProc.running && treeEngine.queuedBacklinksRelPath !== "") {
+                var nextRel = treeEngine.queuedBacklinksRelPath;
+                treeEngine.queuedBacklinksRelPath = "";
+                if (nextRel === noteIO.currentRelPath)
+                    treeEngine.refreshBacklinks();
+
+            }
+        }
+
+        target: backlinksProc
     }
 
 }

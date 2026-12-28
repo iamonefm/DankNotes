@@ -154,8 +154,10 @@ function renderMarkdownHtml(md, enableNorg, palette) {
 
 function formatInline(s, enableNorg, palette) {
   function decodeEntities(str) {
-    return str.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    return str.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   }
+
+
   function safeHref(escapedUrl) {
     return escapedUrl.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
   }

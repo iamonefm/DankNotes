@@ -855,7 +855,7 @@ Item {
             wrapMode: TextEdit.WordWrap
             color: Theme.surfaceText
             font.pixelSize: Math.max(9, Math.round(Theme.fontSizeMedium * (editorRoot.backend.previewZoom / 100)))
-            text: MdParser.renderMarkdownHtml(editorRoot.backend.currentContent, editorRoot.backend.enableNorg, {
+            text: MdParser.renderMarkdownHtml(editorRoot.backend.currentContent, editorRoot.backend.enableNorg && editorRoot.backend.currentRelPath.toLowerCase().endsWith(".norg"), {
                 "codeBg": String(Theme.surfaceContainerHigh),
                 "primary": String(Theme.primary),
                 "secondary": String(Theme.secondary),

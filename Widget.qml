@@ -421,7 +421,7 @@ PluginComponent {
                 if (fullPath === "")
                     return ;
 
-                Quickshell.clipboardText = fullPath;
+                Quickshell.execDetached(["dms", "cl", "copy", fullPath]);
                 card.pathCopiedHint = true;
                 copiedHintTimer.restart();
             }
