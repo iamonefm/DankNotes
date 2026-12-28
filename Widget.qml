@@ -1457,7 +1457,7 @@ PluginComponent {
 
                         StyledText {
                             Layout.fillWidth: true
-                            textFormat: Text.RichText
+                            textFormat: Text.PlainText
                             text: {
                                 if (card.pathCopiedHint)
                                     return I18n.trFor("dankNotes", "✓ Full path copied to clipboard");

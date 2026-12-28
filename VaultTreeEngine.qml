@@ -5,6 +5,7 @@ import Quickshell.Io
 Item {
     id: treeEngine
 
+    property var queuedScanRequest: null
     required property var settingsStore
     required property var noteIO
     property var treeModel: new Array()
@@ -322,6 +323,12 @@ Item {
     }
 
     function runGlobalSearch() {
+        if (treeProc.running) {
+            queuedScanRequest = {
+                "global": true
+            }; // или { global: false, vaultIndex: vIdx }
+            return ;
+        }
         isGlobalSearchScan = true;
         scanningVaultIndex = settingsStore.activeVaultIndex;
         var vaultEntries = new Array();
@@ -332,7 +339,7 @@ Item {
                 "dir": settingsStore.resolvePath(settingsStore.vaults[i].path)
             });
         }
-        var pyGlobal = ["import os, sys, json", "args = iter(sys.argv)", "next(args)", "vaults_raw = next(args)", "raw_q = next(args)", "norg_flag = next(args)", "query = raw_q.strip().lower()", "norg = (norg_flag == '1')", "exts = ('.md', '.norg') if norg else ('.md',)", "vaults = json.loads(vaults_raw)", "all_reals = [os.path.realpath(v['dir']) for v in vaults]", "items = list()", "for v in vaults:", "    v_idx = v['index']", "    v_name = v['name']", "    v_dir = v['dir']", "    if not os.path.isdir(v_dir): continue", "    v_real = os.path.realpath(v_dir)", "    excluded = set(r for r in all_reals if r != v_real)", "    for r, dirs, files in os.walk(v_dir):", "        dirs[:] = sorted([d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded], key=lambda x: x.lower())", "        for fn in sorted(files, key=lambda x: x.lower()):", "            if fn.startswith('.') or not fn.lower().endswith(exts): continue", "            full = os.path.join(r, fn)", "            rel = os.path.relpath(full, v_dir).replace(chr(92), '/')", "            disp = fn[:-5] if fn.lower().endswith('.norg') else fn[:-3]", "            matched = query in disp.lower() or query in rel.lower()", "            if not matched:", "                try:", "                    with open(full, 'r', encoding='utf-8', errors='ignore') as f:", "                        matched = query in f.read().lower()", "                except Exception:", "                    pass", "            if matched:", "                items.append({'nodeType': 'item', 'vaultIndex': v_idx, 'vaultBadge': v_name, 'name': disp, 'relPath': rel, 'isDir': False, 'isPinned': False, 'depth': 0, 'hasDividerAfter': False})", "print(json.dumps({'globalSearch': True, 'items': items}, ensure_ascii=False))"].join("\n");
+        var pyGlobal = ["import os, sys, json", "args = iter(sys.argv)", "next(args)", "vaults_raw = next(args)", "raw_q = next(args)", "norg_flag = next(args)", "query = raw_q.strip().lower()", "norg = (norg_flag == '1')", "exts = ('.md', '.norg') if norg else ('.md',)", "vaults = json.loads(vaults_raw)", "all_reals = [os.path.realpath(v['dir']) for v in vaults]", "items = list()", "for v in vaults:", "    v_idx = v['index']", "    v_name = v['name']", "    v_dir = v['dir']", "    if not os.path.isdir(v_dir): continue", "    v_real = os.path.realpath(v_dir)", "    excluded = set(r for r in all_reals if r != v_real)", "    for r, dirs, files in os.walk(v_dir):", "        dirs[:] = sorted([d for d in dirs if not d.startswith('.') and os.path.realpath(os.path.join(r, d)) not in excluded], key=lambda x: x.lower())", "        for fn in sorted(files, key=lambda x: x.lower()):", "            if fn.startswith('.') or not fn.lower().endswith(exts): continue", "            full = os.path.join(r, fn)", "            rel = os.path.relpath(full, v_dir).replace(chr(92), '/')", "            disp = fn[:-5] if fn.lower().endswith('.norg') else fn[:-3]", "            matched = query in disp.lower() or query in rel.lower()", "            if not matched:", "                try:", "                    with open(full, 'r', encoding='utf-8', errors='ignore') as f:", "                        matched = query in f.read().lower()", "                except Exception:", "                    pass", "            if matched:", "                items.append({'nodeType': 'item', 'vaultIndex': v_idx, 'vaultBadge': v_name, 'name': disp, 'relPath': rel, 'isDir': False, 'isPinned': False, 'depth': 0, 'hasDividerAfter': False})", "print(json.dumps({'globalSearch': True, 'query': raw_q, 'items': items}, ensure_ascii=False))"].join("\n");
         treeProc.command = ["python3", "-c", pyGlobal, JSON.stringify(vaultEntries), searchQuery, settingsStore.enableNorg ? "1" : "0"];
         treeProc.running = true;
     }
@@ -342,11 +349,18 @@ Item {
             runGlobalSearch();
             return ;
         }
+        if (treeProc.running) {
+            queuedScanRequest = {
+                "global": false,
+                "vaultIndex": vIdx
+            };
+            return ;
+        }
         isGlobalSearchScan = false;
         scanningVaultIndex = vIdx;
         var targetDir = settingsStore.resolvePath(settingsStore.vaults[vIdx].path);
-        var pyTree = ["import os, sys, json", "args = iter(sys.argv)", "next(args)", "vault = next(args)", "raw_q = next(args)", "norg_flag = next(args)", "all_vaults_raw = next(args)", "query = raw_q.strip().lower()", "norg = (norg_flag == '1')", "os.makedirs(vault, exist_ok=True)", "vault_real = os.path.realpath(vault)", "excluded_roots = set()", "try:", "    for v in json.loads(all_vaults_raw):", "        vr = os.path.realpath(v)", "        if vr != vault_real:", "            excluded_roots.add(vr)", "except Exception:", "    pass", "exts = ('.md', '.norg') if norg else ('.md',)", "items = list()", "def walk(cur, depth):", "    try:", "        entries = sorted(os.listdir(cur), key=lambda x: (not os.path.isdir(os.path.join(cur, x)), x.lower()))", "    except Exception:", "        return", "    for e in entries:", "        if e.startswith('.'): continue", "        full = os.path.join(cur, e)", "        rel = os.path.relpath(full, vault).replace(chr(92), '/')", "        if os.path.isdir(full):", "            if os.path.realpath(full) in excluded_roots:", "                continue", "            if not query:", "                items.append({'name': e, 'relPath': rel, 'isDir': True, 'depth': depth})", "            walk(full, depth + 1)", "        elif e.lower().endswith(exts):", "            disp = e[:-5] if e.lower().endswith('.norg') else e[:-3]", "            if query:", "                matched = query in disp.lower() or query in rel.lower()", "                if not matched:", "                    try:", "                        with open(full, 'r', encoding='utf-8', errors='ignore') as f:", "                            matched = query in f.read().lower()", "                    except Exception:", "                        pass", "                if not matched: continue", "            items.append({'name': disp, 'relPath': rel, 'isDir': False, 'depth': 0 if query else depth})", "walk(vault, 0)", "print(json.dumps({'items': items, 'tags': list()}, ensure_ascii=False))"].join("\n");
-        treeProc.command = ["python3", "-c", pyTree, targetDir, searchQuery, settingsStore.enableNorg ? "1" : "0", JSON.stringify(settingsStore.allResolvedVaultDirs)];
+        var pyScript = ["import os, sys, json, re", "_, root_dir, raw_q, norg_flag, vaults_json, idx_str = sys.argv[:6]", "q = raw_q.strip().lower()", "norg = (norg_flag == '1')", "os.makedirs(root_dir, exist_ok=True)", "root_real = os.path.realpath(root_dir)", "excluded = {os.path.realpath(v) for v in json.loads(vaults_json) if os.path.realpath(v) != root_real}", "exts = ('.md', '.norg') if norg else ('.md',)", "tag_pat = re.compile(r'(?:^|\\s)#([\\w-]+)', re.UNICODE)", "tags_found, entries = set(), []", "def extract_tags(txt):", "    in_blk = False", "    for ln in txt.splitlines():", "        s = ln.strip()", "        if s.startswith(chr(96) * 3) or (norg and (s.startswith('@code') or s == '@end')):", "            in_blk = not in_blk", "            continue", "        if not in_blk:", "            for t in tag_pat.findall(ln):", "                tags_found.add(t.lower())", "def scan_dir(cur, lvl):", "    try:", "        names = sorted(os.listdir(cur), key=lambda x: (not os.path.isdir(os.path.join(cur, x)), x.lower()))", "    except Exception:", "        return", "    for nm in names:", "        if nm.startswith('.'): continue", "        fp = os.path.join(cur, nm)", "        rp = os.path.relpath(fp, root_dir).replace(chr(92), '/')", "        if os.path.isdir(fp):", "            if os.path.realpath(fp) in excluded: continue", "            if not q: entries.append({'name': nm, 'relPath': rp, 'isDir': True, 'depth': lvl})", "            scan_dir(fp, lvl + 1)", "        elif nm.lower().endswith(exts):", "            title = nm[:-5] if nm.lower().endswith('.norg') else nm[:-3]", "            body = ''", "            try:", "                with open(fp, 'r', encoding='utf-8', errors='ignore') as fh:", "                    body = fh.read()", "                extract_tags(body)", "            except Exception:", "                pass", "            if q and (q not in title.lower() and q not in rp.lower() and q not in body.lower()): continue", "            entries.append({'name': title, 'relPath': rp, 'isDir': False, 'depth': 0 if q else lvl})", "scan_dir(root_dir, 0)", "tags_list = [{'tag': '#' + t} for t in sorted(tags_found)]", "print(json.dumps({'vaultIndex': int(idx_str), 'query': raw_q, 'items': entries, 'tags': tags_list}, ensure_ascii=False))"].join("\n");
+        treeProc.command = ["python3", "-c", pyScript, targetDir, searchQuery, settingsStore.enableNorg ? "1" : "0", JSON.stringify(settingsStore.allResolvedVaultDirs), String(vIdx)];
         treeProc.running = true;
     }
 
@@ -374,12 +388,15 @@ Item {
             onStreamFinished: {
                 try {
                     var parsed = JSON.parse(this.text);
+                    if (parsed && parsed.query !== undefined && parsed.query !== treeEngine.searchQuery)
+                        return ;
+
                     var items = Array.isArray(parsed) ? parsed : (parsed.items || new Array());
                     if (parsed && parsed.globalSearch === true) {
                         treeEngine.globalSearchResults = items;
                         return ;
                     }
-                    var scannedIdx = treeEngine.scanningVaultIndex;
+                    var scannedIdx = (parsed && parsed.vaultIndex !== undefined) ? Number(parsed.vaultIndex) : treeEngine.scanningVaultIndex;
                     var nextCache = Object.assign({
                     }, treeEngine.vaultTreesCache);
                     nextCache[String(scannedIdx)] = items;
@@ -429,11 +446,35 @@ Item {
                     } else if (noteIO.currentRelPath !== "" && treeEngine.searchQuery.trim() === "") {
                         treeEngine.syncTreeToNote(noteIO.currentRelPath);
                     }
-                } catch (e) {
+                } catch (err) {
+                    console.warn("DankNotes tree parse error:", err, this.text);
                 }
             }
         }
 
+        stderr: StdioCollector {
+            onStreamFinished: {
+                if (this.text && this.text.trim() !== "")
+                    console.warn("DankNotes treeProc stderr:", this.text);
+
+            }
+        }
+
+    }
+
+    Connections {
+        function onRunningChanged() {
+            if (!treeProc.running && treeEngine.queuedScanRequest !== null) {
+                var nextReq = treeEngine.queuedScanRequest;
+                treeEngine.queuedScanRequest = null;
+                if (nextReq.global)
+                    treeEngine.runGlobalSearch();
+                else
+                    treeEngine.refreshTreeForVault(nextReq.vaultIndex);
+            }
+        }
+
+        target: treeProc
     }
 
     Process {

@@ -977,7 +977,7 @@ ColumnLayout {
 
                 Rectangle {
                     required property var modelData
-                    readonly property bool isActiveTag: sidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()
+                    readonly property bool isActiveTag: !!sidebar && sidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()
 
                     height: 20
                     width: tagLabel.implicitWidth + Theme.spacingS + 2
@@ -1000,6 +1000,9 @@ ColumnLayout {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
+                            if (!sidebar)
+                                return ;
+
                             var nextQ = isActiveTag ? "" : modelData.tag;
                             searchInput.text = nextQ;
                             sidebar.backend.searchQuery = nextQ;

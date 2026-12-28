@@ -863,7 +863,8 @@ Item {
                 "warning": String(Theme.warning || Theme.primary),
                 "error": String(Theme.error),
                 "muted": String(Theme.surfaceVariantText),
-                "emptyText": I18n.trFor("dankNotes", "Empty note...")
+                "emptyText": I18n.trFor("dankNotes", "Empty note..."),
+                "monoFont": String(Theme.monoFontFamily || "monospace")
             })
             onLinkActivated: function(link) {
                 if (!link)

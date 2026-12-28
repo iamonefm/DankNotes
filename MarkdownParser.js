@@ -8,6 +8,7 @@ function renderMarkdownHtml(md, enableNorg, palette) {
   var cSuccess = p.success || cPrimary;
   var cWarning = p.warning || cPrimary;
   var cError = p.error || cPrimary;
+  var mono = p.monoFont || "monospace";
   var cMuted = p.muted || "currentColor";
 
   var emptyLabel = p.emptyText || "Empty note...";
@@ -66,7 +67,7 @@ function renderMarkdownHtml(md, enableNorg, palette) {
 
     if (!inCode && isFenceStart) {
       inCode = true;
-      out.push("<pre style='background:" + cCodeBg + ";padding:8px;border-radius:6px;font-family:monospace;'>");
+      out.push("<pre style='background:" + cCodeBg + ";padding:8px;border-radius:6px;font-family:" + mono + ";'>");
       continue;
     } else if (inCode && isFenceEnd) {
       inCode = false;
@@ -149,16 +150,24 @@ function renderMarkdownHtml(md, enableNorg, palette) {
   return out.join("");
 }
 
-function formatInline(s, enableNorg, palette) {
 
-  function unescapeHtml(str) {
-    return str
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">");
+
+function formatInline(s, enableNorg, palette) {
+  function decodeEntities(str) {
+    return str.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+  }
+  function safeHref(escapedUrl) {
+    return escapedUrl.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+  }
+  function encodeWikiTarget(escapedTarget) {
+    return encodeURIComponent(decodeEntities(escapedTarget)).replace(/'/g, "%27");
   }
 
+
+
+
   var p = palette || {};
+  var mono = p.monoFont || "monospace";
   var cCodeBg = p.codeBg || "transparent";
   var cPrimary = p.primary || "currentColor";
   var cSecondary = p.secondary || cPrimary;
@@ -175,7 +184,7 @@ function formatInline(s, enableNorg, palette) {
   var strikeRe = new RegExp("~~([^~]+)~~", "g");
   var urlCheckRe = new RegExp("^https?://", "i");
 
-  s = s.replace(codeRe, "<code style='background:" + cCodeBg + ";padding:1px 4px;border-radius:3px;font-family:monospace;'>$1</code>");
+  s = s.replace(codeRe, "<code style='background:" + cCodeBg + ";padding:1px 4px;border-radius:3px;font-family:" + mono + ";'>$1</code>");
   s = s.replace(boldRe, "<b>$1</b>");
 
   if (enableNorg) {
@@ -194,11 +203,11 @@ function formatInline(s, enableNorg, palette) {
     s = s.replace(norgLinkRe, function (m, rawTarget, label) {
       var target = rawTarget.replace(rootPrefixRe, "").trim();
       var text = (label && label.trim()) ? label.trim() : target;
-      return "<a href='wiki://" + encodeURIComponent(unescapeHtml(target)) + "' style='color:" + cSecondary + ";text-decoration:none;'>" + text + "</a>";
+      return "<a href='wiki://" + encodeWikiTarget(target) + "' style='color:" + cSecondary + ";text-decoration:none;'>" + text + "</a>";
     });
     s = s.replace(norgExtRe, function (m, url, label) {
       var text = (label && label.trim()) ? label.trim() : url;
-      return "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
+      return "<a href='" + safeHref(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
 
     });
   } else {
@@ -212,9 +221,9 @@ function formatInline(s, enableNorg, palette) {
     var target = parts[0].trim();
     var label = parts.length > 1 ? parts[1].trim() : target;
     if (urlCheckRe.test(target)) {
-      return "<a href='" + unescapeHtml(target) + "' style='color:" + cPrimary + ";'>" + label + "</a>";
+      return "<a href='" + safeHref(target) + "' style='color:" + cPrimary + ";'>" + label + "</a>";
     }
-    return "<a href='wiki://" + encodeURIComponent(unescapeHtml(target)) + "' style='color:" + cPrimary + ";text-decoration:none;'>" + label + "</a>";
+    return "<a href='wiki://" + encodeWikiTarget(target) + "' style='color:" + cPrimary + ";text-decoration:none;'>" + label + "</a>";
   });
 
 
@@ -222,10 +231,10 @@ function formatInline(s, enableNorg, palette) {
   var plainUrlRe = new RegExp("(^|[" + bs + "s(>])(https?://[^" + bs + "s<)" + String.fromCharCode(34) + "']+)", "gi");
 
   s = s.replace(mdLinkRe, function (m, text, url) {
-    return "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
+    return "<a href='" + safeHref(url) + "' style='color:" + cPrimary + ";'>" + text + "</a>";
   });
   s = s.replace(plainUrlRe, function (m, prefix, url) {
-    return prefix + "<a href='" + unescapeHtml(url) + "' style='color:" + cPrimary + ";'>" + url + "</a>";
+    return prefix + "<a href='" + safeHref(url) + "' style='color:" + cPrimary + ";'>" + url + "</a>";
   });
 
 
