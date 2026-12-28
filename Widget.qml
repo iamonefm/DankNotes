@@ -119,6 +119,7 @@ PluginComponent {
                 root.previewMode = true;
             }
             root.backend.refreshTree();
+            root.backend.reloadCurrentNoteIfClean();
         }
     }
 
@@ -620,9 +621,14 @@ PluginComponent {
                 sequence: "Ctrl+Shift+M"
                 context: Qt.WindowShortcut
                 onActivated: {
-                    if (!root.settingsOpen && root.backend.availableDirs.length > 1) {
+                    if (!root.settingsOpen) {
                         var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
-                        root.backend.prepareMove(focusedItem);
+                        if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
+                            root.backend.switchVault(focusedItem.vaultIndex, "");
+
+                        if (root.backend.availableDirs.length > 1)
+                            root.backend.prepareMove(focusedItem);
+
                     }
                 }
             }
@@ -746,6 +752,9 @@ PluginComponent {
                 onActivated: {
                     if (!root.settingsOpen) {
                         var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                        if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
+                            root.backend.switchVault(focusedItem.vaultIndex, "");
+
                         root.backend.prepareRename(focusedItem);
                     }
                 }

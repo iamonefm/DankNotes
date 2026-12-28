@@ -74,6 +74,10 @@ Item {
     signal treeSynced(int index)
     signal renameRequested(string initialText, int selectStart)
 
+    function reloadCurrentNoteIfClean() {
+        noteIO.reloadCurrentNoteIfClean();
+    }
+
     function getSetting(key, fallback) {
         return settingsStore.getSetting(key, fallback);
     }
@@ -126,6 +130,11 @@ Item {
         prevCache[String(prevIdx)] = treeEngine.treeModel;
         treeEngine.vaultTreesCache = prevCache;
         treeEngine.treeModel = prevCache[String(idx)] || new Array();
+        var prevTags = Object.assign({
+        }, treeEngine.vaultTagsCache);
+        prevTags[String(prevIdx)] = treeEngine.tagsModel;
+        treeEngine.vaultTagsCache = prevTags;
+        treeEngine.tagsModel = prevTags[String(idx)] || new Array();
         if (!settingsStore.setActiveVaultIndex(idx))
             return ;
 
@@ -156,6 +165,11 @@ Item {
             prevCache[String(prevIdx)] = treeEngine.treeModel;
             treeEngine.vaultTreesCache = prevCache;
             treeEngine.treeModel = prevCache[String(idx)] || new Array();
+            var prevTags = Object.assign({
+            }, treeEngine.vaultTagsCache);
+            prevTags[String(prevIdx)] = treeEngine.tagsModel;
+            treeEngine.vaultTagsCache = prevTags;
+            treeEngine.tagsModel = prevTags[String(idx)] || new Array();
             settingsStore.setActiveVaultIndex(idx);
             settingsStore.ensureVaultExpanded(idx);
         }
@@ -177,9 +191,17 @@ Item {
             prevCache[String(prevIdx)] = treeEngine.treeModel;
             treeEngine.vaultTreesCache = prevCache;
             treeEngine.treeModel = prevCache[String(idx)] || new Array();
+            var prevTags = Object.assign({
+            }, treeEngine.vaultTagsCache);
+            prevTags[String(prevIdx)] = treeEngine.tagsModel;
+            treeEngine.vaultTagsCache = prevTags;
+            treeEngine.tagsModel = prevTags[String(idx)] || new Array();
             settingsStore.setActiveVaultIndex(idx);
             settingsStore.ensureVaultExpanded(idx);
             treeEngine.selectedDir = "";
+            if (!treeEngine.vaultTagsCache[String(idx)])
+                treeEngine.refreshTreeForVault(idx);
+
         }
         noteIO.loadNote(targetNoteRelPath);
     }

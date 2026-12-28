@@ -567,7 +567,14 @@ ColumnLayout {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: sidebar.backend.askDeleteFolder()
+                    onClicked: {
+                        var cur = (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[treeView.currentIndex] : null;
+                        if (cur && cur.isDir && cur.vaultIndex !== undefined && cur.vaultIndex !== sidebar.backend.activeVaultIndex) {
+                            sidebar.backend.switchVault(cur.vaultIndex, "");
+                            sidebar.backend.selectedDir = cur.relPath;
+                        }
+                        sidebar.backend.askDeleteFolder();
+                    }
                 }
 
             }

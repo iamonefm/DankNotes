@@ -34,6 +34,12 @@ Item {
     signal noteCreated(string relPath)
     signal renameRequested(string initialText, int selectStart)
 
+    function reloadCurrentNoteIfClean() {
+        if (currentRelPath !== "" && !isDirty)
+            loadNote(currentRelPath);
+
+    }
+
     function flushOnClose() {
         autosaveTimer.stop();
         if (settingsStore.saveOnClose && currentRelPath !== "" && isDirty) {
@@ -447,7 +453,10 @@ Item {
     Process {
         id: customProc
 
-        onExited: treeEngine.refreshTree()
+        onExited: {
+            treeEngine.refreshTree();
+            noteIO.reloadCurrentNoteIfClean();
+        }
     }
 
     Timer {

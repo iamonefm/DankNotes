@@ -10,6 +10,8 @@ Item {
     required property var noteIO
     property var treeModel: new Array()
     property var globalSearchResults: new Array()
+    property var vaultTagsCache: ({
+    })
     property var vaultTreesCache: ({
     })
     property var vaultCollapsedDirs: ({
@@ -387,61 +389,56 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var parsed = JSON.parse(this.text);
-                    if (parsed && parsed.query !== undefined && parsed.query !== treeEngine.searchQuery)
+                    var payload = JSON.parse(this.text);
+                    if (payload && payload.query !== undefined && payload.query !== treeEngine.searchQuery)
                         return ;
 
-                    var items = Array.isArray(parsed) ? parsed : (parsed.items || new Array());
-                    if (parsed && parsed.globalSearch === true) {
-                        treeEngine.globalSearchResults = items;
+                    var rows = Array.isArray(payload) ? payload : (payload.items || []);
+                    if (payload && payload.globalSearch === true) {
+                        treeEngine.globalSearchResults = rows;
                         return ;
                     }
-                    var scannedIdx = (parsed && parsed.vaultIndex !== undefined) ? Number(parsed.vaultIndex) : treeEngine.scanningVaultIndex;
-                    var nextCache = Object.assign({
+                    var vIdx = (payload && payload.vaultIndex !== undefined) ? Number(payload.vaultIndex) : treeEngine.scanningVaultIndex;
+                    var treesCopy = Object.assign({
                     }, treeEngine.vaultTreesCache);
-                    nextCache[String(scannedIdx)] = items;
-                    treeEngine.vaultTreesCache = nextCache;
-                    if (scannedIdx !== settingsStore.activeVaultIndex)
+                    treesCopy[String(vIdx)] = rows;
+                    treeEngine.vaultTreesCache = treesCopy;
+                    if (Array.isArray(payload.tags)) {
+                        var tagsCopy = Object.assign({
+                        }, treeEngine.vaultTagsCache);
+                        tagsCopy[String(vIdx)] = payload.tags;
+                        treeEngine.vaultTagsCache = tagsCopy;
+                    }
+                    if (vIdx !== settingsStore.activeVaultIndex)
                         return ;
 
-                    if (Array.isArray(parsed.tags))
-                        treeEngine.tagsModel = parsed.tags;
-
-                    treeEngine.treeModel = items;
+                    treeEngine.tagsModel = treeEngine.vaultTagsCache[String(vIdx)] || [];
+                    treeEngine.treeModel = rows;
                     if (!treeEngine.initialTreeApplied) {
                         treeEngine.initialTreeApplied = true;
-                        settingsStore.ensureVaultExpanded(scannedIdx);
-                        var targetNote = treeEngine.pendingNoteAfterSwitch || noteIO.currentRelPath || settingsStore.savedLastNote;
+                        settingsStore.ensureVaultExpanded(vIdx);
+                        var openPath = treeEngine.pendingNoteAfterSwitch || noteIO.currentRelPath || settingsStore.savedLastNote;
                         treeEngine.pendingNoteAfterSwitch = "";
-                        var found = false;
-                        if (targetNote !== "") {
-                            for (var i = 0; i < items.length; i++) {
-                                if (!items[i].isDir && items[i].relPath === targetNote) {
-                                    found = true;
-                                    break;
-                                }
-                            }
+                        var exists = rows.some(function(entry) {
+                            return !entry.isDir && entry.relPath === openPath;
+                        });
+                        if (!exists) {
+                            var firstFile = rows.find(function(entry) {
+                                return !entry.isDir;
+                            });
+                            openPath = firstFile ? firstFile.relPath : "";
                         }
-                        if (!found) {
-                            targetNote = "";
-                            for (var j = 0; j < items.length; j++) {
-                                if (!items[j].isDir) {
-                                    targetNote = items[j].relPath;
-                                    break;
-                                }
-                            }
-                        }
-                        treeEngine.applyFolderStateForNote(targetNote);
-                        if (targetNote !== "" && noteIO.currentRelPath !== targetNote) {
-                            noteIO.loadNote(targetNote);
-                        } else if (targetNote !== "") {
-                            treeEngine.syncTreeToNote(targetNote);
+                        treeEngine.applyFolderStateForNote(openPath);
+                        if (openPath !== "" && noteIO.currentRelPath !== openPath) {
+                            noteIO.loadNote(openPath);
+                        } else if (openPath !== "") {
+                            treeEngine.syncTreeToNote(openPath);
                         } else {
                             noteIO.currentRelPath = "";
                             noteIO.currentTitle = "";
                             noteIO.currentContent = "";
                             noteIO.isDirty = false;
-                            treeEngine.backlinksModel = new Array();
+                            treeEngine.backlinksModel = [];
                         }
                     } else if (noteIO.currentRelPath !== "" && treeEngine.searchQuery.trim() === "") {
                         treeEngine.syncTreeToNote(noteIO.currentRelPath);
