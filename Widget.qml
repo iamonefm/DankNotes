@@ -115,11 +115,13 @@ PluginComponent {
             if (!root.initialPreviewApplied) {
                 root.initialPreviewApplied = true;
                 root.applyPreferredPreviewMode();
-            } else if (root.backend.startInPreview) {
-                root.previewMode = true;
+            } else {
+                if (root.backend.startInPreview)
+                    root.previewMode = true;
+
+                root.backend.refreshTree();
+                root.backend.reloadCurrentNoteIfClean();
             }
-            root.backend.refreshTree();
-            root.backend.reloadCurrentNoteIfClean();
         }
     }
 
@@ -254,7 +256,6 @@ PluginComponent {
                 if (typeof drawerWin.requestActivate === "function")
                     drawerWin.requestActivate();
 
-                root.backend.refreshTree();
             }
             Component.onDestruction: root.backend.flushOnClose()
 
@@ -332,7 +333,6 @@ PluginComponent {
                 if (typeof normalWin.requestActivate === "function")
                     normalWin.requestActivate();
 
-                root.backend.refreshTree();
             }
             Component.onDestruction: {
                 saveGeomTimer.stop();
@@ -1211,11 +1211,18 @@ PluginComponent {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
 
-                    SettingsView {
+                    Loader {
+                        id: settingsLoader
+
+                        active: root.settingsOpen
                         visible: root.settingsOpen
                         anchors.fill: parent
-                        backend: root.backend
-                        onCloseRequested: root.settingsOpen = false
+
+                        sourceComponent: SettingsView {
+                            backend: root.backend
+                            onCloseRequested: root.settingsOpen = false
+                        }
+
                     }
 
                     RowLayout {
