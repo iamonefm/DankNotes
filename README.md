@@ -33,7 +33,7 @@ Supports local Markdown (`.md`) and Neorg (`.norg`) files, multiple vaults, pinn
   * **Smart Lists (`Enter`)**: automatically continues bullet (`-`, `*`, `+`), numbered (`1.`), and task (`- [ ]`, `- ( )`) lists; pressing `Enter` on an empty list marker cleanly ends the list.
   * **Auto-Closing Link Brackets**: typing `[[` or `{:` automatically closes brackets (`[[]]` / `{::}`) and places the cursor inside.
   * **Line Reordering (`Alt + ↑` / `Alt + ↓`)**: move the current line or selected block up and down.
-  * **Quick Date/Time Triggers**: type `@date`, `@time`, or `@now` followed by `Space` to insert formatted timestamps.
+  * **Snippets & Autocomplete (`/` or `@`)**: type `/` or `@` to open a format-aware snippet popup (`/todo`, `/code`, `/hr`, `/callout`, `/daily`, `/date`, etc.) or press `Space` to expand immediately; customize or override snippets in `~/.config/DankMaterialShell/danknotes-snippets.json`.
   * **In-Note Find (`Ctrl + F`)** and a rich right-click context menu (formatting tools, extract selection to a new note, search in vault).
 * **Bidirectional Wiki-Links & Backlinks**:
   * Autocomplete popup when typing `[[` or `{:`.
@@ -173,6 +173,7 @@ In **Side Drawer (`wlr-layer-shell`)** mode, screen edge placement and active wi
 | `Ctrl + M` | Expand panel/window to 80% screen width / restore size |
 | `[[` or `{:` *(in editor)* | Trigger wiki-link autocomplete (with auto-closing brackets) |
 | `Ctrl + Click` on a file in tree | Insert a wiki-link to that note at cursor |
+| `/todo` / `/code` / `/date` + `Space` (or `/` popup) | Expand Markdown/Neorg snippet at cursor |
 
 ---
 
@@ -217,6 +218,7 @@ DankNotes/
 ├── NoteEditorArea.qml      # Line-numbered editor, smart lists, find bar, and preview
 ├── MarkdownParser.js       # Markdown and Neorg to RichText HTML converter
 ├── SettingsView.qml        # Collapsible settings sections and hotkey cheat sheet
+├── SnippetsDefault.js      # Built-in Markdown/Neorg snippets, token renderer, and JSON merger
 └── translations/           # Localization dictionaries (ru.json, de.json, es.json, zh_CN.json)
 ```
 

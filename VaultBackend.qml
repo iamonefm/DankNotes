@@ -3,6 +3,8 @@ import QtQuick
 Item {
     id: backend
 
+    readonly property var snippets: settingsStore.snippets
+    readonly property string snippetsFilePath: settingsStore.snippetsFilePath
     required property var pluginRoot
     property alias localOverrides: settingsStore.localOverrides
     readonly property string defaultCustomScripts: settingsStore.defaultCustomScripts
@@ -327,6 +329,10 @@ Item {
 
     function executeConfirmedDelete() {
         noteIO.executeConfirmedDelete();
+    }
+
+    function openSnippetsFile() {
+        settingsStore.openSnippetsFile();
     }
 
     visible: false

@@ -520,6 +520,35 @@ DFlickable {
 
             }
 
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: Theme.spacingXS
+
+                StyledText {
+                    text: I18n.trFor("dankNotes", "Snippets & autocomplete (/todo, /date, /code)")
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.weight: Font.Medium
+                    color: Theme.surfaceText
+                }
+
+                StyledText {
+                    Layout.fillWidth: true
+                    text: I18n.trFor("dankNotes", "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json")
+                    font.pixelSize: Theme.fontSizeSmall - 1
+                    color: Theme.surfaceVariantText
+                    wrapMode: Text.WordWrap
+                }
+
+                DButton {
+                    Layout.topMargin: Theme.spacingXS * 0.5
+                    implicitHeight: 32
+                    text: I18n.trFor("dankNotes", "Edit custom snippets (JSON)")
+                    iconName: "data_object"
+                    onClicked: settingsRoot.backend.openSnippetsFile()
+                }
+
+            }
+
         }
 
         SettingsSection {

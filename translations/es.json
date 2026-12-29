@@ -376,5 +376,14 @@
   },
   "Copy file path": {
     "Copy file path": "Copiar ruta del archivo"
+  },
+  "Snippets & autocomplete (/todo, /date, /code)": {
+    "Snippets & autocomplete (/todo, /date, /code)": "Fragmentos y autocompletado (/todo, /date, /code)"
+  },
+  "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": {
+    "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": "Escriba / o @ en el editor para abrir el menú de fragmentos, o pulse Espacio para expandir al instante. Personalizable en ~/.config/DankMaterialShell/danknotes-snippets.json"
+  },
+  "Edit custom snippets (JSON)": {
+    "Edit custom snippets (JSON)": "Editar fragmentos personalizados (JSON)"
   }
 }

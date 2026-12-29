@@ -376,5 +376,14 @@
   },
   "Copy file path": {
     "Copy file path": "复制文件路径"
+  },
+  "Snippets & autocomplete (/todo, /date, /code)": {
+    "Snippets & autocomplete (/todo, /date, /code)": "代码片段与自动补全 (/todo, /date, /code)"
+  },
+  "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": {
+    "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": "在编辑器中输入 / 或 @ 打开片段菜单，或按空格键立即展开。可在 ~/.config/DankMaterialShell/danknotes-snippets.json 中自定义"
+  },
+  "Edit custom snippets (JSON)": {
+    "Edit custom snippets (JSON)": "编辑自定义片段 (JSON)"
   }
 }

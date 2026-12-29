@@ -376,5 +376,14 @@
   },
   "Copy file path": {
     "Copy file path": "Скопировать путь к файлу"
+  },
+  "Snippets & autocomplete (/todo, /date, /code)": {
+    "Snippets & autocomplete (/todo, /date, /code)": "Сниппеты и автодополнение (/todo, /date, /code)"
+  },
+  "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": {
+    "Type / or @ in editor to open snippet popup, or press Space to expand immediately. Customize in ~/.config/DankMaterialShell/danknotes-snippets.json": "Введите / или @ в редакторе для вызова меню сниппетов или нажмите пробел для мгновенной вставки. Настройка в ~/.config/DankMaterialShell/danknotes-snippets.json"
+  },
+  "Edit custom snippets (JSON)": {
+    "Edit custom snippets (JSON)": "Редактировать свои сниппеты (JSON)"
   }
 }

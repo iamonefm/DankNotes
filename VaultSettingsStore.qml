@@ -1,10 +1,15 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
+import "SnippetsDefault.js" as SnippetsDefault
 import qs.Common
 
 Item {
     id: store
 
+    readonly property string snippetsFilePath: (Quickshell.env("HOME") || "/tmp") + "/.config/DankMaterialShell/danknotes-snippets.json"
+    property var userSnippets: []
+    readonly property var snippets: SnippetsDefault.mergeSnippets(userSnippets)
     required property var pluginRoot
     property var localOverrides: ({
     })
@@ -126,6 +131,49 @@ Item {
             }
         }
         return res;
+    }
+
+    function parseUserSnippets(rawText) {
+        var txt = String(rawText || "").trim();
+        if (!txt) {
+            userSnippets = [];
+            return ;
+        }
+        try {
+            var parsed = JSON.parse(txt);
+            if (Array.isArray(parsed)) {
+                userSnippets = parsed;
+            } else {
+                console.warn("DankNotes: danknotes-snippets.json root must be a JSON array");
+                userSnippets = [];
+            }
+        } catch (e) {
+            console.warn("DankNotes: failed to parse danknotes-snippets.json:", e);
+            userSnippets = [];
+        }
+    }
+
+    function openSnippetsFile() {
+        var starter = JSON.stringify([{
+            "_help": "Custom DankNotes snippets. Fields: trigger (comma-separated aliases allowed, e.g. '/meeting, /встреча'), label, template (all formats) OR templates: { md, norg }, disabled: true (to hide built-in triggers).",
+            "_variables": "$DATE, $TIME, $NOW, $YEAR, $MONTH, $DAY, $WEEKDAY, $NOTE_TITLE, $VAULT, $CURSOR",
+            "trigger": "/help",
+            "disabled": true
+        }, {
+            "trigger": "/sig, @sig",
+            "label": "Custom signature",
+            "template": "\n--\n$DATE $TIME $CURSOR"
+        }, {
+            "trigger": "/meeting, /встреча",
+            "label": "Meeting notes template",
+            "templates": {
+                "md": "## Meeting ($DATE)\n- Attendees: $CURSOR\n- Notes:\n",
+                "norg": "** Meeting ($DATE)\n- Attendees: $CURSOR\n- Notes:\n"
+            }
+        }], null, 2) + "\n";
+        var cmd = 'mkdir -p "$(dirname "$1")" && [ -f "$1" ] || printf "%s" "$2" > "$1"; ' + 'if [ -n "$TERMINAL" ] && command -v "${EDITOR:-nvim}" >/dev/null 2>&1; then ' + '  "$TERMINAL" -e "${EDITOR:-nvim}" "$1" & ' + 'else ' + '  xdg-open "$1" >/dev/null 2>&1 & ' + 'fi';
+        openSnippetsProc.command = ["sh", "-c", cmd, "sh", snippetsFilePath, starter];
+        openSnippetsProc.running = true;
     }
 
     function isVaultExpanded(idx) {
@@ -370,4 +418,22 @@ Item {
     }
 
     visible: false
+
+    FileView {
+        id: snippetsFileView
+
+        path: store.snippetsFilePath
+        watchChanges: true
+        onLoaded: store.parseUserSnippets(text())
+        onFileChanged: reload()
+        onLoadFailed: function(error) {
+            // Файл ещё не создан пользователем — используем только SnippetsDefault.js
+            store.userSnippets = [];
+        }
+    }
+
+    Process {
+        id: openSnippetsProc
+    }
+
 }

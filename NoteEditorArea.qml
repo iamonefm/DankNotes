@@ -2,6 +2,7 @@ import "MarkdownParser.js" as MdParser
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "SnippetsDefault.js" as SnippetsDefault
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Widgets
@@ -55,6 +56,16 @@ Item {
     property int contextSelEnd: 0
     property string contextHoveredLink: ""
     property real contextClickY: 0
+    readonly property bool isNorgDoc: backend.enableNorg && backend.currentRelPath.toLowerCase().endsWith(".norg")
+    property bool snippetPopupVisible: false
+    property int snippetTriggerStart: -1
+    property string snippetQuery: ""
+    readonly property var snippetSuggestions: {
+        if (!snippetPopupVisible || previewMode)
+            return new Array();
+
+        return SnippetsDefault.matchPrefix(backend.snippets, snippetQuery, isNorgDoc);
+    }
 
     signal previewToggleRequested()
     signal editModeRequested()
@@ -142,7 +153,7 @@ Item {
                 return true;
             }
         }
-        if (backend.enableNorg && event.text === ":" && pos > 0 && txt.charAt(pos - 1) === "{") {
+        if (isNorgDoc && event.text === ":" && pos > 0 && txt.charAt(pos - 1) === "{") {
             if (txt.slice(pos, pos + 2) !== ":}") {
                 editorArea.insert(pos, "::}");
                 editorArea.cursorPosition = pos + 1;
@@ -324,8 +335,53 @@ Item {
         }
     }
 
-    function expandDateTriggerOnSpace() {
-        if (previewMode)
+    function updateSnippetAutocomplete() {
+        if (previewMode || editorArea.selectionStart !== editorArea.selectionEnd) {
+            snippetPopupVisible = false;
+            snippetTriggerStart = -1;
+            return ;
+        }
+        var pos = editorArea.cursorPosition;
+        var textBefore = editorArea.text.slice(0, pos);
+        var m = textBefore.match(/(?:^|\s)([/@][^\s/@]*)$/);
+        if (m) {
+            var token = m[1];
+            var startPos = pos - token.length;
+            if (!SnippetsDefault.isInsideExcludedContext(editorArea.text, startPos)) {
+                var matches = SnippetsDefault.matchPrefix(backend.snippets, token, isNorgDoc);
+                if (matches.length > 0) {
+                    snippetTriggerStart = startPos;
+                    snippetQuery = token;
+                    snippetPopupVisible = true;
+                    snippetPopupList.currentIndex = 0;
+                    return ;
+                }
+            }
+        }
+        snippetPopupVisible = false;
+        snippetTriggerStart = -1;
+    }
+
+    function applySnippetSuggestion(item) {
+        if (!item || snippetTriggerStart < 0)
+            return ;
+
+        var pos = editorArea.cursorPosition;
+        var start = snippetTriggerStart;
+        snippetPopupVisible = false;
+        snippetTriggerStart = -1;
+        var rendered = SnippetsDefault.renderSnippet(item.template, {
+            "noteTitle": backend.currentTitle || "",
+            "vaultName": backend.vaultDisplayName(backend.activeVaultIndex)
+        });
+        editorArea.remove(start, pos);
+        editorArea.insert(start, rendered.text);
+        editorArea.cursorPosition = start + rendered.cursorOffset;
+        editorArea.forceActiveFocus();
+    }
+
+    function tryExpandSnippetOnSpace() {
+        if (previewMode || editorArea.selectionStart !== editorArea.selectionEnd)
             return false;
 
         var pos = editorArea.cursorPosition;
@@ -333,25 +389,28 @@ Item {
             return false;
 
         var before = editorArea.text.slice(0, pos);
-        var triggerRe = /(?:^|\s)([@/](?:date|datetime|time|now|дата|время))$/i;
-        var m = before.match(triggerRe);
+        var m = before.match(/(?:^|\s)([/@][^\s/@]+)$/);
         if (!m)
             return false;
 
-        var token = m[1].toLowerCase();
-        var cleanKey = token.replace(/^[@/]/, "");
-        var now = new Date();
-        var replacement = "";
-        if (cleanKey === "date" || cleanKey === "дата")
-            replacement = Qt.formatDateTime(now, "yyyy-MM-dd");
-        else if (cleanKey === "time" || cleanKey === "время")
-            replacement = Qt.formatDateTime(now, "HH:mm");
-        else
-            replacement = Qt.formatDateTime(now, "yyyy-MM-dd HH:mm");
-        var startIdx = pos - m[1].length;
-        editorArea.remove(startIdx, pos);
-        editorArea.insert(startIdx, replacement + " ");
-        editorArea.cursorPosition = startIdx + replacement.length + 1;
+        var token = m[1];
+        var startPos = pos - token.length;
+        if (SnippetsDefault.isInsideExcludedContext(editorArea.text, startPos))
+            return false;
+
+        var exact = SnippetsDefault.findExactMatch(backend.snippets, token, isNorgDoc);
+        if (!exact)
+            return false;
+
+        snippetPopupVisible = false;
+        snippetTriggerStart = -1;
+        var rendered = SnippetsDefault.renderSnippet(exact.template, {
+            "noteTitle": backend.currentTitle || "",
+            "vaultName": backend.vaultDisplayName(backend.activeVaultIndex)
+        });
+        editorArea.remove(startPos, pos);
+        editorArea.insert(startPos, rendered.text);
+        editorArea.cursorPosition = startPos + rendered.cursorOffset;
         return true;
     }
 
@@ -422,7 +481,7 @@ Item {
         var lastNl = textBefore.lastIndexOf("\n");
         var linePrefix = textBefore.slice(lastNl + 1);
         var wikiIdx = linePrefix.lastIndexOf(lb + lb);
-        var norgIdx = backend.enableNorg ? linePrefix.lastIndexOf("{:") : -1;
+        var norgIdx = isNorgDoc ? linePrefix.lastIndexOf("{:") : -1;
         if (wikiIdx !== -1 && wikiIdx > norgIdx) {
             var afterWiki = linePrefix.slice(wikiIdx + 2);
             if (afterWiki.indexOf(rb + rb) === -1) {
@@ -1049,6 +1108,7 @@ Item {
                 editorRoot.rebuildLineOffsets();
                 editorRoot.backend.markDirty(text);
                 editorRoot.updateLinkAutocomplete();
+                editorRoot.updateSnippetAutocomplete();
                 if (editorRoot.findBarVisible && editorRoot.findQuery !== "")
                     editorRoot.updateFindMatches(false);
 
@@ -1056,9 +1116,32 @@ Item {
             }
             onCursorPositionChanged: {
                 editorRoot.updateLinkAutocomplete();
+                editorRoot.updateSnippetAutocomplete();
                 editorRoot.ensureCursorVisible();
             }
             Keys.onPressed: function(event) {
+                if (editorRoot.snippetPopupVisible && editorRoot.snippetSuggestions.length > 0) {
+                    if (event.key === Qt.Key_Down) {
+                        snippetPopupList.currentIndex = (snippetPopupList.currentIndex + 1) % editorRoot.snippetSuggestions.length;
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Up) {
+                        snippetPopupList.currentIndex = (snippetPopupList.currentIndex - 1 + editorRoot.snippetSuggestions.length) % editorRoot.snippetSuggestions.length;
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
+                        var chosenSnip = editorRoot.snippetSuggestions[snippetPopupList.currentIndex];
+                        if (chosenSnip)
+                            editorRoot.applySnippetSuggestion(chosenSnip);
+
+                        event.accepted = true;
+                        return ;
+                    } else if (event.key === Qt.Key_Escape) {
+                        editorRoot.snippetPopupVisible = false;
+                        event.accepted = true;
+                        return ;
+                    }
+                }
                 if (editorRoot.linkPopupVisible && editorRoot.linkSuggestions.length > 0) {
                     if (event.key === Qt.Key_Down) {
                         linkPopupList.currentIndex = (linkPopupList.currentIndex + 1) % editorRoot.linkSuggestions.length;
@@ -1094,7 +1177,7 @@ Item {
                     }
                 }
                 if (event.key === Qt.Key_Space && event.modifiers === Qt.NoModifier) {
-                    if (editorRoot.expandDateTriggerOnSpace()) {
+                    if (editorRoot.tryExpandSnippetOnSpace()) {
                         event.accepted = true;
                         return ;
                     }
@@ -1197,6 +1280,87 @@ Item {
                 radius: 3
                 color: editorRoot.scrollFlashActive ? Theme.primary : Theme.surfaceContainerHigh
                 opacity: editorRoot.scrollFlashActive ? 0.25 : 0.35
+            }
+
+        }
+
+    }
+
+    Rectangle {
+        id: snippetPopup
+
+        visible: !editorRoot.previewMode && !editorRoot.linkPopupVisible && editorRoot.snippetPopupVisible && editorRoot.snippetSuggestions.length > 0
+        z: 21
+        width: Math.min(340, parent.width - 24)
+        height: Math.min(220, snippetPopupList.contentHeight + 8)
+        radius: Theme.cornerRadius
+        color: Theme.surfaceContainerHighest
+        border.color: Theme.primary
+        border.width: 1
+        x: Math.max(8, Math.min(editorArea.cursorRectangle.x + 40 - editorFlick.contentX, parent.width - width - 8))
+        y: {
+            var belowY = editorArea.cursorRectangle.y + editorArea.cursorRectangle.height + 6 - editorFlick.contentY + (editorRoot.findBarVisible ? 40 : 0);
+            if (belowY + height > parent.height - 8)
+                return Math.max(8, editorArea.cursorRectangle.y - height - 6 - editorFlick.contentY + (editorRoot.findBarVisible ? 40 : 0));
+
+            return Math.max(8, belowY);
+        }
+
+        DListView {
+            id: snippetPopupList
+
+            anchors.fill: parent
+            anchors.margins: Theme.spacingXS
+            clip: true
+            spacing: Theme.spacingXS * 0.5
+            model: editorRoot.snippetSuggestions
+
+            delegate: Rectangle {
+                required property var modelData
+                required property int index
+
+                width: ListView.view.width
+                height: 26
+                radius: Theme.cornerRadius * 0.75
+                color: (snippetPopupList.currentIndex === index || snipItemMouse.containsMouse) ? Theme.primary : "transparent"
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    StyledText {
+                        text: modelData.matchedTrigger
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        font.family: Theme.monoFontFamily || "monospace"
+                        font.weight: Font.Bold
+                        color: snippetPopupList.currentIndex === index ? Theme.onPrimary : Theme.primary
+                    }
+
+                    StyledText {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        text: modelData.label
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        color: snippetPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceText
+                        wrapMode: Text.NoWrap
+                        maximumLineCount: 1
+                        elide: Text.ElideRight
+                    }
+
+                }
+
+                MouseArea {
+                    id: snipItemMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onEntered: snippetPopupList.currentIndex = index
+                    onClicked: editorRoot.applySnippetSuggestion(modelData)
+                }
+
             }
 
         }
