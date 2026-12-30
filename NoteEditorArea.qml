@@ -1507,17 +1507,19 @@ Item {
         }
 
         DFlickable {
+            id: ctxFlickable
+
             anchors.fill: parent
             anchors.margins: Theme.spacingXS + 2
             clip: true
-            contentWidth: textContextMenu.width
+            contentWidth: ctxFlickable.width
             contentHeight: ctxCol.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
 
             Column {
                 id: ctxCol
 
-                width: parent.width
+                width: ctxFlickable.width
                 spacing: 2
 
                 Rectangle {
