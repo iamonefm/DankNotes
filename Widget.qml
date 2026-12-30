@@ -724,6 +724,16 @@ PluginComponent {
             }
 
             Shortcut {
+                sequence: "Escape"
+                enabled: root.settingsOpen
+                context: Qt.WindowShortcut
+                onActivated: {
+                    root.settingsOpen = false;
+                    Qt.callLater(card.focusTree);
+                }
+            }
+
+            Shortcut {
                 sequence: "Alt+B"
                 context: Qt.WindowShortcut
                 onActivated: root.toggleSidebar()
