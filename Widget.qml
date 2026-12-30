@@ -1446,11 +1446,11 @@ PluginComponent {
                                 spacing: Theme.spacingXS
 
                                 Repeater {
-                                    id: backlinkDelegate
-
                                     model: root.backend.backlinksModel
 
                                     Rectangle {
+                                        id: backlinkDelegate
+
                                         required property var modelData
 
                                         height: 20
