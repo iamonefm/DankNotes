@@ -1242,10 +1242,7 @@ PluginComponent {
                     Loader {
                         id: settingsLoader
 
-                        active: root.settingsOpen
-                        visible: root.settingsOpen
-                        anchors.fill: parent
-                        onActiveChanged: {
+                        function syncSource() {
                             if (settingsLoader.active)
                                 settingsLoader.setSource("SettingsView.qml", {
                                 "backend": root.backend
@@ -1253,6 +1250,12 @@ PluginComponent {
                             else
                                 settingsLoader.source = "";
                         }
+
+                        active: root.settingsOpen
+                        visible: root.settingsOpen
+                        anchors.fill: parent
+                        Component.onCompleted: settingsLoader.syncSource()
+                        onActiveChanged: settingsLoader.syncSource()
                         onLoaded: root._bindSettings(settingsLoader.item)
                     }
 
