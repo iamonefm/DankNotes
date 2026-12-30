@@ -31,12 +31,11 @@ PluginComponent {
     }
 
     function _bindSettings(obj) {
-        if (obj) {
-            obj.backend = root.backend;
+        if (obj)
             obj.closeRequested.connect(function() {
-                root.settingsOpen = false;
-            });
-        }
+            root.settingsOpen = false;
+        });
+
     }
 
     function _extractCard(obj) {
@@ -1246,7 +1245,14 @@ PluginComponent {
                         active: root.settingsOpen
                         visible: root.settingsOpen
                         anchors.fill: parent
-                        source: "SettingsView.qml"
+                        onActiveChanged: {
+                            if (settingsLoader.active)
+                                settingsLoader.setSource("SettingsView.qml", {
+                                "backend": root.backend
+                            });
+                            else
+                                settingsLoader.source = "";
+                        }
                         onLoaded: root._bindSettings(settingsLoader.item)
                     }
 
@@ -1443,7 +1449,7 @@ PluginComponent {
                                             id: blText
 
                                             anchors.centerIn: parent
-                                            text: backlinkDelegate.modelData.name
+                                            text: backlinkDelegate.modelData ? backlinkDelegate.modelData.name : ""
                                             font.pixelSize: Theme.fontSizeSmall - 2
                                             color: blMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                                         }
@@ -1454,7 +1460,11 @@ PluginComponent {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.backend.loadNote(backlinkDelegate.modelData.relPath)
+                                            onClicked: {
+                                                if (backlinkDelegate.modelData)
+                                                    root.backend.loadNote(backlinkDelegate.modelData.relPath);
+
+                                            }
                                         }
 
                                     }

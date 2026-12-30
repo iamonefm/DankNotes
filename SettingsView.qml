@@ -901,8 +901,6 @@ DFlickable {
             expanded: false
 
             ColumnLayout {
-                id: shortcutRow
-
                 Layout.fillWidth: true
                 spacing: Theme.spacingXS
 
@@ -1010,6 +1008,8 @@ DFlickable {
                     }]
 
                     ColumnLayout {
+                        id: shortcutRow
+
                         required property var modelData
                         required property int index
 
@@ -1017,9 +1017,9 @@ DFlickable {
                         spacing: Theme.spacingXS
 
                         StyledText {
-                            visible: shortcutRow.modelData.cat !== ""
+                            visible: !!shortcutRow.modelData && shortcutRow.modelData.cat !== ""
                             Layout.topMargin: shortcutRow.index === 0 ? 0 : Theme.spacingS
-                            text: shortcutRow.modelData.cat
+                            text: shortcutRow.modelData ? shortcutRow.modelData.cat : ""
                             font.pixelSize: Theme.fontSizeSmall - 2
                             font.weight: Font.DemiBold
                             color: Theme.primary
@@ -1039,9 +1039,11 @@ DFlickable {
                                     spacing: Theme.spacingXS * 0.75
 
                                     Repeater {
-                                        model: shortcutRow.modelData.caps
+                                        model: shortcutRow.modelData ? shortcutRow.modelData.caps : []
 
                                         Rectangle {
+                                            id: capDelegate
+
                                             required property string modelData
 
                                             height: 22
@@ -1055,7 +1057,7 @@ DFlickable {
                                                 id: keyCapTxt
 
                                                 anchors.centerIn: parent
-                                                text: shortcutRow.modelData
+                                                text: capDelegate.modelData || ""
                                                 font.pixelSize: Theme.fontSizeSmall - 2
                                                 font.family: Theme.monoFontFamily || "monospace"
                                                 font.weight: Font.Medium
@@ -1072,7 +1074,7 @@ DFlickable {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: shortcutRow.modelData.desc
+                                text: shortcutRow.modelData ? shortcutRow.modelData.desc : ""
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: Theme.surfaceVariantText
                                 wrapMode: Text.WordWrap
