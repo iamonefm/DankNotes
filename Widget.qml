@@ -336,9 +336,9 @@ PluginComponent {
             visible: true
             title: "DankNotes"
             surfaceColor: Theme.surfaceContainer
-            minimumSize: normalWin.fittedMinimumSize(460, 380)
-            implicitWidth: normalWin.fittedWidth(root.backend.windowWidth)
-            implicitHeight: normalWin.fittedHeight(root.backend.windowHeight)
+            minimumSize: Qt.size(460, 380)
+            implicitWidth: root.backend.windowWidth
+            implicitHeight: root.backend.windowHeight
             onWidthChanged: {
                 if (!root.expandedWidthMode && !normalWin.maximized && normalWin.width >= 460 && normalWin.width <= 1600) {
                     lastValidW = Math.round(normalWin.width);
