@@ -415,18 +415,18 @@ Item {
     }
 
     function extractSelectionToNewNote() {
-        if (contextSelEnd <= contextSelStart)
-            return ;
+        var raw = (contextSelectedText || "").trim();
+        if (!raw && !previewMode && contextSelEnd > contextSelStart)
+            raw = editorArea.text.slice(contextSelStart, contextSelEnd).trim();
 
-        var raw = editorArea.text.slice(contextSelStart, contextSelEnd).trim();
         if (!raw)
             return ;
 
         var lb = String.fromCharCode(91);
         var rb = String.fromCharCode(93);
         var lines = raw.split("\n");
-        var stripRe = /^[#*\-\s\[\]>|]+/;
-        var rawTitle = lines[0].replace(stripRe, "").trim();
+        var stripRe = /^[#*\-\s\[\]>|`~_]+/;
+        var rawTitle = lines[0].replace(stripRe, "").replace(/[`~*_#]+/g, "").trim();
         if (!rawTitle)
             rawTitle = I18n.trFor("dankNotes", "Note_") + Qt.formatDateTime(new Date(), "yyyy-MM-dd_HH-mm-ss");
 
@@ -436,7 +436,7 @@ Item {
         rawTitle = rawTitle.replace(/[\/\\:*?"<>|]/g, "_");
         var isNorg = backend.currentRelPath.toLowerCase().endsWith(".norg");
         var linkText = isNorg ? ("{:$" + "/" + rawTitle + ":}" + lb + rawTitle + rb) : (lb + lb + rawTitle + rb + rb);
-        if (!previewMode) {
+        if (!previewMode && contextSelEnd > contextSelStart) {
             editorArea.remove(contextSelStart, contextSelEnd);
             editorArea.insert(contextSelStart, linkText);
         }

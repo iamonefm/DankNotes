@@ -184,7 +184,7 @@ Item {
         }
         if (renameType === "note" && !extRe.test(nextPath)) {
             const extMatch = renameOldPath.match(extRe);
-            nextPath += extMatch ? extMatch.at(0) : (settingsStore.enableNorg ? ".norg" : ".md");
+            nextPath += extMatch ? extMatch[0] : (settingsStore.enableNorg ? ".norg" : ".md");
         }
         renamePendingPath = nextPath;
         renameProc.command = ["sh", "-c", 'VAULT="$1"; OLD="$VAULT/$2"; NEW="$VAULT/$3"; [ ! -e "$NEW" ] && mkdir -p "$(dirname "$NEW")" && mv "$OLD" "$NEW"', "sh", settingsStore.resolvedVaultDir, renameOldPath, nextPath];
