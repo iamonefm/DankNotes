@@ -161,13 +161,13 @@ Item {
             noteIO.saveCurrentNote();
 
         if (idx !== settingsStore.activeVaultIndex) {
-            var prevIdx = settingsStore.activeVaultIndex;
-            var prevCache = Object.assign({
+            const prevIdx = settingsStore.activeVaultIndex;
+            const prevCache = Object.assign({
             }, treeEngine.vaultTreesCache);
             prevCache[String(prevIdx)] = treeEngine.treeModel;
             treeEngine.vaultTreesCache = prevCache;
             treeEngine.treeModel = prevCache[String(idx)] || new Array();
-            var prevTags = Object.assign({
+            const prevTags = Object.assign({
             }, treeEngine.vaultTagsCache);
             prevTags[String(prevIdx)] = treeEngine.tagsModel;
             treeEngine.vaultTagsCache = prevTags;
@@ -187,13 +187,13 @@ Item {
             noteIO.saveCurrentNote();
 
         if (idx !== settingsStore.activeVaultIndex) {
-            var prevIdx = settingsStore.activeVaultIndex;
-            var prevCache = Object.assign({
+            const prevIdx = settingsStore.activeVaultIndex;
+            const prevCache = Object.assign({
             }, treeEngine.vaultTreesCache);
             prevCache[String(prevIdx)] = treeEngine.treeModel;
             treeEngine.vaultTreesCache = prevCache;
             treeEngine.treeModel = prevCache[String(idx)] || new Array();
-            var prevTags = Object.assign({
+            const prevTags = Object.assign({
             }, treeEngine.vaultTagsCache);
             prevTags[String(prevIdx)] = treeEngine.tagsModel;
             treeEngine.vaultTagsCache = prevTags;

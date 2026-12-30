@@ -12,7 +12,7 @@ DFlickable {
     signal closeRequested()
 
     clip: true
-    contentWidth: width
+    contentWidth: settingsRoot.width
     contentHeight: settingsCol.implicitHeight + Theme.spacingL
 
     ColumnLayout {
@@ -56,8 +56,8 @@ DFlickable {
 
                     Item {
                         visible: settingsRoot.backend.vaults.length > 1
-                        width: 32
-                        height: 1
+                        Layout.preferredWidth: 32
+                        Layout.preferredHeight: 1
                     }
 
                 }
@@ -84,9 +84,9 @@ DFlickable {
                                 return false;
 
                             var list = settingsRoot.backend.vaults;
-                            for (var i = 0; i < list.length; i++) {
+                            for (let i = 0; i < list.length; i++) {
                                 if (i !== vaultRow.index) {
-                                    var other = (list[i].path || "").trim().replace(new RegExp("/+$"), "");
+                                    const other = (list[i].path || "").trim().replace(new RegExp("/+$"), "");
                                     if (other === cur)
                                         return true;
 
@@ -109,8 +109,8 @@ DFlickable {
                             placeholderText: "~/Notes"
                             textColor: vaultRow.isDuplicatePath ? Theme.error : Theme.surfaceText
                             onEditingFinished: {
-                                var clean = text.trim() || "~/Notes";
-                                text = clean;
+                                var clean = pathInput.text.trim() || "~/Notes";
+                                pathInput.text = clean;
                                 if (!vaultRow.isDuplicatePath && clean !== vaultRow.modelData.path) {
                                     if (vaultRow.index === settingsRoot.backend.activeVaultIndex) {
                                         if (settingsRoot.backend.isDirty && settingsRoot.backend.saveOnClose)
@@ -140,16 +140,16 @@ DFlickable {
                             text: vaultRow.modelData.template
                             placeholderText: I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S")
                             onEditingFinished: {
-                                var clean = text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S");
-                                text = clean;
+                                var clean = tplInput.text.trim() || I18n.trFor("dankNotes", "Note_%Y-%m-%d_%H-%M-%S");
+                                tplInput.text = clean;
                                 settingsRoot.backend.updateVaultField(vaultRow.index, "template", clean);
                             }
                         }
 
                         Rectangle {
                             visible: settingsRoot.backend.vaults.length > 1
-                            width: 32
-                            height: 34
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 34
                             radius: Theme.cornerRadius
                             color: delVaultMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainer
                             border.color: Theme.outlineVariant
@@ -231,16 +231,21 @@ DFlickable {
                                 "label": I18n.trFor("dankNotes", "Tree")
                             }]
 
-                            DButton {
-                                required property var modelData
-                                readonly property bool isSelected: settingsRoot.backend.vaultDisplayMode === modelData.id
+                            delegate: Component {
+                                DButton {
+                                    id: modeBtn
 
-                                Layout.fillWidth: true
-                                implicitHeight: 32
-                                text: modelData.label
-                                backgroundColor: isSelected ? Theme.primary : Theme.surfaceContainer
-                                textColor: isSelected ? Theme.onPrimary : Theme.surfaceText
-                                onClicked: settingsRoot.backend.updateSetting("vaultDisplayMode", modelData.id)
+                                    required property var modelData
+                                    readonly property bool isSelected: settingsRoot.backend.vaultDisplayMode === modelData.id
+
+                                    Layout.fillWidth: true
+                                    implicitHeight: 32
+                                    text: modelData.label
+                                    backgroundColor: isSelected ? Theme.primary : Theme.surfaceContainer
+                                    textColor: isSelected ? Theme.onPrimary : Theme.surfaceText
+                                    onClicked: settingsRoot.backend.updateSetting("vaultDisplayMode", modelData.id)
+                                }
+
                             }
 
                         }
@@ -299,7 +304,7 @@ DFlickable {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 34
+                        Layout.preferredHeight: 34
                         radius: Theme.cornerRadius
                         color: Theme.surfaceContainer
                         border.color: Theme.outlineVariant
@@ -312,8 +317,8 @@ DFlickable {
                             spacing: Theme.spacingXS
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: fontMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -369,8 +374,8 @@ DFlickable {
                             }
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: fontPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -415,7 +420,7 @@ DFlickable {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 34
+                        Layout.preferredHeight: 34
                         radius: Theme.cornerRadius
                         color: Theme.surfaceContainer
                         border.color: Theme.outlineVariant
@@ -428,8 +433,8 @@ DFlickable {
                             spacing: Theme.spacingXS
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: zoomMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -485,8 +490,8 @@ DFlickable {
                             }
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: zoomPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -618,7 +623,7 @@ DFlickable {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 34
+                        Layout.preferredHeight: 34
                         radius: Theme.cornerRadius
                         color: Theme.surfaceContainer
                         border.color: Theme.outlineVariant
@@ -631,8 +636,8 @@ DFlickable {
                             spacing: Theme.spacingXS
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: panelMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -688,8 +693,8 @@ DFlickable {
                             }
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: panelPlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -734,7 +739,7 @@ DFlickable {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        height: 34
+                        Layout.preferredHeight: 34
                         radius: Theme.cornerRadius
                         color: Theme.surfaceContainer
                         border.color: Theme.outlineVariant
@@ -747,8 +752,8 @@ DFlickable {
                             spacing: Theme.spacingXS
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: sideMinusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -804,8 +809,8 @@ DFlickable {
                             }
 
                             Rectangle {
-                                width: 24
-                                height: 24
+                                Layout.preferredWidth: 24
+                                Layout.preferredHeight: 24
                                 radius: Theme.cornerRadius * 0.75
                                 color: sidePlusMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -863,11 +868,13 @@ DFlickable {
                 border.width: 1
 
                 DFlickable {
+                    id: scriptsFlickable
+
                     anchors.fill: parent
                     anchors.margins: Theme.spacingS
                     clip: true
-                    contentWidth: width
-                    contentHeight: Math.max(height, customScriptsEdit.implicitHeight)
+                    contentWidth: scriptsFlickable.width
+                    contentHeight: Math.max(scriptsFlickable.height, customScriptsEdit.implicitHeight)
 
                     TextEdit {
                         id: customScriptsEdit
@@ -894,6 +901,8 @@ DFlickable {
             expanded: false
 
             ColumnLayout {
+                id: shortcutRow
+
                 Layout.fillWidth: true
                 spacing: Theme.spacingXS
 
@@ -1008,9 +1017,9 @@ DFlickable {
                         spacing: Theme.spacingXS
 
                         StyledText {
-                            visible: modelData.cat !== ""
-                            Layout.topMargin: index === 0 ? 0 : Theme.spacingS
-                            text: modelData.cat
+                            visible: shortcutRow.modelData.cat !== ""
+                            Layout.topMargin: shortcutRow.index === 0 ? 0 : Theme.spacingS
+                            text: shortcutRow.modelData.cat
                             font.pixelSize: Theme.fontSizeSmall - 2
                             font.weight: Font.DemiBold
                             color: Theme.primary
@@ -1022,7 +1031,7 @@ DFlickable {
 
                             Item {
                                 Layout.preferredWidth: 118
-                                height: 22
+                                Layout.preferredHeight: 22
 
                                 Row {
                                     anchors.right: parent.right
@@ -1030,7 +1039,7 @@ DFlickable {
                                     spacing: Theme.spacingXS * 0.75
 
                                     Repeater {
-                                        model: modelData.caps
+                                        model: shortcutRow.modelData.caps
 
                                         Rectangle {
                                             required property string modelData
@@ -1046,7 +1055,7 @@ DFlickable {
                                                 id: keyCapTxt
 
                                                 anchors.centerIn: parent
-                                                text: modelData
+                                                text: shortcutRow.modelData
                                                 font.pixelSize: Theme.fontSizeSmall - 2
                                                 font.family: Theme.monoFontFamily || "monospace"
                                                 font.weight: Font.Medium
@@ -1063,7 +1072,7 @@ DFlickable {
 
                             StyledText {
                                 Layout.fillWidth: true
-                                text: modelData.desc
+                                text: shortcutRow.modelData.desc
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: Theme.surfaceVariantText
                                 wrapMode: Text.WordWrap

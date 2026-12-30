@@ -27,7 +27,24 @@ PluginComponent {
         var focusedScr = CompositorService.getFocusedScreen();
         var scrW = focusedScr ? focusedScr.width : ((Quickshell.screens && Quickshell.screens.length > 0) ? Quickshell.screens[0].width : 1920);
         var baseW = root.activeWindowMode ? root.backend.windowWidth : root.backend.panelWidth;
-        return expandedWidthMode ? Math.max(baseW, Math.floor(scrW * 0.8)) : baseW;
+        return root.expandedWidthMode ? Math.max(baseW, Math.floor(scrW * 0.8)) : baseW;
+    }
+
+    function _bindSettings(obj) {
+        if (obj) {
+            obj.backend = root.backend;
+            obj.closeRequested.connect(function() {
+                root.settingsOpen = false;
+            });
+        }
+    }
+
+    function _extractCard(obj) {
+        return obj ? obj.cardItem : null;
+    }
+
+    function getCardItem() {
+        return root._extractCard(panelLoader.item);
     }
 
     function applyPreferredPreviewMode() {
@@ -51,9 +68,10 @@ PluginComponent {
 
         root.previewMode = !root.previewMode;
         root.backend.updateSetting("lastPreviewMode", root.previewMode);
-        if (panelLoader.item && panelLoader.item.cardItem)
+        var card = root.getCardItem();
+        if (card)
             Qt.callLater(function() {
-            panelLoader.item.cardItem.focusEditor(false);
+            card.focusEditor(false);
         });
 
     }
@@ -71,20 +89,22 @@ PluginComponent {
     }
 
     function toggleSidebar() {
-        sidebarVisible = !sidebarVisible;
-        if (panelLoader.item && panelLoader.item.cardItem) {
-            if (sidebarVisible)
-                Qt.callLater(panelLoader.item.cardItem.focusTree);
+        root.sidebarVisible = !root.sidebarVisible;
+        var card = root.getCardItem();
+        if (card) {
+            if (root.sidebarVisible)
+                Qt.callLater(card.focusTree);
             else
                 Qt.callLater(function() {
-                panelLoader.item.cardItem.focusEditor(false);
+                card.focusEditor(false);
             });
         }
     }
 
     function syncActiveVaultToTreeCursor() {
-        if (panelLoader.item && panelLoader.item.cardItem) {
-            var focusedItem = panelLoader.item.cardItem.currentFocusedTreeItem();
+        var card = root.getCardItem();
+        if (card) {
+            const focusedItem = card.currentFocusedTreeItem();
             if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
                 root.backend.switchVault(focusedItem.vaultIndex, "");
 
@@ -184,8 +204,9 @@ PluginComponent {
 
         pluginRoot: root
         onConfirmCreateVisibleChanged: {
-            if (confirmCreateVisible && panelLoader.item && panelLoader.item.cardItem)
-                panelLoader.item.cardItem.forceActiveFocus();
+            var card = root.getCardItem();
+            if (vaultBackend.confirmCreateVisible && card)
+                card.forceActiveFocus();
 
         }
         onNoteLoaded: function(relPath) {
@@ -193,8 +214,9 @@ PluginComponent {
                 root.pendingEditorFocus = false;
                 root.previewMode = false;
                 root.backend.updateSetting("lastPreviewMode", false);
-                if (panelLoader.item && panelLoader.item.cardItem)
-                    panelLoader.item.cardItem.focusEditor(false);
+                const card = root.getCardItem();
+                if (card)
+                    card.focusEditor(false);
 
             } else if (root.backend.startInPreview) {
                 root.previewMode = true;
@@ -206,25 +228,28 @@ PluginComponent {
             root.suppressNextTreeFocus = true;
             root.previewMode = false;
             root.backend.updateSetting("lastPreviewMode", false);
-            if (panelLoader.item && panelLoader.item.cardItem)
-                panelLoader.item.cardItem.focusEditor(true);
+            var card = root.getCardItem();
+            if (card)
+                card.focusEditor(true);
 
         }
         onTreeSynced: function(index) {
-            if (panelLoader.item && panelLoader.item.cardItem) {
-                panelLoader.item.cardItem.selectTreeIndex(index);
+            var card = root.getCardItem();
+            if (card) {
+                card.selectTreeIndex(index);
                 if (root.suppressNextTreeFocus) {
                     root.suppressNextTreeFocus = false;
                     return ;
                 }
-                if (!root.pendingEditorFocus && !root.settingsOpen && root.sidebarVisible && !panelLoader.item.cardItem.isEditorFocused())
-                    panelLoader.item.cardItem.focusTree();
+                if (!root.pendingEditorFocus && !root.settingsOpen && root.sidebarVisible && !card.isEditorFocused())
+                    card.focusTree();
 
             }
         }
         onRenameRequested: function(initialText, selectStart) {
-            if (panelLoader.item && panelLoader.item.cardItem)
-                panelLoader.item.cardItem.startRenameUI(initialText, selectStart);
+            var card = root.getCardItem();
+            if (card)
+                card.startRenameUI(initialText, selectStart);
 
         }
     }
@@ -299,8 +324,8 @@ PluginComponent {
                 if (root.expandedWidthMode || normalWin.maximized)
                     return ;
 
-                var w = lastValidW;
-                var h = lastValidH;
+                var w = normalWin.lastValidW;
+                var h = normalWin.lastValidH;
                 if (w >= 460 && w <= 1600 && w !== root.backend.windowWidth)
                     root.backend.updateSetting("windowWidth", w);
 
@@ -312,18 +337,18 @@ PluginComponent {
             visible: true
             title: "DankNotes"
             surfaceColor: Theme.surfaceContainer
-            minimumSize: fittedMinimumSize(460, 380)
-            implicitWidth: fittedWidth(root.backend.windowWidth)
-            implicitHeight: fittedHeight(root.backend.windowHeight)
+            minimumSize: normalWin.fittedMinimumSize(460, 380)
+            implicitWidth: normalWin.fittedWidth(root.backend.windowWidth)
+            implicitHeight: normalWin.fittedHeight(root.backend.windowHeight)
             onWidthChanged: {
-                if (!root.expandedWidthMode && !normalWin.maximized && width >= 460 && width <= 1600) {
-                    lastValidW = Math.round(width);
+                if (!root.expandedWidthMode && !normalWin.maximized && normalWin.width >= 460 && normalWin.width <= 1600) {
+                    lastValidW = Math.round(normalWin.width);
                     saveGeomTimer.restart();
                 }
             }
             onHeightChanged: {
-                if (!root.expandedWidthMode && !normalWin.maximized && height >= 380 && height <= 1600) {
-                    lastValidH = Math.round(height);
+                if (!root.expandedWidthMode && !normalWin.maximized && normalWin.height >= 380 && normalWin.height <= 1600) {
+                    lastValidH = Math.round(normalWin.height);
                     saveGeomTimer.restart();
                 }
             }
@@ -571,7 +596,7 @@ PluginComponent {
                 context: Qt.WindowShortcut
                 onActivated: {
                     if (!root.settingsOpen) {
-                        var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                        const focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
                         if (focusedItem && !focusedItem.isDir && focusedItem.relPath)
                             root.backend.togglePinNote(focusedItem.relPath, focusedItem.vaultIndex);
                         else if (root.backend.currentRelPath !== "")
@@ -622,7 +647,7 @@ PluginComponent {
                 context: Qt.WindowShortcut
                 onActivated: {
                     if (!root.settingsOpen) {
-                        var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                        const focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
                         if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
                             root.backend.switchVault(focusedItem.vaultIndex, "");
 
@@ -751,7 +776,7 @@ PluginComponent {
                 context: Qt.WindowShortcut
                 onActivated: {
                     if (!root.settingsOpen) {
-                        var focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
+                        const focusedItem = sidebarItem ? sidebarItem.focusedTreeItem : null;
                         if (focusedItem && focusedItem.vaultIndex !== undefined && focusedItem.vaultIndex !== root.backend.activeVaultIndex)
                             root.backend.switchVault(focusedItem.vaultIndex, "");
 
@@ -862,8 +887,8 @@ PluginComponent {
                         id: unsavedBadge
 
                         visible: !root.settingsOpen && root.backend.currentRelPath !== "" && root.backend.isDirty
-                        width: 22
-                        height: 22
+                        Layout.preferredWidth: 22
+                        Layout.preferredHeight: 22
                         radius: Theme.cornerRadius * 0.6
                         color: unsavedMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -939,7 +964,7 @@ PluginComponent {
                 Rectangle {
                     visible: root.backend.renameVisible && !root.settingsOpen
                     Layout.fillWidth: true
-                    height: 36
+                    Layout.preferredHeight: 36
                     radius: Theme.cornerRadius
                     color: Theme.surfaceContainerHigh
                     border.color: Theme.primary
@@ -999,7 +1024,7 @@ PluginComponent {
                 Rectangle {
                     visible: root.backend.moveVisible === true && !root.settingsOpen
                     Layout.fillWidth: true
-                    height: 36
+                    Layout.preferredHeight: 36
                     radius: Theme.cornerRadius
                     color: Theme.surfaceContainerHigh
                     border.color: Theme.primary
@@ -1024,11 +1049,13 @@ PluginComponent {
                         }
 
                         DFlickable {
+                            id: moveFlickable
+
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             clip: true
                             contentWidth: moveDirsRow.implicitWidth
-                            contentHeight: height
+                            contentHeight: moveFlickable.height
 
                             Row {
                                 id: moveDirsRow
@@ -1040,6 +1067,8 @@ PluginComponent {
                                     model: root.backend.availableDirs
 
                                     Rectangle {
+                                        id: moveDirDelegate
+
                                         required property string modelData
 
                                         height: 22
@@ -1051,7 +1080,7 @@ PluginComponent {
                                             id: moveDirLabel
 
                                             anchors.centerIn: parent
-                                            text: modelData === "" ? I18n.trFor("dankNotes", "/ (root)") : ("/" + modelData)
+                                            text: moveDirDelegate.modelData === "" ? I18n.trFor("dankNotes", "/ (root)") : ("/" + moveDirDelegate.modelData)
                                             font.pixelSize: Theme.fontSizeSmall - 2
                                             color: moveDirMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                                         }
@@ -1062,7 +1091,7 @@ PluginComponent {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.backend.executeMoveToDir(modelData)
+                                            onClicked: root.backend.executeMoveToDir(moveDirDelegate.modelData)
                                         }
 
                                     }
@@ -1092,7 +1121,7 @@ PluginComponent {
                 Rectangle {
                     visible: root.backend.confirmDeleteVisible && !root.settingsOpen
                     Layout.fillWidth: true
-                    height: 36
+                    Layout.preferredHeight: 36
                     radius: Theme.cornerRadius
                     color: Theme.surfaceContainerHigh
                     border.color: Theme.error
@@ -1149,7 +1178,7 @@ PluginComponent {
                 Rectangle {
                     visible: root.backend.confirmCreateVisible && !root.settingsOpen
                     Layout.fillWidth: true
-                    height: 36
+                    Layout.preferredHeight: 36
                     radius: Theme.cornerRadius
                     color: Theme.surfaceContainerHigh
                     border.color: Theme.primary
@@ -1202,7 +1231,7 @@ PluginComponent {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 1
+                    Layout.preferredHeight: 1
                     color: Theme.outlineVariant
                     opacity: 0.4
                 }
@@ -1217,12 +1246,8 @@ PluginComponent {
                         active: root.settingsOpen
                         visible: root.settingsOpen
                         anchors.fill: parent
-
-                        sourceComponent: SettingsView {
-                            backend: root.backend
-                            onCloseRequested: root.settingsOpen = false
-                        }
-
+                        source: "SettingsView.qml"
+                        onLoaded: root._bindSettings(settingsLoader.item)
                     }
 
                     RowLayout {
@@ -1242,7 +1267,7 @@ PluginComponent {
                             backend: root.backend
                             Keys.onPressed: function(event) {
                                 if (event.key === Qt.Key_Right || event.key === Qt.Key_L) {
-                                    var item = sidebarItem.focusedTreeItem;
+                                    const item = sidebarItem.focusedTreeItem;
                                     if (item && item.isDir && root.backend.collapsedDirs[item.relPath])
                                         root.backend.toggleDirCollapse(item.relPath);
                                     else if (root.backend.currentRelPath !== "")
@@ -1275,7 +1300,7 @@ PluginComponent {
 
                         Rectangle {
                             visible: root.sidebarVisible
-                            width: 1
+                            Layout.preferredWidth: 1
                             Layout.fillHeight: true
                             color: Theme.outlineVariant
                             opacity: 0.4
@@ -1369,7 +1394,7 @@ PluginComponent {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    height: 1
+                    Layout.preferredHeight: 1
                     color: Theme.outlineVariant
                     opacity: 0.4
                 }
@@ -1402,6 +1427,8 @@ PluginComponent {
                                 spacing: Theme.spacingXS
 
                                 Repeater {
+                                    id: backlinkDelegate
+
                                     model: root.backend.backlinksModel
 
                                     Rectangle {
@@ -1416,7 +1443,7 @@ PluginComponent {
                                             id: blText
 
                                             anchors.centerIn: parent
-                                            text: modelData.name
+                                            text: backlinkDelegate.modelData.name
                                             font.pixelSize: Theme.fontSizeSmall - 2
                                             color: blMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                                         }
@@ -1427,7 +1454,7 @@ PluginComponent {
                                             anchors.fill: parent
                                             hoverEnabled: true
                                             cursorShape: Qt.PointingHandCursor
-                                            onClicked: root.backend.loadNote(modelData.relPath)
+                                            onClicked: root.backend.loadNote(backlinkDelegate.modelData.relPath)
                                         }
 
                                     }
@@ -1445,8 +1472,8 @@ PluginComponent {
                         spacing: Theme.spacingS
 
                         Rectangle {
-                            width: 24
-                            height: 24
+                            Layout.preferredWidth: 24
+                            Layout.preferredHeight: 24
                             radius: Theme.cornerRadius * 0.6
                             color: root.settingsOpen ? Theme.primary : (settingsBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
 
@@ -1482,7 +1509,10 @@ PluginComponent {
                                     return root.backend.vaultPath;
 
                                 var info = I18n.trFor("dankNotes", "%1  •  %2 lines  •  %3 chars  •  ").arg(root.backend.currentRelPath).arg(root.backend.lineCount).arg(root.backend.charCount);
-                                var statusHtml = root.backend.isDirty ? I18n.trFor("dankNotes", "● Unsaved") : I18n.trFor("dankNotes", "✓ Saved");
+                                var statusHtml = I18n.trFor("dankNotes", "✓ Saved");
+                                if (root.backend.isDirty)
+                                    statusHtml = I18n.trFor("dankNotes", "● Unsaved");
+
                                 return info + statusHtml;
                             }
                             font.pixelSize: Theme.fontSizeSmall - 2
@@ -1501,8 +1531,8 @@ PluginComponent {
                             id: commandsDropdownBtn
 
                             visible: !root.settingsOpen && root.backend.parsedCustomScripts.length > 0
-                            height: 24
-                            width: cmdMenuBtnRow.implicitWidth + 14
+                            Layout.preferredHeight: 24
+                            Layout.preferredWidth: cmdMenuBtnRow.implicitWidth + 14
                             radius: Theme.cornerRadius * 0.6
                             color: root.commandsMenuOpen ? Theme.primary : (cmdMenuBtnMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
 
@@ -1636,6 +1666,8 @@ PluginComponent {
                         model: root.backend.parsedCustomScripts
 
                         Rectangle {
+                            id: cmdDelegate
+
                             required property var modelData
 
                             width: Math.max(176, cmdItemLabel.implicitWidth + 16)
@@ -1649,7 +1681,7 @@ PluginComponent {
                                 anchors.verticalCenter: parent.verticalCenter
                                 anchors.left: parent.left
                                 anchors.leftMargin: 8
-                                text: modelData.label
+                                text: cmdDelegate.modelData.label
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 color: cmdItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                             }
@@ -1662,7 +1694,7 @@ PluginComponent {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     root.commandsMenuOpen = false;
-                                    root.backend.runCustomScript(modelData.cmd);
+                                    root.backend.runCustomScript(cmdDelegate.modelData.cmd);
                                 }
                             }
 

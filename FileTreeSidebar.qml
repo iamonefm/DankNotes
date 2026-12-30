@@ -184,7 +184,7 @@ ColumnLayout {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 26
+            Layout.preferredHeight: 26
             radius: Theme.cornerRadius * 0.75
             color: vaultPillMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh
             border.color: sidebar.vaultMenuOpen ? Theme.primary : Theme.outlineVariant
@@ -219,8 +219,8 @@ ColumnLayout {
                 }
 
                 Rectangle {
-                    width: 18
-                    height: 18
+                    Layout.preferredWidth: 18
+                    Layout.preferredHeight: 18
                     radius: Theme.cornerRadius * 0.5
                     color: nextVaultMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -279,6 +279,8 @@ ColumnLayout {
                     model: sidebar.backend.vaults
 
                     Rectangle {
+                        id: vaultDelegate
+
                         required property var modelData
                         required property int index
                         readonly property bool isCurrent: index === sidebar.backend.activeVaultIndex
@@ -295,18 +297,18 @@ ColumnLayout {
                             spacing: Theme.spacingXS
 
                             DIcon {
-                                name: isCurrent ? "check" : "database"
+                                name: vaultDelegate.isCurrent ? "check" : "database"
                                 size: Theme.iconSizeSmall - 4
-                                color: isCurrent ? Theme.onPrimary : Theme.secondary
+                                color: vaultDelegate.isCurrent ? Theme.onPrimary : Theme.secondary
                             }
 
                             StyledText {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                text: sidebar.backend.vaultDisplayName(index)
+                                text: sidebar.backend.vaultDisplayName(vaultDelegate.index)
                                 font.pixelSize: Theme.fontSizeSmall - 1
-                                font.weight: isCurrent ? Font.Medium : Font.Normal
-                                color: isCurrent ? Theme.onPrimary : Theme.surfaceText
+                                font.weight: vaultDelegate.isCurrent ? Font.Medium : Font.Normal
+                                color: vaultDelegate.isCurrent ? Theme.onPrimary : Theme.surfaceText
                                 elide: Text.ElideRight
                             }
 
@@ -320,7 +322,7 @@ ColumnLayout {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 sidebar.vaultMenuOpen = false;
-                                sidebar.backend.switchVault(index, "");
+                                sidebar.backend.switchVault(vaultDelegate.index, "");
                             }
                         }
 
@@ -336,7 +338,7 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        height: 28
+        Layout.preferredHeight: 28
         radius: Theme.cornerRadius * 0.75
         color: Theme.surfaceContainerHigh
 
@@ -391,7 +393,7 @@ ColumnLayout {
                 Keys.onReturnPressed: {
                     if (treeView.count > 0) {
                         treeView.currentIndex = 0;
-                        var first = sidebar.backend.visibleTreeModel[0];
+                        let first = sidebar.backend.visibleTreeModel[0];
                         if (first && (first.nodeType === "item" || first.nodeType === "pinned") && !first.isDir) {
                             sidebar.resetPreSearchState();
                             if (first.vaultIndex !== sidebar.backend.activeVaultIndex) {
@@ -421,8 +423,8 @@ ColumnLayout {
 
             Rectangle {
                 visible: searchInput.text !== ""
-                width: 18
-                height: 18
+                Layout.preferredWidth: 18
+                Layout.preferredHeight: 18
                 radius: Theme.cornerRadius * 0.5
                 color: clearSearchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -445,8 +447,8 @@ ColumnLayout {
             }
 
             Rectangle {
-                width: 20
-                height: 20
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
                 radius: Theme.cornerRadius * 0.5
                 color: collapseAllMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -474,7 +476,7 @@ ColumnLayout {
 
     Rectangle {
         Layout.fillWidth: true
-        height: 28
+        Layout.preferredHeight: 28
         radius: Theme.cornerRadius * 0.75
         color: Theme.surfaceContainerHigh
 
@@ -495,7 +497,7 @@ ColumnLayout {
                 onAccepted: {
                     var val = text.trim();
                     if (val !== "") {
-                        var cur = (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[treeView.currentIndex] : null;
+                        const cur = (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[treeView.currentIndex] : null;
                         if (cur && cur.vaultIndex !== undefined && cur.vaultIndex !== sidebar.backend.activeVaultIndex)
                             sidebar.backend.switchVault(cur.vaultIndex, "");
 
@@ -519,8 +521,8 @@ ColumnLayout {
             }
 
             Rectangle {
-                width: 20
-                height: 20
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
                 radius: Theme.cornerRadius * 0.5
                 color: mkdirBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -549,8 +551,8 @@ ColumnLayout {
 
             Rectangle {
                 visible: sidebar.backend.selectedDir !== ""
-                width: 20
-                height: 20
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
                 radius: Theme.cornerRadius * 0.5
                 color: rmdirBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -595,9 +597,9 @@ ColumnLayout {
         model: sidebar.backend.visibleTreeModel
         highlightFollowsCurrentItem: true
         onCurrentIndexChanged: {
-            sidebar.backend.currentTreeIndex = currentIndex;
-            if (!sidebar.backend.programmaticTreeSync && activeFocus && currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) {
-                var item = sidebar.backend.visibleTreeModel[currentIndex];
+            sidebar.backend.currentTreeIndex = treeView.currentIndex;
+            if (!sidebar.backend.programmaticTreeSync && treeView.activeFocus && treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) {
+                const item = sidebar.backend.visibleTreeModel[treeView.currentIndex];
                 if (item) {
                     if (item.nodeType === "item" && item.isDir) {
                         sidebar.backend.selectedDir = item.relPath;
@@ -613,10 +615,10 @@ ColumnLayout {
                 sidebar.focusPinnedArea();
                 event.accepted = true;
             } else {
-                decrementCurrentIndex();
+                treeView.decrementCurrentIndex();
             }
         }
-        Keys.onDownPressed: incrementCurrentIndex()
+        Keys.onDownPressed: treeView.incrementCurrentIndex()
         Keys.onPressed: function(event) {
             if (event.key === Qt.Key_Escape && (searchInput.text !== "" || sidebar.backend.searchQuery !== "")) {
                 sidebar.cancelSearchAndRestore();
@@ -633,7 +635,7 @@ ColumnLayout {
                 event.accepted = true;
                 return ;
             }
-            var item = (currentIndex >= 0 && currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[currentIndex] : null;
+            var item = (treeView.currentIndex >= 0 && treeView.currentIndex < sidebar.backend.visibleTreeModel.length) ? sidebar.backend.visibleTreeModel[treeView.currentIndex] : null;
             if ((event.modifiers & Qt.AltModifier) && event.key === Qt.Key_P) {
                 if (item && !item.isDir && item.relPath)
                     sidebar.backend.togglePinNote(item.relPath, item.vaultIndex);
@@ -643,10 +645,10 @@ ColumnLayout {
                 return ;
             }
             if (event.key === Qt.Key_J) {
-                incrementCurrentIndex();
+                treeView.incrementCurrentIndex();
                 event.accepted = true;
             } else if (event.key === Qt.Key_K) {
-                decrementCurrentIndex();
+                treeView.decrementCurrentIndex();
                 event.accepted = true;
             } else if (event.key === Qt.Key_Left || event.key === Qt.Key_H) {
                 if (item && item.nodeType === "vault_anchor" && item.isVaultExpanded) {
@@ -654,7 +656,7 @@ ColumnLayout {
                 } else if (item && item.nodeType === "item" && item.isDir && !sidebar.backend.collapsedDirs[item.relPath]) {
                     sidebar.backend.toggleDirCollapse(item.relPath, item.vaultIndex);
                 } else if (sidebar.backend.selectedDir !== "") {
-                    var idx = sidebar.backend.selectedDir.lastIndexOf("/");
+                    const idx = sidebar.backend.selectedDir.lastIndexOf("/");
                     sidebar.backend.selectedDir = idx > 0 ? sidebar.backend.selectedDir.slice(0, idx) : "";
                 }
                 event.accepted = true;
@@ -696,11 +698,14 @@ ColumnLayout {
                 event.accepted = true;
             } else if (event.key === Qt.Key_Backspace) {
                 if (sidebar.backend.selectedDir !== "") {
-                    var bIdx = sidebar.backend.selectedDir.lastIndexOf("/");
+                    const bIdx = sidebar.backend.selectedDir.lastIndexOf("/");
                     sidebar.backend.selectedDir = bIdx > 0 ? sidebar.backend.selectedDir.slice(0, bIdx) : "";
                     event.accepted = true;
                 }
             }
+        }
+
+        Rectangle {
         }
 
         highlight: Rectangle {
@@ -709,246 +714,251 @@ ColumnLayout {
             border.width: 0
         }
 
-        delegate: Rectangle {
-            required property var modelData
-            required property int index
-            readonly property bool isVaultAnchor: modelData.nodeType === "vault_anchor"
-            readonly property bool isPinnedHeader: modelData.nodeType === "pinned"
-            readonly property bool isActiveVaultRoot: isVaultAnchor && modelData.vaultIndex === sidebar.backend.activeVaultIndex
-            readonly property bool isInActiveVault: modelData.vaultIndex === sidebar.backend.activeVaultIndex
-            readonly property bool isNoteSelected: !isVaultAnchor && isInActiveVault && !modelData.isDir && modelData.relPath === sidebar.backend.currentRelPath
-            readonly property bool isDirSelected: !isVaultAnchor && isInActiveVault && modelData.isDir && modelData.relPath === sidebar.backend.selectedDir
-            readonly property bool isDirCollapsed: !isVaultAnchor && modelData.isDir && !!(sidebar.backend.vaultCollapsedDirs[String(modelData.vaultIndex)] || ({
-            }))[modelData.relPath]
-            readonly property bool isNorgFile: !isVaultAnchor && !modelData.isDir && modelData.relPath.toLowerCase().endsWith(".norg")
-            readonly property bool isItemPinned: !isVaultAnchor && !modelData.isDir && (!!modelData.isPinned || isPinnedHeader)
-            readonly property bool isKeyboardCursor: treeView.activeFocus && index === treeView.currentIndex
-            readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
-            readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + Theme.spacingS) : 26
-
-            width: ListView.view.width
-            height: baseRowHeight + (modelData.hasDividerAfter ? 6 : 0)
-            radius: Theme.cornerRadius * 0.75
-            color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : ((isKeyboardCursor || nodeMouse.containsMouse) ? Theme.surfaceContainerHigh : "transparent"))
-
+        delegate: Component {
             Rectangle {
-                visible: isKeyboardCursor && !isFlashing
-                anchors.left: parent.left
-                anchors.leftMargin: 2
-                anchors.top: parent.top
-                anchors.topMargin: 5
-                height: baseRowHeight - 10
-                width: 2.5
-                radius: 1.5
-                color: Theme.primary
-            }
+                id: delegateRoot
 
-            RowLayout {
-                anchors.top: parent.top
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: baseRowHeight
-                anchors.leftMargin: Theme.spacingXS + (modelData.depth * 12)
-                anchors.rightMargin: Theme.spacingXS
-                spacing: Theme.spacingXS * 0.75
+                required property var modelData
+                required property int index
+                readonly property bool isVaultAnchor: modelData.nodeType === "vault_anchor"
+                readonly property bool isPinnedHeader: modelData.nodeType === "pinned"
+                readonly property bool isActiveVaultRoot: isVaultAnchor && modelData.vaultIndex === sidebar.backend.activeVaultIndex
+                readonly property bool isInActiveVault: modelData.vaultIndex === sidebar.backend.activeVaultIndex
+                readonly property bool isNoteSelected: !isVaultAnchor && isInActiveVault && !modelData.isDir && modelData.relPath === sidebar.backend.currentRelPath
+                readonly property bool isDirSelected: !isVaultAnchor && isInActiveVault && modelData.isDir && modelData.relPath === sidebar.backend.selectedDir
+                readonly property bool isDirCollapsed: !isVaultAnchor && modelData.isDir && !!(sidebar.backend.vaultCollapsedDirs[String(modelData.vaultIndex)] || ({
+                }))[modelData.relPath]
+                readonly property bool isNorgFile: !isVaultAnchor && !modelData.isDir && modelData.relPath.toLowerCase().endsWith(".norg")
+                readonly property bool isItemPinned: !isVaultAnchor && !modelData.isDir && (!!modelData.isPinned || isPinnedHeader)
+                readonly property bool isKeyboardCursor: treeView.activeFocus && index === treeView.currentIndex
+                readonly property bool isFlashing: sidebar.treeFlashActive && (isNoteSelected || isDirSelected || index === treeView.currentIndex)
+                readonly property int baseRowHeight: sidebar.backend.wrapTreeNames ? Math.max(26, nodeLabel.implicitHeight + Theme.spacingS) : 26
 
-                Item {
-                    visible: !isPinnedHeader
-                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
-                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 3 : 0
-                    width: 14
-                    height: 20
+                width: ListView.view.width
+                height: baseRowHeight + (modelData.hasDividerAfter ? 6 : 0)
+                radius: Theme.cornerRadius * 0.75
+                color: isFlashing ? Theme.primary : ((isNoteSelected || isDirSelected) ? Theme.surfaceContainerHighest : ((isKeyboardCursor || nodeMouse.containsMouse) ? Theme.surfaceContainerHigh : "transparent"))
 
-                    DIcon {
-                        visible: modelData.isDir
-                        anchors.centerIn: parent
-                        name: isVaultAnchor ? (modelData.isVaultExpanded ? "expand_more" : "chevron_right") : (isDirCollapsed ? "chevron_right" : "expand_more")
-                        size: Theme.iconSizeSmall - 3
-                        color: isFlashing ? Theme.onPrimary : Theme.surfaceVariantText
-                    }
+                Rectangle {
+                    visible: delegateRoot.isKeyboardCursor && !delegateRoot.isFlashing
+                    anchors.left: parent.left
+                    anchors.leftMargin: 2
+                    anchors.top: parent.top
+                    anchors.topMargin: 5
+                    height: delegateRoot.baseRowHeight - 10
+                    width: 2.5
+                    radius: 1.5
+                    color: Theme.primary
+                }
 
-                    Rectangle {
-                        visible: !isVaultAnchor && !modelData.isDir && (nodeMouse.containsMouse || pinBtnMouse.containsMouse)
-                        anchors.centerIn: parent
-                        width: 16
-                        height: 16
-                        radius: Theme.cornerRadius * 0.5
-                        color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+                RowLayout {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: delegateRoot.baseRowHeight
+                    anchors.leftMargin: Theme.spacingXS + (delegateRoot.modelData.depth * 12)
+                    anchors.rightMargin: Theme.spacingXS
+                    spacing: Theme.spacingXS * 0.75
+
+                    Item {
+                        visible: !delegateRoot.isPinnedHeader
+                        Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                        Layout.topMargin: sidebar.backend.wrapTreeNames ? 3 : 0
+                        Layout.preferredWidth: 14
+                        Layout.preferredHeight: 20
 
                         DIcon {
+                            visible: delegateRoot.modelData.isDir
                             anchors.centerIn: parent
-                            name: isItemPinned ? "close" : "star"
-                            size: Theme.iconSizeSmall - 4
-                            color: isFlashing ? Theme.onPrimary : (isItemPinned ? Theme.surfaceVariantText : (Theme.warning || Theme.primary))
+                            name: delegateRoot.isVaultAnchor ? (delegateRoot.modelData.isVaultExpanded ? "expand_more" : "chevron_right") : (delegateRoot.isDirCollapsed ? "chevron_right" : "expand_more")
+                            size: Theme.iconSizeSmall - 3
+                            color: delegateRoot.isFlashing ? Theme.onPrimary : Theme.surfaceVariantText
+                        }
+
+                        Rectangle {
+                            visible: !delegateRoot.isVaultAnchor && !delegateRoot.modelData.isDir && (nodeMouse.containsMouse || pinBtnMouse.containsMouse)
+                            anchors.centerIn: parent
+                            width: 16
+                            height: 16
+                            radius: Theme.cornerRadius * 0.5
+                            color: pinBtnMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
+
+                            DIcon {
+                                anchors.centerIn: parent
+                                name: delegateRoot.isItemPinned ? "close" : "star"
+                                size: Theme.iconSizeSmall - 4
+                                color: delegateRoot.isFlashing ? Theme.onPrimary : (delegateRoot.isItemPinned ? Theme.surfaceVariantText : (Theme.warning || Theme.primary))
+                            }
+
+                            MouseArea {
+                                id: pinBtnMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: sidebar.backend.togglePinNote(delegateRoot.modelData.relPath, delegateRoot.modelData.vaultIndex)
+                            }
+
                         }
 
                         MouseArea {
-                            id: pinBtnMouse
+                            visible: delegateRoot.modelData.isDir
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (delegateRoot.isVaultAnchor)
+                                    sidebar.backend.toggleVaultAnchor(delegateRoot.modelData.vaultIndex);
+                                else
+                                    sidebar.backend.toggleDirCollapse(delegateRoot.modelData.relPath, delegateRoot.modelData.vaultIndex);
+                            }
+                        }
 
+                    }
+
+                    Item {
+                        Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                        Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
+                        Layout.leftMargin: delegateRoot.isPinnedHeader ? 3 : 0
+                        Layout.preferredWidth: 16
+                        Layout.preferredHeight: 18
+
+                        DIcon {
+                            anchors.centerIn: parent
+                            name: delegateRoot.isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? "close" : (delegateRoot.isVaultAnchor ? "database" : (delegateRoot.modelData.isDir ? (delegateRoot.isDirCollapsed ? "folder" : "folder_open") : (delegateRoot.isItemPinned ? "star" : "article")))
+                            size: Theme.iconSizeSmall - 3
+                            color: delegateRoot.isFlashing ? Theme.onPrimary : (delegateRoot.isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (delegateRoot.isVaultAnchor ? (delegateRoot.isActiveVaultRoot ? Theme.primary : Theme.secondary) : (delegateRoot.modelData.isDir ? Theme.primary : (delegateRoot.isItemPinned ? (Theme.warning || Theme.primary) : (delegateRoot.isNoteSelected ? Theme.primary : (delegateRoot.isNorgFile ? Theme.secondary : Theme.surfaceVariantText))))))
+                        }
+
+                        MouseArea {
+                            id: headerUnpinMouse
+
+                            visible: delegateRoot.isPinnedHeader
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
+                            onClicked: sidebar.backend.togglePinNote(delegateRoot.modelData.relPath, delegateRoot.modelData.vaultIndex)
                         }
 
                     }
 
-                    MouseArea {
-                        visible: modelData.isDir
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            if (isVaultAnchor)
-                                sidebar.backend.toggleVaultAnchor(modelData.vaultIndex);
-                            else
-                                sidebar.backend.toggleDirCollapse(modelData.relPath, modelData.vaultIndex);
+                    StyledText {
+                        id: nodeLabel
+
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        Layout.alignment: Qt.AlignVCenter
+                        text: delegateRoot.modelData.name
+                        font.pixelSize: Theme.fontSizeSmall - 1
+                        font.weight: (delegateRoot.modelData.isDir || delegateRoot.isVaultAnchor || delegateRoot.isPinnedHeader) ? Font.Medium : Font.Normal
+                        color: delegateRoot.isFlashing ? Theme.onPrimary : ((delegateRoot.isNoteSelected || delegateRoot.isDirSelected || delegateRoot.isActiveVaultRoot) ? Theme.surfaceText : Theme.surfaceVariantText)
+                        wrapMode: sidebar.backend.wrapTreeNames ? Text.Wrap : Text.NoWrap
+                        maximumLineCount: sidebar.backend.wrapTreeNames ? 4 : 1
+                        elide: sidebar.backend.wrapTreeNames ? Text.ElideNone : Text.ElideRight
+                    }
+
+                    Rectangle {
+                        visible: !!delegateRoot.modelData.vaultBadge && delegateRoot.modelData.vaultBadge !== ""
+                        Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
+                        Layout.topMargin: sidebar.backend.wrapTreeNames ? 5 : 0
+                        Layout.preferredHeight: 16
+                        Layout.preferredWidth: Math.min(64, badgeTxt.implicitWidth + Theme.spacingS)
+                        radius: Theme.cornerRadius * 0.5
+                        color: delegateRoot.isFlashing ? Theme.withAlpha(Theme.onPrimary, 0.2) : Theme.surfaceContainerHighest
+
+                        StyledText {
+                            id: badgeTxt
+
+                            anchors.centerIn: parent
+                            width: parent.width - Theme.spacingXS - 2
+                            horizontalAlignment: Text.AlignHCenter
+                            text: delegateRoot.modelData.vaultBadge || ""
+                            font.pixelSize: Theme.fontSizeSmall - 3
+                            color: delegateRoot.isFlashing ? Theme.onPrimary : Theme.secondary
+                            elide: Text.ElideRight
                         }
+
                     }
 
-                }
-
-                Item {
-                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
-                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 4 : 0
-                    Layout.leftMargin: isPinnedHeader ? 3 : 0
-                    width: 16
-                    height: 18
-
-                    DIcon {
-                        anchors.centerIn: parent
-                        name: isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? "close" : (isVaultAnchor ? "database" : (modelData.isDir ? (isDirCollapsed ? "folder" : "folder_open") : (isItemPinned ? "star" : "article")))
-                        size: Theme.iconSizeSmall - 3
-                        color: isFlashing ? Theme.onPrimary : (isPinnedHeader && (nodeMouse.containsMouse || headerUnpinMouse.containsMouse) ? Theme.surfaceText : (isVaultAnchor ? (isActiveVaultRoot ? Theme.primary : Theme.secondary) : (modelData.isDir ? Theme.primary : (isItemPinned ? (Theme.warning || Theme.primary) : (isNoteSelected ? Theme.primary : (isNorgFile ? Theme.secondary : Theme.surfaceVariantText))))))
-                    }
-
-                    MouseArea {
-                        id: headerUnpinMouse
-
-                        visible: isPinnedHeader
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: sidebar.backend.togglePinNote(modelData.relPath, modelData.vaultIndex)
-                    }
-
-                }
-
-                StyledText {
-                    id: nodeLabel
-
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    Layout.alignment: Qt.AlignVCenter
-                    text: modelData.name
-                    font.pixelSize: Theme.fontSizeSmall - 1
-                    font.weight: (modelData.isDir || isVaultAnchor || isPinnedHeader) ? Font.Medium : Font.Normal
-                    color: isFlashing ? Theme.onPrimary : ((isNoteSelected || isDirSelected || isActiveVaultRoot) ? Theme.surfaceText : Theme.surfaceVariantText)
-                    wrapMode: sidebar.backend.wrapTreeNames ? Text.Wrap : Text.NoWrap
-                    maximumLineCount: sidebar.backend.wrapTreeNames ? 4 : 1
-                    elide: sidebar.backend.wrapTreeNames ? Text.ElideNone : Text.ElideRight
                 }
 
                 Rectangle {
-                    visible: !!modelData.vaultBadge && modelData.vaultBadge !== ""
-                    Layout.alignment: sidebar.backend.wrapTreeNames ? Qt.AlignTop : Qt.AlignVCenter
-                    Layout.topMargin: sidebar.backend.wrapTreeNames ? 5 : 0
-                    height: 16
-                    width: Math.min(64, badgeTxt.implicitWidth + Theme.spacingS)
-                    radius: Theme.cornerRadius * 0.5
-                    color: isFlashing ? Theme.withAlpha(Theme.onPrimary, 0.2) : Theme.surfaceContainerHighest
-
-                    StyledText {
-                        id: badgeTxt
-
-                        anchors.centerIn: parent
-                        width: parent.width - Theme.spacingXS - 2
-                        horizontalAlignment: Text.AlignHCenter
-                        text: modelData.vaultBadge || ""
-                        font.pixelSize: Theme.fontSizeSmall - 3
-                        color: isFlashing ? Theme.onPrimary : Theme.secondary
-                        elide: Text.ElideRight
-                    }
-
+                    visible: !!delegateRoot.modelData.hasDividerAfter
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 2
+                    height: 1
+                    color: Theme.outlineVariant
+                    opacity: 0.45
                 }
 
-            }
+                MouseArea {
+                    id: nodeMouse
 
-            Rectangle {
-                visible: !!modelData.hasDividerAfter
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 2
-                height: 1
-                color: Theme.outlineVariant
-                opacity: 0.45
-            }
-
-            MouseArea {
-                id: nodeMouse
-
-                anchors.fill: parent
-                anchors.leftMargin: isPinnedHeader ? 22 : (18 + (modelData.depth * 12))
-                anchors.rightMargin: 0
-                hoverEnabled: true
-                cursorShape: Qt.PointingHandCursor
-                onClicked: function(mouse) {
-                    sidebar.backend.pinnedAnchorTarget = (modelData.nodeType === "pinned") ? {
-                        "vaultIndex": modelData.vaultIndex,
-                        "relPath": modelData.relPath
-                    } : null;
-                    if (isVaultAnchor) {
-                        sidebar.backend.switchVault(modelData.vaultIndex, "");
-                        return ;
-                    }
-                    if (!modelData.isDir && (mouse.modifiers & Qt.ControlModifier)) {
-                        sidebar.insertLinkRequested(modelData.relPath);
-                        return ;
-                    }
-                    sidebar.backend.programmaticTreeSync = true;
-                    treeView.currentIndex = index;
-                    sidebar.backend.programmaticTreeSync = false;
-                    treeView.forceActiveFocus();
-                    if (modelData.vaultIndex !== sidebar.backend.activeVaultIndex) {
-                        sidebar.resetPreSearchState();
-                        searchDebounceTimer.stop();
-                        searchInput.text = "";
-                        if (modelData.isDir) {
-                            sidebar.backend.switchVault(modelData.vaultIndex, "");
-                            sidebar.backend.selectedDir = modelData.relPath;
-                        } else {
-                            sidebar.backend.switchVault(modelData.vaultIndex, modelData.relPath);
+                    anchors.fill: parent
+                    anchors.leftMargin: delegateRoot.isPinnedHeader ? 22 : (18 + (delegateRoot.modelData.depth * 12))
+                    anchors.rightMargin: 0
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: function(mouse) {
+                        sidebar.backend.pinnedAnchorTarget = (delegateRoot.modelData.nodeType === "pinned") ? {
+                            "vaultIndex": delegateRoot.modelData.vaultIndex,
+                            "relPath": delegateRoot.modelData.relPath
+                        } : null;
+                        if (delegateRoot.isVaultAnchor) {
+                            sidebar.backend.switchVault(delegateRoot.modelData.vaultIndex, "");
+                            return ;
                         }
-                        return ;
+                        if (!delegateRoot.modelData.isDir && (mouse.modifiers & Qt.ControlModifier)) {
+                            sidebar.insertLinkRequested(delegateRoot.modelData.relPath);
+                            return ;
+                        }
+                        sidebar.backend.programmaticTreeSync = true;
+                        treeView.currentIndex = delegateRoot.index;
+                        sidebar.backend.programmaticTreeSync = false;
+                        treeView.forceActiveFocus();
+                        if (delegateRoot.modelData.vaultIndex !== sidebar.backend.activeVaultIndex) {
+                            sidebar.resetPreSearchState();
+                            searchDebounceTimer.stop();
+                            searchInput.text = "";
+                            if (delegateRoot.modelData.isDir) {
+                                sidebar.backend.switchVault(delegateRoot.modelData.vaultIndex, "");
+                                sidebar.backend.selectedDir = delegateRoot.modelData.relPath;
+                            } else {
+                                sidebar.backend.switchVault(delegateRoot.modelData.vaultIndex, delegateRoot.modelData.relPath);
+                            }
+                            return ;
+                        }
+                        if (delegateRoot.modelData.isDir) {
+                            sidebar.backend.selectedDir = (sidebar.backend.selectedDir === delegateRoot.modelData.relPath) ? "" : delegateRoot.modelData.relPath;
+                        } else {
+                            sidebar.backend.selectedDir = "";
+                            sidebar.clearSearchIfActive();
+                            sidebar.backend.loadNote(delegateRoot.modelData.relPath);
+                        }
                     }
-                    if (modelData.isDir) {
-                        sidebar.backend.selectedDir = (sidebar.backend.selectedDir === modelData.relPath) ? "" : modelData.relPath;
-                    } else {
-                        sidebar.backend.selectedDir = "";
-                        sidebar.clearSearchIfActive();
-                        sidebar.backend.loadNote(modelData.relPath);
+                    onDoubleClicked: function(mouse) {
+                        if (mouse.modifiers & Qt.ControlModifier)
+                            return ;
+
+                        if (delegateRoot.isVaultAnchor) {
+                            sidebar.backend.toggleVaultAnchor(delegateRoot.modelData.vaultIndex);
+                            return ;
+                        }
+                        if (delegateRoot.modelData.isDir) {
+                            sidebar.backend.toggleDirCollapse(delegateRoot.modelData.relPath, delegateRoot.modelData.vaultIndex);
+                        } else {
+                            sidebar.clearSearchIfActive();
+                            sidebar.openNoteInEditor(delegateRoot.modelData.relPath, true);
+                        }
                     }
                 }
-                onDoubleClicked: function(mouse) {
-                    if (mouse.modifiers & Qt.ControlModifier)
-                        return ;
 
-                    if (isVaultAnchor) {
-                        sidebar.backend.toggleVaultAnchor(modelData.vaultIndex);
-                        return ;
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 220
                     }
-                    if (modelData.isDir) {
-                        sidebar.backend.toggleDirCollapse(modelData.relPath, modelData.vaultIndex);
-                    } else {
-                        sidebar.clearSearchIfActive();
-                        sidebar.openNoteInEditor(modelData.relPath, true);
-                    }
-                }
-            }
 
-            Behavior on color {
-                ColorAnimation {
-                    duration: 220
                 }
 
             }
@@ -960,44 +970,48 @@ ColumnLayout {
     Rectangle {
         visible: sidebar.backend.tagsModel.length > 0
         Layout.fillWidth: true
-        height: 1
+        Layout.preferredHeight: 1
         color: Theme.outlineVariant
         opacity: 0.4
     }
 
     DFlickable {
+        id: tagFlickable
+
         visible: sidebar.backend.tagsModel.length > 0
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(68, tagFlow.implicitHeight)
         clip: true
-        contentWidth: width
+        contentWidth: tagFlickable.width
         contentHeight: tagFlow.implicitHeight
 
         Flow {
             id: tagFlow
 
-            width: parent.width
+            width: tagFlickable.width
             spacing: Theme.spacingXS
 
             Repeater {
                 model: sidebar.backend.tagsModel
 
                 Rectangle {
+                    id: tagDelegate
+
                     required property var modelData
                     readonly property bool isActiveTag: !!sidebar && sidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()
 
                     height: 20
                     width: tagLabel.implicitWidth + Theme.spacingS + 2
                     radius: Theme.cornerRadius * 0.5
-                    color: isActiveTag ? Theme.primary : (tagMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
+                    color: tagDelegate.isActiveTag ? Theme.primary : (tagMouse.containsMouse ? Theme.surfaceContainerHighest : Theme.surfaceContainerHigh)
 
                     StyledText {
                         id: tagLabel
 
                         anchors.centerIn: parent
-                        text: modelData.tag
+                        text: tagDelegate.modelData.tag
                         font.pixelSize: Theme.fontSizeSmall - 3
-                        color: isActiveTag ? Theme.onPrimary : Theme.surfaceVariantText
+                        color: tagDelegate.isActiveTag ? Theme.onPrimary : Theme.surfaceVariantText
                     }
 
                     MouseArea {
@@ -1010,7 +1024,7 @@ ColumnLayout {
                             if (!sidebar)
                                 return ;
 
-                            var nextQ = isActiveTag ? "" : modelData.tag;
+                            var nextQ = tagDelegate.isActiveTag ? "" : tagDelegate.modelData.tag;
                             searchInput.text = nextQ;
                             sidebar.backend.searchQuery = nextQ;
                             sidebar.backend.refreshTree();

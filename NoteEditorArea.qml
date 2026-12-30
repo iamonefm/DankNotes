@@ -28,12 +28,12 @@ Item {
 
         var q = linkQuery.trim().toLowerCase();
         var res = new Array();
-        for (var i = 0; i < backend.treeModel.length; i++) {
-            var item = backend.treeModel[i];
+        for (let i = 0; i < backend.treeModel.length; i++) {
+            let item = backend.treeModel[i];
             if (item.isDir)
                 continue;
 
-            var clean = backend.stripNoteExt(item.relPath);
+            const clean = backend.stripNoteExt(item.relPath);
             if (q === "" || item.name.toLowerCase().indexOf(q) !== -1 || clean.toLowerCase().indexOf(q) !== -1) {
                 res.push({
                     "name": item.name,
@@ -87,15 +87,15 @@ Item {
         var taskRe = new RegExp("^(\\s*(?:[-*+]|-+)\\s+)(?:" + "\\" + lb + "[ xX]" + "\\" + rb + "|\\([- xX!?]\\))\\s+(.*)$");
         var taskMatch = lineBeforeCursor.match(taskRe);
         if (taskMatch) {
-            var indentPrefix = taskMatch[1];
-            var body = taskMatch[2];
-            var isNorgTask = lineBeforeCursor.indexOf("(") !== -1 && lineBeforeCursor.indexOf(lb) === -1;
+            const indentPrefix = taskMatch[1];
+            const body = taskMatch[2];
+            const isNorgTask = lineBeforeCursor.indexOf("(") !== -1 && lineBeforeCursor.indexOf(lb) === -1;
             if (body.trim() === "") {
                 editorArea.remove(lineStart, pos);
                 editorArea.insert(lineStart, "\n");
                 editorArea.cursorPosition = lineStart + 1;
             } else {
-                var nextTask = "\n" + indentPrefix + (isNorgTask ? "( ) " : (lb + " " + rb + " "));
+                const nextTask = "\n" + indentPrefix + (isNorgTask ? "( ) " : (lb + " " + rb + " "));
                 editorArea.insert(pos, nextTask);
                 editorArea.cursorPosition = pos + nextTask.length;
             }
@@ -104,14 +104,14 @@ Item {
         var bulletRe = new RegExp("^(\\s*(?:[-*+]|-+)\\s+)(.*)$");
         var bulletMatch = lineBeforeCursor.match(bulletRe);
         if (bulletMatch) {
-            var bPrefix = bulletMatch[1];
-            var bBody = bulletMatch[2];
+            const bPrefix = bulletMatch[1];
+            const bBody = bulletMatch[2];
             if (bBody.trim() === "") {
                 editorArea.remove(lineStart, pos);
                 editorArea.insert(lineStart, "\n");
                 editorArea.cursorPosition = lineStart + 1;
             } else {
-                var nextBullet = "\n" + bPrefix;
+                const nextBullet = "\n" + bPrefix;
                 editorArea.insert(pos, nextBullet);
                 editorArea.cursorPosition = pos + nextBullet.length;
             }
@@ -120,16 +120,16 @@ Item {
         var numRe = new RegExp("^(\\s*)(\\d+)([.)]\\s+)(.*)$");
         var numMatch = lineBeforeCursor.match(numRe);
         if (numMatch) {
-            var nIndent = numMatch[1];
-            var nVal = parseInt(numMatch[2], 10);
-            var nDelim = numMatch[3];
-            var nBody = numMatch[4];
+            const nIndent = numMatch[1];
+            const nVal = parseInt(numMatch[2], 10);
+            const nDelim = numMatch[3];
+            const nBody = numMatch[4];
             if (nBody.trim() === "") {
                 editorArea.remove(lineStart, pos);
                 editorArea.insert(lineStart, "\n");
                 editorArea.cursorPosition = lineStart + 1;
             } else {
-                var nextNum = "\n" + nIndent + String(nVal + 1) + nDelim;
+                const nextNum = "\n" + nIndent + String(nVal + 1) + nDelim;
                 editorArea.insert(pos, nextNum);
                 editorArea.cursorPosition = pos + nextNum.length;
             }
@@ -183,10 +183,10 @@ Item {
             if (blockStart === 0)
                 return ;
 
-            var prevLineStart = txt.lastIndexOf("\n", blockStart - 2) + 1;
-            var prevLine = txt.slice(prevLineStart, blockStart - 1);
-            var movingBlock = txt.slice(blockStart, blockEnd);
-            var shift = -(prevLine.length + 1);
+            const prevLineStart = txt.lastIndexOf("\n", blockStart - 2) + 1;
+            const prevLine = txt.slice(prevLineStart, blockStart - 1);
+            const movingBlock = txt.slice(blockStart, blockEnd);
+            const shift = -(prevLine.length + 1);
             editorArea.remove(prevLineStart, blockEnd);
             editorArea.insert(prevLineStart, movingBlock + "\n" + prevLine);
             if (hasSelection)
@@ -197,13 +197,13 @@ Item {
             if (blockEnd >= txt.length)
                 return ;
 
-            var nextLineEnd = txt.indexOf("\n", blockEnd + 1);
+            const nextLineEnd = txt.indexOf("\n", blockEnd + 1);
             if (nextLineEnd === -1)
                 nextLineEnd = txt.length;
 
-            var nextLine = txt.slice(blockEnd + 1, nextLineEnd);
-            var movingBlock = txt.slice(blockStart, blockEnd);
-            var shift = nextLine.length + 1;
+            const nextLine = txt.slice(blockEnd + 1, nextLineEnd);
+            const movingBlock = txt.slice(blockStart, blockEnd);
+            const shift = nextLine.length + 1;
             editorArea.remove(blockStart, nextLineEnd);
             editorArea.insert(blockStart, nextLine + "\n" + movingBlock);
             if (hasSelection)
@@ -215,10 +215,10 @@ Item {
 
     function adjustFontOrZoom(deltaStep) {
         if (previewMode) {
-            var nextZoom = Math.max(50, Math.min(250, backend.previewZoom + deltaStep * 10));
+            const nextZoom = Math.max(50, Math.min(250, backend.previewZoom + deltaStep * 10));
             backend.updateSetting("previewZoom", nextZoom);
         } else {
-            var nextSize = Math.max(10, Math.min(32, backend.editorFontSize + deltaStep));
+            const nextSize = Math.max(10, Math.min(32, backend.editorFontSize + deltaStep));
             backend.updateSetting("editorFontSize", nextSize);
         }
     }
@@ -294,7 +294,7 @@ Item {
                 return (isNorg ? "- ( ) " : ("- " + lb + " " + rb + " ")) + l;
             }).join("\n");
         } else if (kind === "wikilink") {
-            var clean = raw.trim().replace(new RegExp("\n+", "g"), " ");
+            const clean = raw.trim().replace(new RegExp("\n+", "g"), " ");
             formatted = isNorg ? ("{:$" + "/" + clean + ":}" + lb + clean + rb) : (lb + lb + clean + rb + rb);
         }
         editorArea.remove(contextSelStart, contextSelEnd);
@@ -325,7 +325,7 @@ Item {
         else if (norgChecked.test(line))
             updated = line.replace(norgChecked, "$1( )$2");
         if (updated !== line) {
-            var prevY = previewFlick.contentY;
+            const prevY = previewFlick.contentY;
             lines[lineIdx] = updated;
             backend.markDirty(lines.join("\n"));
             Qt.callLater(function() {
@@ -345,10 +345,10 @@ Item {
         var textBefore = editorArea.text.slice(0, pos);
         var m = textBefore.match(/(?:^|\s)([/@][^\s/@]*)$/);
         if (m) {
-            var token = m[1];
-            var startPos = pos - token.length;
+            const token = m[1];
+            const startPos = pos - token.length;
             if (!SnippetsDefault.isInsideExcludedContext(editorArea.text, startPos)) {
-                var matches = SnippetsDefault.matchPrefix(backend.snippets, token, isNorgDoc);
+                const matches = SnippetsDefault.matchPrefix(backend.snippets, token, isNorgDoc);
                 if (matches.length > 0) {
                     snippetTriggerStart = startPos;
                     snippetQuery = token;
@@ -483,7 +483,7 @@ Item {
         var wikiIdx = linePrefix.lastIndexOf(lb + lb);
         var norgIdx = isNorgDoc ? linePrefix.lastIndexOf("{:") : -1;
         if (wikiIdx !== -1 && wikiIdx > norgIdx) {
-            var afterWiki = linePrefix.slice(wikiIdx + 2);
+            const afterWiki = linePrefix.slice(wikiIdx + 2);
             if (afterWiki.indexOf(rb + rb) === -1) {
                 linkTriggerStart = lastNl + 1 + wikiIdx;
                 linkQuery = afterWiki;
@@ -493,7 +493,7 @@ Item {
                 return ;
             }
         } else if (norgIdx !== -1) {
-            var afterNorg = linePrefix.slice(norgIdx + 2);
+            const afterNorg = linePrefix.slice(norgIdx + 2);
             if (afterNorg.indexOf("}") === -1) {
                 linkTriggerStart = lastNl + 1 + norgIdx;
                 linkQuery = afterNorg.replace(/^\$\//, "");
@@ -528,7 +528,7 @@ Item {
         linkTriggerStart = -1;
         editorArea.remove(start, endPos);
         editorArea.insert(start, linkText);
-        editorArea.cursorPosition = start + linkText.length;
+        editorArea.cursorPosition = start + String(linkText).length;
         editorArea.forceActiveFocus();
     }
 
@@ -563,7 +563,7 @@ Item {
         var matches = new Array();
         var pos = 0;
         while (true) {
-            var idx = plain.indexOf(q, pos);
+            const idx = plain.indexOf(q, pos);
             if (idx === -1)
                 break;
 
@@ -579,9 +579,9 @@ Item {
             return ;
         }
         if (jumpToNearest) {
-            var curPos = activeEdit.cursorPosition;
-            var foundIdx = 0;
-            for (var i = 0; i < matches.length; i++) {
+            const curPos = activeEdit.cursorPosition;
+            const foundIdx = 0;
+            for (let i = 0; i < matches.length; i++) {
                 if (matches[i].start >= curPos) {
                     foundIdx = i;
                     break;
@@ -601,13 +601,13 @@ Item {
         var m = findMatches[currentMatchIndex];
         if (previewMode) {
             previewText.select(m.start, m.end);
-            var rPrev = previewText.positionToRectangle(m.start);
-            var maxPrevScroll = Math.max(0, previewFlick.contentHeight - previewFlick.height);
+            const rPrev = previewText.positionToRectangle(m.start);
+            const maxPrevScroll = Math.max(0, previewFlick.contentHeight - previewFlick.height);
             previewFlick.contentY = Math.max(0, Math.min(maxPrevScroll, rPrev.y - previewFlick.height * 0.35));
         } else {
             editorArea.select(m.start, m.end);
-            var rEd = editorArea.positionToRectangle(m.start);
-            var maxEdScroll = Math.max(0, editorFlick.contentHeight - editorFlick.height);
+            const rEd = editorArea.positionToRectangle(m.start);
+            const maxEdScroll = Math.max(0, editorFlick.contentHeight - editorFlick.height);
             editorFlick.contentY = Math.max(0, Math.min(maxEdScroll, rEd.y - editorFlick.height * 0.35));
         }
     }
@@ -639,7 +639,7 @@ Item {
         var txt = editorArea.text || "";
         var offsets = new Array();
         offsets.push(0);
-        for (var i = 0; i < txt.length; i++) {
+        for (let i = 0; i < txt.length; i++) {
             if (txt.charCodeAt(i) === 10)
                 offsets.push(i + 1);
 
@@ -793,8 +793,8 @@ Item {
             }
 
             Rectangle {
-                width: 22
-                height: 22
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
                 radius: Theme.cornerRadius * 0.5
                 color: prevMatchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -817,8 +817,8 @@ Item {
             }
 
             Rectangle {
-                width: 22
-                height: 22
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
                 radius: Theme.cornerRadius * 0.5
                 color: nextMatchMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -841,8 +841,8 @@ Item {
             }
 
             Rectangle {
-                width: 22
-                height: 22
+                Layout.preferredWidth: 22
+                Layout.preferredHeight: 22
                 radius: Theme.cornerRadius * 0.5
                 color: closeFindMouse.containsMouse ? Theme.surfaceContainerHighest : "transparent"
 
@@ -930,12 +930,12 @@ Item {
                     return ;
 
                 if (link.startsWith("task://")) {
-                    var lineNum = parseInt(link.slice(7), 10);
+                    const lineNum = parseInt(link.slice(7), 10);
                     if (!isNaN(lineNum))
                         editorRoot.toggleCheckboxAtLine(lineNum);
 
                 } else if (link.startsWith("wiki://")) {
-                    var target = decodeURIComponent(link.slice(7));
+                    const target = decodeURIComponent(link.slice(7));
                     editorRoot.backend.openOrCreateWiki(target, false, false);
                 } else {
                     Qt.openUrlExternally(link);
@@ -1004,7 +1004,7 @@ Item {
                         return ;
                     }
                     if (mouse.button === Qt.RightButton) {
-                        var hLink = previewText.linkAt(mouse.x, mouse.y) || "";
+                        const hLink = previewText.linkAt(mouse.x, mouse.y) || "";
                         editorRoot.openTextContextMenu(mouse.x, mouse.y, true, hLink);
                         mouse.accepted = true;
                         return ;
@@ -1130,7 +1130,7 @@ Item {
                         event.accepted = true;
                         return ;
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
-                        var chosenSnip = editorRoot.snippetSuggestions[snippetPopupList.currentIndex];
+                        const chosenSnip = editorRoot.snippetSuggestions[snippetPopupList.currentIndex];
                         if (chosenSnip)
                             editorRoot.applySnippetSuggestion(chosenSnip);
 
@@ -1152,7 +1152,7 @@ Item {
                         event.accepted = true;
                         return ;
                     } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Tab) {
-                        var chosen = editorRoot.linkSuggestions[linkPopupList.currentIndex];
+                        const chosen = editorRoot.linkSuggestions[linkPopupList.currentIndex];
                         if (chosen)
                             editorRoot.applyLinkSuggestion(chosen.cleanPath, chosen.name);
 
@@ -1222,18 +1222,18 @@ Item {
                     return ;
                 }
                 if (event.key === Qt.Key_PageDown) {
-                    var rDown = editorArea.cursorRectangle;
-                    var stepDown = Math.max(80, editorFlick.height - 40);
-                    var targetYDown = Math.min(editorArea.contentHeight - 2, rDown.y + stepDown);
+                    const rDown = editorArea.cursorRectangle;
+                    const stepDown = Math.max(80, editorFlick.height - 40);
+                    const targetYDown = Math.min(editorArea.contentHeight - 2, rDown.y + stepDown);
                     editorArea.cursorPosition = editorArea.positionAt(rDown.x, targetYDown);
                     editorRoot.ensureCursorVisible();
                     event.accepted = true;
                     return ;
                 }
                 if (event.key === Qt.Key_PageUp) {
-                    var rUp = editorArea.cursorRectangle;
-                    var stepUp = Math.max(80, editorFlick.height - 40);
-                    var targetYUp = Math.max(0, rUp.y - stepUp);
+                    const rUp = editorArea.cursorRectangle;
+                    const stepUp = Math.max(80, editorFlick.height - 40);
+                    const targetYUp = Math.max(0, rUp.y - stepUp);
                     editorArea.cursorPosition = editorArea.positionAt(rUp.x, targetYUp);
                     editorRoot.ensureCursorVisible();
                     event.accepted = true;
@@ -1315,50 +1315,55 @@ Item {
             spacing: Theme.spacingXS * 0.5
             model: editorRoot.snippetSuggestions
 
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
+            delegate: Component {
+                Rectangle {
+                    id: snippetDelegate
 
-                width: ListView.view.width
-                height: 26
-                radius: Theme.cornerRadius * 0.75
-                color: (snippetPopupList.currentIndex === index || snipItemMouse.containsMouse) ? Theme.primary : "transparent"
+                    required property var modelData
+                    required property int index
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 8
+                    width: ListView.view.width
+                    height: 26
+                    radius: Theme.cornerRadius * 0.75
+                    color: (snippetPopupList.currentIndex === snippetDelegate.index || snipItemMouse.containsMouse) ? Theme.primary : "transparent"
 
-                    StyledText {
-                        text: modelData.matchedTrigger
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        font.family: Theme.monoFontFamily || "monospace"
-                        font.weight: Font.Bold
-                        color: snippetPopupList.currentIndex === index ? Theme.onPrimary : Theme.primary
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        StyledText {
+                            text: snippetDelegate.modelData.matchedTrigger
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            font.family: Theme.monoFontFamily || "monospace"
+                            font.weight: Font.Bold
+                            color: snippetPopupList.currentIndex === snippetDelegate.index ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            text: snippetDelegate.modelData.label
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            color: snippetPopupList.currentIndex === snippetDelegate.index ? Theme.onPrimary : Theme.surfaceText
+                            wrapMode: Text.NoWrap
+                            maximumLineCount: 1
+                            elide: Text.ElideRight
+                        }
+
                     }
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        text: modelData.label
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        color: snippetPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceText
-                        wrapMode: Text.NoWrap
-                        maximumLineCount: 1
-                        elide: Text.ElideRight
+                    MouseArea {
+                        id: snipItemMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: snippetPopupList.currentIndex = snippetDelegate.index
+                        onClicked: editorRoot.applySnippetSuggestion(snippetDelegate.modelData)
                     }
 
-                }
-
-                MouseArea {
-                    id: snipItemMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onEntered: snippetPopupList.currentIndex = index
-                    onClicked: editorRoot.applySnippetSuggestion(modelData)
                 }
 
             }
@@ -1396,61 +1401,66 @@ Item {
             spacing: Theme.spacingXS * 0.5
             model: editorRoot.linkSuggestions
 
-            delegate: Rectangle {
-                required property var modelData
-                required property int index
+            delegate: Component {
+                Rectangle {
+                    id: linkPopupListDelegate
 
-                width: ListView.view.width
-                height: 26
-                radius: Theme.cornerRadius * 0.75
-                color: (linkPopupList.currentIndex === index || popItemMouse.containsMouse) ? Theme.primary : "transparent"
+                    required property var modelData
+                    required property int index
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 8
-                    anchors.rightMargin: 8
-                    spacing: 6
+                    width: ListView.view.width
+                    height: 26
+                    radius: Theme.cornerRadius * 0.75
+                    color: (linkPopupList.currentIndex === index || popItemMouse.containsMouse) ? Theme.primary : "transparent"
 
-                    DIcon {
-                        name: "article"
-                        size: 13
-                        color: linkPopupList.currentIndex === index ? Theme.onPrimary : Theme.primary
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        spacing: 6
+
+                        DIcon {
+                            name: "article"
+                            size: 13
+                            color: linkPopupList.currentIndex === linkPopupListDelegate.index ? Theme.onPrimary : Theme.primary
+                        }
+
+                        StyledText {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            text: linkPopupListDelegate.modelData.name
+                            font.pixelSize: Theme.fontSizeSmall - 1
+                            font.weight: Font.Medium
+                            color: linkPopupList.currentIndex === linkPopupListDelegate.index ? Theme.onPrimary : Theme.surfaceText
+                            wrapMode: Text.NoWrap
+                            maximumLineCount: 1
+                            elide: Text.ElideRight
+                        }
+
+                        StyledText {
+                            visible: linkPopupListDelegate.modelData.cleanPath !== linkPopupListDelegate.modelData.name
+                            Layout.maximumWidth: 135
+                            text: linkPopupListDelegate.modelData.cleanPath
+                            font.pixelSize: Theme.fontSizeSmall - 2
+                            color: linkPopupList.currentIndex === linkPopupListDelegate.index ? Theme.onPrimary : Theme.surfaceVariantText
+                            wrapMode: Text.NoWrap
+                            maximumLineCount: 1
+                            elide: Text.ElideMiddle
+                            horizontalAlignment: Text.AlignRight
+                        }
+
                     }
 
-                    StyledText {
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        text: modelData.name
-                        font.pixelSize: Theme.fontSizeSmall - 1
-                        font.weight: Font.Medium
-                        color: linkPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceText
-                        wrapMode: Text.NoWrap
-                        maximumLineCount: 1
-                        elide: Text.ElideRight
+                    MouseArea {
+                        id: popItemMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onEntered: linkPopupList.currentIndex = linkPopupListDelegate.index
+                        onClicked: editorRoot.applyLinkSuggestion(linkPopupListDelegate.modelData.cleanPath, linkPopupListDelegate.modelData.name)
                     }
 
-                    StyledText {
-                        visible: modelData.cleanPath !== modelData.name
-                        Layout.maximumWidth: 135
-                        text: modelData.cleanPath
-                        font.pixelSize: Theme.fontSizeSmall - 2
-                        color: linkPopupList.currentIndex === index ? Theme.onPrimary : Theme.surfaceVariantText
-                        wrapMode: Text.NoWrap
-                        maximumLineCount: 1
-                        elide: Text.ElideMiddle
-                        horizontalAlignment: Text.AlignRight
-                    }
-
-                }
-
-                MouseArea {
-                    id: popItemMouse
-
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onEntered: linkPopupList.currentIndex = index
-                    onClicked: editorRoot.applyLinkSuggestion(modelData.cleanPath, modelData.name)
                 }
 
             }
@@ -1500,7 +1510,7 @@ Item {
             anchors.fill: parent
             anchors.margins: Theme.spacingXS + 2
             clip: true
-            contentWidth: width
+            contentWidth: textContextMenu.width
             contentHeight: ctxCol.implicitHeight
             boundsBehavior: Flickable.StopAtBounds
 
@@ -2017,7 +2027,10 @@ Item {
                         }]
 
                         Rectangle {
+                            id: fmtDelegate
+
                             required property var modelData
+                            required property int index
 
                             width: parent.width
                             height: 27
@@ -2031,14 +2044,14 @@ Item {
                                 spacing: 8
 
                                 DIcon {
-                                    name: modelData.icon
+                                    name: fmtDelegate.modelData.icon
                                     size: 13
                                     color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.primary
                                 }
 
                                 StyledText {
                                     Layout.fillWidth: true
-                                    text: modelData.label
+                                    text: fmtDelegate.modelData.label
                                     font.pixelSize: Theme.fontSizeSmall - 1
                                     color: fmtItemMouse.containsMouse ? Theme.onPrimary : Theme.surfaceText
                                 }
@@ -2051,7 +2064,7 @@ Item {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: editorRoot.applyContextFormat(modelData.kind)
+                                onClicked: editorRoot.applyContextFormat(fmtDelegate.modelData.kind)
                             }
 
                         }

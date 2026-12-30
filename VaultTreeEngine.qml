@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
 
 Item {
@@ -36,7 +35,7 @@ Item {
     readonly property var availableDirs: {
         var dirs = [""];
         if (Array.isArray(treeModel)) {
-            for (var i = 0; i < treeModel.length; i++) {
+            for (let i = 0; i < treeModel.length; i++) {
                 if (treeModel[i].isDir)
                     dirs.push(treeModel[i].relPath);
 
@@ -50,9 +49,9 @@ Item {
             if (vaultsCount > 1)
                 return globalSearchResults;
 
-            var singleSearch = new Array();
-            for (var s = 0; s < treeModel.length; s++) {
-                var sItem = treeModel[s];
+            const singleSearch = new Array();
+            for (let s = 0; s < treeModel.length; s++) {
+                const sItem = treeModel[s];
                 singleSearch.push({
                     "nodeType": "item",
                     "vaultIndex": settingsStore.activeVaultIndex,
@@ -74,8 +73,8 @@ Item {
             return pinnedHeader.concat(buildFilteredForVault(activeIdx, treeModel));
 
         var res = pinnedHeader.slice();
-        for (var r = 0; r < vaultsCount; r++) {
-            var isExpanded = settingsStore.isVaultExpanded(r);
+        for (let r = 0; r < vaultsCount; r++) {
+            const isExpanded = settingsStore.isVaultExpanded(r);
             res.push({
                 "nodeType": "vault_anchor",
                 "vaultIndex": r,
@@ -89,10 +88,10 @@ Item {
                 "hasDividerAfter": false
             });
             if (isExpanded) {
-                var vItems = (r === activeIdx) ? treeModel : (vaultTreesCache[String(r)] || new Array());
-                var filtered = buildFilteredForVault(r, vItems);
-                for (var c = 0; c < filtered.length; c++) {
-                    var child = filtered[c];
+                const vItems = (r === activeIdx) ? treeModel : (vaultTreesCache[String(r)] || new Array());
+                const filtered = buildFilteredForVault(r, vItems);
+                for (let c = 0; c < filtered.length; c++) {
+                    const child = filtered[c];
                     res.push({
                         "nodeType": "item",
                         "vaultIndex": r,
@@ -115,7 +114,7 @@ Item {
 
         var cMap = vaultCollapsedDirs[String(settingsStore.activeVaultIndex)] || ({
         });
-        for (var i = 0; i < treeModel.length; i++) {
+        for (let i = 0; i < treeModel.length; i++) {
             if (treeModel[i].isDir && !cMap[treeModel[i].relPath])
                 return true;
 
@@ -133,22 +132,22 @@ Item {
         var cMap = vaultCollapsedDirs[String(vIdx)] || ({
         });
         var collapsedPrefixes = new Array();
-        for (var k in cMap) {
+        for (let k in cMap) {
             if (cMap[k])
                 collapsedPrefixes.push(k + "/");
 
         }
-        for (var i = 0; i < rawItems.length; i++) {
-            var item = rawItems[i];
-            var hidden = false;
-            for (var j = 0; j < collapsedPrefixes.length; j++) {
+        for (let i = 0; i < rawItems.length; i++) {
+            let item = rawItems[i];
+            let hidden = false;
+            for (let j = 0; j < collapsedPrefixes.length; j++) {
                 if (item.relPath.startsWith(collapsedPrefixes[j])) {
                     hidden = true;
                     break;
                 }
             }
             if (!hidden) {
-                var pinned = !item.isDir && settingsStore.isNotePinned(item.relPath, vIdx);
+                const pinned = !item.isDir && settingsStore.isNotePinned(item.relPath, vIdx);
                 out.push({
                     "nodeType": "item",
                     "vaultIndex": vIdx,
@@ -171,28 +170,28 @@ Item {
         var mode = settingsStore.vaultDisplayMode;
         var activeIdx = settingsStore.activeVaultIndex;
         var isMultiTree = (vaultsCount > 1 && mode === "tree_roots");
-        for (var v = 0; v < vaultsCount; v++) {
+        for (let v = 0; v < vaultsCount; v++) {
             if (!isMultiTree && v !== activeIdx)
                 continue;
 
-            var vaultObj = settingsStore.vaults[v];
-            var pins = (vaultObj && Array.isArray(vaultObj.pinned)) ? vaultObj.pinned : new Array();
+            const vaultObj = settingsStore.vaults[v];
+            const pins = (vaultObj && Array.isArray(vaultObj.pinned)) ? vaultObj.pinned : new Array();
             if (pins.length === 0)
                 continue;
 
-            var vItems = (v === activeIdx) ? treeModel : (vaultTreesCache[String(v)] || new Array());
-            var nameMap = ({
+            const vItems = (v === activeIdx) ? treeModel : (vaultTreesCache[String(v)] || new Array());
+            const nameMap = ({
             });
-            for (var j = 0; j < vItems.length; j++) {
+            for (let j = 0; j < vItems.length; j++) {
                 if (!vItems[j].isDir)
                     nameMap[vItems[j].relPath] = vItems[j].name;
 
             }
-            for (var p = 0; p < pins.length; p++) {
-                var rel = pins[p];
-                var dispName = nameMap[rel];
+            for (let p = 0; p < pins.length; p++) {
+                const rel = pins[p];
+                let dispName = nameMap[rel];
                 if (!dispName) {
-                    var base = rel.split("/").pop();
+                    const base = rel.split("/").pop();
                     dispName = base.replace(new RegExp("\\.(md|norg)$", "i"), "");
                 }
                 res.push({
@@ -225,9 +224,9 @@ Item {
         var activeAncestors = ({
         });
         if (relPath && relPath.indexOf("/") !== -1) {
-            var parts = relPath.split("/");
-            var acc = "";
-            for (var i = 0; i < parts.length - 1; i++) {
+            const parts = relPath.split("/");
+            let acc = "";
+            for (let i = 0; i < parts.length - 1; i++) {
                 acc = acc ? (acc + "/" + parts[i]) : parts[i];
                 activeAncestors[acc] = true;
             }
@@ -237,8 +236,8 @@ Item {
         }
         var nextCollapsed = ({
         });
-        for (var j = 0; j < treeModel.length; j++) {
-            var item = treeModel[j];
+        for (let j = 0; j < treeModel.length; j++) {
+            const item = treeModel[j];
             if (item.isDir && !activeAncestors[item.relPath])
                 nextCollapsed[item.relPath] = true;
 
@@ -252,13 +251,13 @@ Item {
 
         var vIdx = settingsStore.activeVaultIndex;
         if (relPath.indexOf("/") !== -1) {
-            var parts = relPath.split("/");
-            var acc = "";
-            var nextCollapsed = Object.assign({
+            const parts = relPath.split("/");
+            let acc = "";
+            const nextCollapsed = Object.assign({
             }, vaultCollapsedDirs[String(vIdx)] || ({
             }));
-            var changed = false;
-            for (var i = 0; i < parts.length - 1; i++) {
+            let changed = false;
+            for (let i = 0; i < parts.length - 1; i++) {
                 acc = acc ? (acc + "/" + parts[i]) : parts[i];
                 if (nextCollapsed[acc]) {
                     delete nextCollapsed[acc];
@@ -273,10 +272,10 @@ Item {
             selectedDir = "";
         }
         Qt.callLater(function() {
-            var list = visibleTreeModel;
+            var list = visibleTreeModel || [];
             var anchor = treeEngine.pinnedAnchorTarget;
             if (anchor && anchor.vaultIndex === vIdx && anchor.relPath === relPath) {
-                for (var p = 0; p < list.length; p++) {
+                for (let p = 0; p < list.length; p++) {
                     if (list[p].nodeType === "pinned" && list[p].vaultIndex === vIdx && list[p].relPath === relPath) {
                         programmaticTreeSync = true;
                         treeSynced(p);
@@ -285,7 +284,7 @@ Item {
                     }
                 }
             }
-            for (var j = 0; j < list.length; j++) {
+            for (let j = 0; j < list.length; j++) {
                 if (list[j].nodeType === "item" && list[j].vaultIndex === vIdx && !list[j].isDir && list[j].relPath === relPath) {
                     programmaticTreeSync = true;
                     treeSynced(j);
@@ -311,9 +310,9 @@ Item {
     function toggleCollapseAllDirs() {
         var vIdx = settingsStore.activeVaultIndex;
         if (hasAnyExpandedDir) {
-            var next = ({
+            const next = ({
             });
-            for (var i = 0; i < treeModel.length; i++) {
+            for (let i = 0; i < treeModel.length; i++) {
                 if (treeModel[i].isDir)
                     next[treeModel[i].relPath] = true;
 
@@ -335,7 +334,7 @@ Item {
         isGlobalSearchScan = true;
         scanningVaultIndex = settingsStore.activeVaultIndex;
         var vaultEntries = new Array();
-        for (var i = 0; i < settingsStore.vaults.length; i++) {
+        for (let i = 0; i < settingsStore.vaults.length; i++) {
             vaultEntries.push({
                 "index": i,
                 "name": settingsStore.vaultDisplayName(i),
@@ -395,22 +394,22 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var payload = JSON.parse(this.text);
+                    const payload = JSON.parse(this.text);
                     if (payload && payload.query !== undefined && payload.query !== treeEngine.searchQuery)
                         return ;
 
-                    var rows = Array.isArray(payload) ? payload : (payload.items || []);
+                    const rows = Array.isArray(payload) ? payload : (payload.items || []);
                     if (payload && payload.globalSearch === true) {
                         treeEngine.globalSearchResults = rows;
                         return ;
                     }
-                    var vIdx = (payload && payload.vaultIndex !== undefined) ? Number(payload.vaultIndex) : treeEngine.scanningVaultIndex;
-                    var treesCopy = Object.assign({
+                    const vIdx = (payload && payload.vaultIndex !== undefined) ? Number(payload.vaultIndex) : treeEngine.scanningVaultIndex;
+                    const treesCopy = Object.assign({
                     }, treeEngine.vaultTreesCache);
                     treesCopy[String(vIdx)] = rows;
                     treeEngine.vaultTreesCache = treesCopy;
                     if (Array.isArray(payload.tags)) {
-                        var tagsCopy = Object.assign({
+                        const tagsCopy = Object.assign({
                         }, treeEngine.vaultTagsCache);
                         tagsCopy[String(vIdx)] = payload.tags;
                         treeEngine.vaultTagsCache = tagsCopy;
@@ -423,13 +422,13 @@ Item {
                     if (!treeEngine.initialTreeApplied) {
                         treeEngine.initialTreeApplied = true;
                         settingsStore.ensureVaultExpanded(vIdx);
-                        var openPath = treeEngine.pendingNoteAfterSwitch || noteIO.currentRelPath || settingsStore.savedLastNote;
+                        let openPath = treeEngine.pendingNoteAfterSwitch || noteIO.currentRelPath || settingsStore.savedLastNote;
                         treeEngine.pendingNoteAfterSwitch = "";
-                        var exists = rows.some(function(entry) {
+                        const exists = rows.some(function(entry) {
                             return !entry.isDir && entry.relPath === openPath;
                         });
                         if (!exists) {
-                            var firstFile = rows.find(function(entry) {
+                            const firstFile = rows.find(function(entry) {
                                 return !entry.isDir;
                             });
                             openPath = firstFile ? firstFile.relPath : "";
@@ -468,7 +467,7 @@ Item {
     Connections {
         function onRunningChanged() {
             if (!treeProc.running && treeEngine.queuedScanRequest !== null) {
-                var nextReq = treeEngine.queuedScanRequest;
+                const nextReq = treeEngine.queuedScanRequest;
                 treeEngine.queuedScanRequest = null;
                 if (nextReq.global)
                     treeEngine.runGlobalSearch();
@@ -486,7 +485,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var parsed = JSON.parse(this.text);
+                    const parsed = JSON.parse(this.text);
                     if (parsed && parsed.relPath === noteIO.currentRelPath && Array.isArray(parsed.items))
                         treeEngine.backlinksModel = parsed.items;
 
@@ -500,7 +499,7 @@ Item {
     Connections {
         function onRunningChanged() {
             if (!backlinksProc.running && treeEngine.queuedBacklinksRelPath !== "") {
-                var nextRel = treeEngine.queuedBacklinksRelPath;
+                const nextRel = treeEngine.queuedBacklinksRelPath;
                 treeEngine.queuedBacklinksRelPath = "";
                 if (nextRel === noteIO.currentRelPath)
                     treeEngine.refreshBacklinks();

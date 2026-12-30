@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Io
 import qs.Common
 
@@ -184,7 +183,7 @@ Item {
             return ;
         }
         if (renameType === "note" && !extRe.test(nextPath)) {
-            var extMatch = renameOldPath.match(extRe);
+            const extMatch = renameOldPath.match(extRe);
             nextPath += extMatch ? extMatch.at(0) : (settingsStore.enableNorg ? ".norg" : ".md");
         }
         renamePendingPath = nextPath;
@@ -337,15 +336,15 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var data = JSON.parse(this.text);
+                    const data = JSON.parse(this.text);
                     if (data && data.relPath) {
                         noteIO.currentRelPath = data.relPath;
                         noteIO.currentTitle = data.title;
                         noteIO.currentContent = data.content;
                         noteIO.isDirty = false;
-                        settingsStore.updateSetting("lastNote", data.relPath);
-                        treeEngine.syncTreeToNote(data.relPath);
-                        treeEngine.refreshBacklinks();
+                        noteIO.settingsStore.updateSetting("lastNote", data.relPath);
+                        noteIO.treeEngine.syncTreeToNote(data.relPath);
+                        noteIO.treeEngine.refreshBacklinks();
                         noteIO.noteLoaded(data.relPath);
                     }
                 } catch (e) {
@@ -362,7 +361,7 @@ Item {
         atomicWrites: true
         onSaveFailed: {
             if (noteIO.currentRelPath !== "") {
-                fallbackMkdirProc.command = ["mkdir", "-p", (settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath).replace(/\/[^\/]+$/, "")];
+                fallbackMkdirProc.command = ["mkdir", "-p", (noteIO.settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath).replace(/\/[^\/]+$/, "")];
                 fallbackMkdirProc.running = true;
             }
         }
@@ -373,7 +372,7 @@ Item {
 
         onExited: function(exitCode) {
             if (exitCode === 0 && noteIO.currentRelPath !== "") {
-                noteFileWriter.path = settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath;
+                noteFileWriter.path = noteIO.settingsStore.resolvedVaultDir + "/" + noteIO.currentRelPath;
                 noteFileWriter.setText(noteIO.currentContent);
                 noteIO.isDirty = false;
             }
@@ -386,7 +385,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    var data = JSON.parse(this.text);
+                    const data = JSON.parse(this.text);
                     if (data && data.missing === true) {
                         noteIO.renameVisible = false;
                         noteIO.moveVisible = false;
@@ -401,10 +400,10 @@ Item {
                         noteIO.currentTitle = data.title;
                         noteIO.currentContent = data.content;
                         noteIO.isDirty = false;
-                        settingsStore.updateSetting("lastNote", data.relPath);
-                        treeEngine.syncTreeToNote(data.relPath);
-                        treeEngine.refreshTree();
-                        treeEngine.refreshBacklinks();
+                        noteIO.settingsStore.updateSetting("lastNote", data.relPath);
+                        noteIO.treeEngine.syncTreeToNote(data.relPath);
+                        noteIO.treeEngine.refreshTree();
+                        noteIO.treeEngine.refreshBacklinks();
                         noteIO.noteCreated(data.relPath);
                     }
                 } catch (e) {
@@ -417,13 +416,13 @@ Item {
     Process {
         id: mkdirProc
 
-        onExited: treeEngine.refreshTree()
+        onExited: noteIO.treeEngine.refreshTree()
     }
 
     Process {
         id: deleteProc
 
-        onExited: treeEngine.refreshTree()
+        onExited: noteIO.treeEngine.refreshTree()
     }
 
     Process {
@@ -431,22 +430,22 @@ Item {
 
         onExited: function(exitCode) {
             if (exitCode === 0) {
-                var cleanNew = noteIO.renamePendingPath;
-                settingsStore.renamePinnedPath(noteIO.renameOldPath, cleanNew, noteIO.renameType === "folder");
+                const cleanNew = noteIO.renamePendingPath;
+                noteIO.settingsStore.renamePinnedPath(noteIO.renameOldPath, cleanNew, noteIO.renameType === "folder");
                 if (noteIO.renameType === "note") {
                     noteIO.currentRelPath = cleanNew;
                     noteIO.currentTitle = noteIO.stripNoteExt(cleanNew.split("/").pop());
-                    settingsStore.updateSetting("lastNote", cleanNew);
+                    noteIO.settingsStore.updateSetting("lastNote", cleanNew);
                 } else if (noteIO.renameType === "folder") {
                     if (noteIO.currentRelPath.startsWith(noteIO.renameOldPath + "/")) {
                         noteIO.currentRelPath = cleanNew + noteIO.currentRelPath.slice(noteIO.renameOldPath.length);
-                        settingsStore.updateSetting("lastNote", noteIO.currentRelPath);
+                        noteIO.settingsStore.updateSetting("lastNote", noteIO.currentRelPath);
                     }
-                    treeEngine.selectedDir = cleanNew;
+                    noteIO.treeEngine.selectedDir = cleanNew;
                 }
             }
             noteIO.renameVisible = false;
-            treeEngine.refreshTree();
+            noteIO.treeEngine.refreshTree();
         }
     }
 
@@ -454,7 +453,7 @@ Item {
         id: customProc
 
         onExited: {
-            treeEngine.refreshTree();
+            noteIO.treeEngine.refreshTree();
             noteIO.reloadCurrentNoteIfClean();
         }
     }

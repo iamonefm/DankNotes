@@ -19,13 +19,13 @@ Item {
         var raw = getSetting("vaults", null);
         var res = new Array();
         if (Array.isArray(raw) && raw.length > 0) {
-            for (var i = 0; i < raw.length; i++) {
-                var item = raw[i];
+            for (let i = 0; i < raw.length; i++) {
+                const item = raw[i];
                 if (item && typeof item === "object") {
-                    var p = (typeof item.path === "string" && item.path.trim() !== "") ? item.path.trim() : "~/Notes";
-                    var t = (typeof item.template === "string" && item.template.trim() !== "") ? item.template.trim() : defaultNoteTemplate;
-                    var ln = (typeof item.lastNote === "string") ? item.lastNote : "";
-                    var pin = Array.isArray(item.pinned) ? item.pinned.slice() : new Array();
+                    const p = (typeof item.path === "string" && item.path.trim() !== "") ? item.path.trim() : "~/Notes";
+                    const t = (typeof item.template === "string" && item.template.trim() !== "") ? item.template.trim() : defaultNoteTemplate;
+                    const ln = (typeof item.lastNote === "string") ? item.lastNote : "";
+                    const pin = Array.isArray(item.pinned) ? item.pinned.slice() : new Array();
                     res.push({
                         "path": p,
                         "template": t,
@@ -36,9 +36,9 @@ Item {
             }
         }
         if (res.length === 0) {
-            var legacyPath = getSetting("vaultPath", "~/Notes");
-            var legacyTpl = getSetting("noteNameTemplate", defaultNoteTemplate);
-            var legacyLast = getSetting("lastNote", "");
+            const legacyPath = getSetting("vaultPath", "~/Notes");
+            const legacyTpl = getSetting("noteNameTemplate", defaultNoteTemplate);
+            const legacyLast = getSetting("lastNote", "");
             res.push({
                 "path": (typeof legacyPath === "string" && legacyPath.trim() !== "") ? legacyPath.trim() : "~/Notes",
                 "template": (typeof legacyTpl === "string" && legacyTpl.trim() !== "") ? legacyTpl.trim() : defaultNoteTemplate,
@@ -105,7 +105,7 @@ Item {
     readonly property string resolvedVaultDir: resolvePath(vaultPath)
     readonly property var allResolvedVaultDirs: {
         var arr = new Array();
-        for (var i = 0; i < vaults.length; i++) {
+        for (let i = 0; i < vaults.length; i++) {
             arr.push(resolvePath(vaults[i].path));
         }
         return arr;
@@ -113,15 +113,15 @@ Item {
     readonly property var parsedCustomScripts: {
         var lines = rawCustomScripts.split("\n");
         var res = new Array();
-        for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
             if (!line || line.startsWith("#"))
                 continue;
 
-            var idx = line.indexOf("|");
+            const idx = line.indexOf("|");
             if (idx > 0) {
-                var label = line.slice(0, idx).trim();
-                var cmd = line.slice(idx + 1).trim();
+                const label = line.slice(0, idx).trim();
+                const cmd = line.slice(idx + 1).trim();
                 if (label && cmd)
                     res.push({
                     "label": label,
@@ -140,7 +140,7 @@ Item {
             return ;
         }
         try {
-            var parsed = JSON.parse(txt);
+            const parsed = JSON.parse(txt);
             if (Array.isArray(parsed)) {
                 userSnippets = parsed;
             } else {
@@ -251,7 +251,7 @@ Item {
         }
         var next = ({
         });
-        for (var k in localOverrides) {
+        for (const k in localOverrides) {
             next[k] = localOverrides[k];
         }
         next[key] = val;
@@ -266,8 +266,8 @@ Item {
 
     function saveVaultsList(nextList) {
         var cleanList = new Array();
-        for (var i = 0; i < nextList.length; i++) {
-            var item = nextList[i];
+        for (let i = 0; i < nextList.length; i++) {
+            const item = nextList[i];
             cleanList.push({
                 "path": (item.path || "~/Notes").trim() || "~/Notes",
                 "template": (item.template || defaultNoteTemplate).trim() || defaultNoteTemplate,
@@ -294,8 +294,8 @@ Item {
             return ;
 
         var copy = new Array();
-        for (var i = 0; i < vaults.length; i++) {
-            var cur = vaults[i];
+        for (let i = 0; i < vaults.length; i++) {
+            const cur = vaults[i];
             copy.push({
                 "path": cur.path,
                 "template": cur.template,
@@ -309,7 +309,7 @@ Item {
 
     function addVault(pathVal, templateVal) {
         var copy = new Array();
-        for (var i = 0; i < vaults.length; i++) {
+        for (let i = 0; i < vaults.length; i++) {
             copy.push(vaults[i]);
         }
         copy.push({
@@ -326,7 +326,7 @@ Item {
             return ;
 
         var copy = new Array();
-        for (var i = 0; i < vaults.length; i++) {
+        for (let i = 0; i < vaults.length; i++) {
             if (i !== idx)
                 copy.push(vaults[i]);
 
@@ -381,8 +381,8 @@ Item {
 
         var changed = false;
         var nextPins = new Array();
-        for (var i = 0; i < v.pinned.length; i++) {
-            var p = v.pinned[i];
+        for (let i = 0; i < v.pinned.length; i++) {
+            const p = v.pinned[i];
             if (!isFolder && p === oldPath) {
                 nextPins.push(newPath);
                 changed = true;
@@ -405,8 +405,8 @@ Item {
 
         var changed = false;
         var nextPins = new Array();
-        for (var i = 0; i < v.pinned.length; i++) {
-            var p = v.pinned[i];
+        for (let i = 0; i < v.pinned.length; i++) {
+            const p = v.pinned[i];
             if ((!isFolder && p === targetPath) || (isFolder && (p === targetPath || p.startsWith(targetPath + "/"))))
                 changed = true;
             else
