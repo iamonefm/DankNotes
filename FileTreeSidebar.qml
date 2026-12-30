@@ -283,12 +283,12 @@ ColumnLayout {
 
                         required property var modelData
                         required property int index
-                        readonly property bool isCurrent: index === sidebar.backend.activeVaultIndex
+                        readonly property bool isCurrent: (typeof sidebar !== "undefined" && sidebar && sidebar.backend) ? (vaultDelegate.index === sidebar.backend.activeVaultIndex) : false
 
                         Layout.fillWidth: true
                         height: 24
                         radius: Theme.cornerRadius * 0.5
-                        color: isCurrent ? Theme.primary : (vItemMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent")
+                        color: vaultDelegate.isCurrent ? Theme.primary : (vItemMouse.containsMouse ? Theme.surfaceContainerHigh : "transparent")
 
                         RowLayout {
                             anchors.fill: parent
@@ -305,7 +305,7 @@ ColumnLayout {
                             StyledText {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
-                                text: sidebar.backend.vaultDisplayName(vaultDelegate.index)
+                                text: (typeof sidebar !== "undefined" && sidebar && sidebar.backend) ? sidebar.backend.vaultDisplayName(vaultDelegate.index) : ""
                                 font.pixelSize: Theme.fontSizeSmall - 1
                                 font.weight: vaultDelegate.isCurrent ? Font.Medium : Font.Normal
                                 color: vaultDelegate.isCurrent ? Theme.onPrimary : Theme.surfaceText
@@ -321,6 +321,9 @@ ColumnLayout {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
+                                if (typeof sidebar === "undefined" || !sidebar || !sidebar.backend)
+                                    return ;
+
                                 sidebar.vaultMenuOpen = false;
                                 sidebar.backend.switchVault(vaultDelegate.index, "");
                             }
@@ -933,7 +936,12 @@ ColumnLayout {
                             sidebar.backend.selectedDir = (sidebar.backend.selectedDir === delegateRoot.modelData.relPath) ? "" : delegateRoot.modelData.relPath;
                         } else {
                             sidebar.backend.selectedDir = "";
-                            sidebar.clearSearchIfActive();
+                            var inSearch = (searchInput.text !== "" || sidebar.backend.searchQuery !== "");
+                            if (inSearch) {
+                                sidebar.capturePreSearchState();
+                                sidebar.isSearchPreviewing = true;
+                                sidebar.backend.isNavigatingBack = true;
+                            }
                             sidebar.backend.loadNote(delegateRoot.modelData.relPath);
                         }
                     }
@@ -978,6 +986,8 @@ ColumnLayout {
     DFlickable {
         id: tagFlickable
 
+        readonly property var rootSidebar: sidebar
+
         visible: sidebar.backend.tagsModel.length > 0
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(68, tagFlow.implicitHeight)
@@ -998,7 +1008,7 @@ ColumnLayout {
                     id: tagDelegate
 
                     required property var modelData
-                    readonly property bool isActiveTag: !!sidebar && sidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()
+                    readonly property bool isActiveTag: (tagFlickable.rootSidebar && tagFlickable.rootSidebar.backend && modelData) ? (tagFlickable.rootSidebar.backend.searchQuery.toLowerCase() === modelData.tag.toLowerCase()) : false
 
                     height: 20
                     width: tagLabel.implicitWidth + Theme.spacingS + 2
@@ -1021,13 +1031,14 @@ ColumnLayout {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            if (!sidebar)
+                            var sb = tagFlickable.rootSidebar;
+                            if (!sb || !sb.backend)
                                 return ;
 
                             var nextQ = tagDelegate.isActiveTag ? "" : tagDelegate.modelData.tag;
                             searchInput.text = nextQ;
-                            sidebar.backend.searchQuery = nextQ;
-                            sidebar.backend.refreshTree();
+                            sb.backend.searchQuery = nextQ;
+                            sb.backend.refreshTree();
                         }
                     }
 

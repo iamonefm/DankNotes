@@ -580,7 +580,7 @@ Item {
         }
         if (jumpToNearest) {
             const curPos = activeEdit.cursorPosition;
-            const foundIdx = 0;
+            let foundIdx = 0;
             for (let i = 0; i < matches.length; i++) {
                 if (matches[i].start >= curPos) {
                     foundIdx = i;
