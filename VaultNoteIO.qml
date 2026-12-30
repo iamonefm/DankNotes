@@ -310,6 +310,7 @@ Item {
             return ;
 
         settingsStore.removePinnedPath(target, kind === "folder");
+        treeEngine.pendingRestoreTreeIndex = treeEngine.currentTreeIndex;
         if (kind === "note") {
             currentRelPath = "";
             currentTitle = "";

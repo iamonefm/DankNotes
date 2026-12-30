@@ -22,6 +22,7 @@ Item {
     property bool initialTreeApplied: false
     property bool programmaticTreeSync: false
     property int currentTreeIndex: -1
+    property int pendingRestoreTreeIndex: -1
     property var pinnedAnchorTarget: null
     property string selectedDir: ""
     property int scanningVaultIndex: 0
@@ -447,6 +448,18 @@ Item {
                         }
                     } else if (noteIO.currentRelPath !== "" && treeEngine.searchQuery.trim() === "") {
                         treeEngine.syncTreeToNote(noteIO.currentRelPath);
+                    } else if (treeEngine.pendingRestoreTreeIndex >= 0) {
+                        const restoreIdx = treeEngine.pendingRestoreTreeIndex;
+                        treeEngine.pendingRestoreTreeIndex = -1;
+                        Qt.callLater(function() {
+                            var list = treeEngine.visibleTreeModel || [];
+                            if (list.length > 0) {
+                                const clamped = Math.max(0, Math.min(list.length - 1, restoreIdx));
+                                treeEngine.programmaticTreeSync = true;
+                                treeEngine.treeSynced(clamped);
+                                treeEngine.programmaticTreeSync = false;
+                            }
+                        });
                     }
                 } catch (err) {
                     console.warn("DankNotes tree parse error:", err, this.text);

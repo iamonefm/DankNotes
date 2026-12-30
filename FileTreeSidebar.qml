@@ -949,15 +949,21 @@ ColumnLayout {
                         if (mouse.modifiers & Qt.ControlModifier)
                             return ;
 
+                        var sb = (typeof sidebar !== "undefined") ? sidebar : null;
+                        var itemData = delegateRoot.modelData;
+                        if (!sb || !itemData)
+                            return ;
+
                         if (delegateRoot.isVaultAnchor) {
-                            sidebar.backend.toggleVaultAnchor(delegateRoot.modelData.vaultIndex);
+                            sb.backend.toggleVaultAnchor(itemData.vaultIndex);
                             return ;
                         }
-                        if (delegateRoot.modelData.isDir) {
-                            sidebar.backend.toggleDirCollapse(delegateRoot.modelData.relPath, delegateRoot.modelData.vaultIndex);
+                        if (itemData.isDir) {
+                            sb.backend.toggleDirCollapse(itemData.relPath, itemData.vaultIndex);
                         } else {
-                            sidebar.clearSearchIfActive();
-                            sidebar.openNoteInEditor(delegateRoot.modelData.relPath, true);
+                            var targetPath = itemData.relPath;
+                            sb.clearSearchIfActive();
+                            sb.openNoteInEditor(targetPath, true);
                         }
                     }
                 }
